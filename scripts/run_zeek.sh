@@ -9,7 +9,7 @@ pcap=$(readlink -f "$1"); out=$(readlink -m "$2"); repo=$(cd "$(dirname "$0")/..
 [ -f "$pcap" ] || { echo "PCAP yok: $pcap" >&2; exit 1; }
 mkdir -p "$out"
 t0=$(date +%s)
-docker run --rm --network none --user "$(id -u):$(id -g)" --cpus 1 --memory 12g \
+docker run --rm --network none --user "$(id -u):$(id -g)" --cpus 1 --memory "${ZEEK_MEM:-12g}" \
   -v "$(dirname "$pcap")":/pcap:ro -v "$repo":/yl:ro -v "$out":/out -w /out "$ZEEK_IMG" \
   zeek -C -r "/pcap/$(basename "$pcap")" \
        /yl/third_party/zeek-long-connections/scripts /yl/configs/zeek/yltez.zeek \

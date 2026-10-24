@@ -10,6 +10,6 @@ pcap=$(readlink -f "$1"); out=$(readlink -m "$2"); shift 2
 repo=$(cd "$(dirname "$0")/.." && pwd)
 [ -f "$pcap" ] || { echo "PCAP yok: $pcap" >&2; exit 1; }
 mkdir -p "$(dirname "$out")"
-docker run --rm --network none --user "$(id -u):$(id -g)" --cpus 1 --memory 16g --shm-size 1g \
+docker run --rm --network none --user "$(id -u):$(id -g)" --cpus 1 --memory "${NF_MEM:-16g}" --shm-size 1g \
   -v "$(dirname "$pcap")":/pcap:ro -v "$repo/scripts":/scripts:ro -v "$(dirname "$out")":/out \
   "$NF_IMG" python -I /scripts/run_nfstream.py "/pcap/$(basename "$pcap")" "/out/$(basename "$out")" --meters 1 "$@"
