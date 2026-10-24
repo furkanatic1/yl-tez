@@ -1,0 +1,8 @@
+[project]
+name = "yl-tez"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "pandas>=3.1.0",
+    "pyarrow>=26.0.0",
+]
