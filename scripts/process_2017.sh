@@ -6,6 +6,10 @@
 # Kullanım: scripts/process_2017.sh [Gün ...]   (varsayılan: 5 günün hepsi)
 # Çıktı: /data/interim/zeek/cic-ids2017/<Gün>/{logs,parquet}  ·  /data/interim/nfstream/cic-ids2017/<Gün>.parquet
 set -uo pipefail
+# Aynı anda ikinci bir kopya çalışmasın (aynı dizine eş zamanlı yazma = bozuk çıktı)
+mkdir -p /data/interim
+exec 9> /data/interim/.process_2017.lock
+flock -n 9 || { echo "HATA: başka bir process_2017.sh zaten çalışıyor (kilit: /data/interim/.process_2017.lock); çıkılıyor."; exit 1; }
 repo=$(cd "$(dirname "$0")/.." && pwd)
 RAW=/data/raw/cic-ids2017
 ZOUT=/data/interim/zeek/cic-ids2017

@@ -6,6 +6,10 @@
 # Çıktı: /data/interim/{zeek,nfstream}/cse-cic-ids2018/<Gün>/<dosya>  (Zeek: sadece parquet tutulur, TSV silinir)
 # Not: Makineler arası trafik iki makinenin kaydında da bulunabilir; tekilleştirme F3'te (kaynak dosya adı korunur).
 set -uo pipefail
+# Aynı anda ikinci bir kopya çalışmasın (aynı dizine eş zamanlı yazma = bozuk çıktı)
+mkdir -p /data/interim
+exec 9> /data/interim/.process_2018.lock
+flock -n 9 || { echo "HATA: başka bir process_2018.sh zaten çalışıyor (kilit: /data/interim/.process_2018.lock); çıkılıyor."; exit 1; }
 export repo=$(cd "$(dirname "$0")/.." && pwd)
 RAW=/data/raw/cse-cic-ids2018
 X=/data/interim/pcap2018
@@ -46,6 +50,7 @@ for d in "${DAYS[@]}"; do
     if [ $(( (used + need) * 100 / total )) -ge 85 ]; then
       echo "HATA disk: açılırsa /data %85'i aşar (need=$need), $d atlandı"; rc=1; continue
     fi
+    echo "açılıyor: $d ($(numfmt --to=iec "$need") B; çıktı vermeden 20-40 dk sürebilir)  $(date -u +%T)"
     mkdir -p "$X/$d" && unzip -q -o "$RAW/$d/pcap.zip" -d "$X/$d" && touch "$X/$d/.unzipped" \
       || { echo "HATA unzip $d"; rc=1; continue; }
     echo "açıldı: $(find "$X/$d" -type f ! -name .unzipped | wc -l) dosya, $(du -sh "$X/$d" | cut -f1)  $(date -u +%T)"
