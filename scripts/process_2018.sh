@@ -57,7 +57,7 @@ for d in "${DAYS[@]}"; do
   fi
   mkdir -p "$ZOUT/$d" "$NOUT/$d"
   list=$(mktemp)
-  find "$X/$d" -type f -size +0 ! -name .unzipped | sort > "$list"
+  find "$X/$d" -type f -size +0 ! -name .unzipped ! -name '*.lnk' ! -name '*.log' ! -name '*.jsonl' | sort > "$list"
   echo "iş: $(wc -l < "$list") dosya (boş dosyalar hariç)"
   xargs -a "$list" -P "$JOBS" -I{} bash -c 'zeek_one "$0" "$1"' "$d" {} &
   zp=$!
