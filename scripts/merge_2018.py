@@ -40,16 +40,50 @@ def fix_map():
         for line in open(f):
             r = json.loads(line)
             if r.get("status") in ("trimmed", "replaced"):
-                m[pathlib.Path(r["file"]).name] = r["status"]
+                fp = pathlib.Path(r["file"])
+                m[f"{fp.parent.parent.name}/{fp.name}"] = r["status"]  # aynı dosya adı farklı günlerde var
     return m
 
 
 def unified_schema(paths):
-    schemas = [pq.read_schema(p).remove_metadata() for p, _ in paths]
-    return pa.unify_schemas(schemas, promote_options="default")
+    """Dosyalar arası tip farklarını çözer (ör. NFStream'de tamamen boş sütun bir dosyada double, diğerinde string)."""
+    types, order = {}, []
+    for p, _ in paths:
+        for f in pq.read_schema(p):
+            if f.name not in types:
+                types[f.name] = set()
+                order.append(f.name)
+            types[f.name].add(pa.large_string() if f.type == pa.string() else f.type)
+    fields = []
+    for n in order:
+        ts = {t for t in types[n] if t != pa.null()}
+        if not ts:
+            t = pa.null()
+        elif len(ts) == 1:
+            t = next(iter(ts))
+        elif pa.large_string() in ts:
+            t = pa.large_string()
+        elif all(pa.types.is_integer(x) or pa.types.is_floating(x) for x in ts):
+            t = pa.float64() if any(pa.types.is_floating(x) for x in ts) else pa.int64()
+        else:
+            t = pa.large_string()
+        fields.append(pa.field(n, t))
+    return pa.schema(fields)
 
 
-def merge(paths, out, fixes, meta):
+def conform(c, t):
+    c = c.combine_chunks() if isinstance(c, pa.ChunkedArray) else c
+    if c.type == t:
+        return c
+    if pa.types.is_null(c.type) or c.null_count == len(c):
+        return pa.nulls(len(c), t)
+    if pa.types.is_floating(c.type) and pa.types.is_large_string(t):
+        if pc.all(pc.or_kleene(pc.is_null(c), pc.is_nan(c))).as_py():  # tamamen boş (NaN) sütun
+            return pa.nulls(len(c), t)
+    return c.cast(t)
+
+
+def merge(paths, out, fixes, meta, day):
     """paths: [(parquet_yolu, src_file)] -> out (tek parquet). Satır sayısını döndürür."""
     if not paths:
         return 0
@@ -62,13 +96,11 @@ def merge(paths, out, fixes, meta):
     with pq.ParquetWriter(tmp, schema, compression="zstd") as w:
         for p, src in paths:
             t = pq.read_table(p)
-            cols = []
-            for f in base:
-                c = t.column(f.name) if f.name in t.column_names else pa.nulls(t.num_rows, f.type)
-                cols.append(c.cast(f.type))
+            cols = [conform(t.column(f.name), f.type) if f.name in t.column_names else pa.nulls(t.num_rows, f.type)
+                    for f in base]
             n = t.num_rows
             cols.append(pa.array([src] * n, pa.string()))
-            cols.append(pa.array([fixes.get(src, "")] * n, pa.string()))
+            cols.append(pa.array([fixes.get(f"{day}/{src}", "")] * n, pa.string()))
             w.write_table(pa.Table.from_arrays(cols, schema=schema))
             rows += n
     tmp.replace(out)
@@ -113,7 +145,7 @@ def do_day(day, fixes, force):
         if out.exists() and not force:
             continue
         paths = [(f / "parquet" / f"{lg}.parquet", f.name) for f in files if (f / "parquet" / f"{lg}.parquet").exists()]
-        merge(paths, out, fixes, meta)
+        merge(paths, out, fixes, meta, day)
     conn = pq.read_table(zdir / "conn.parquet",
                          columns=["ts", "id.orig_h", "id.orig_p", "id.resp_h", "id.resp_p", "proto", "src_file", "fix_status"])
     rep["zeek_conn_rows"] = conn.num_rows
@@ -127,7 +159,7 @@ def do_day(day, fixes, force):
     nout = NROOT / f"{day}.parquet"
     if not nout.exists() or force:
         paths = [(p, p.name[: -len(".parquet")]) for p in sorted((NROOT / day).glob("*.parquet"))]
-        merge(paths, nout, fixes, meta)
+        merge(paths, nout, fixes, meta, day)
     nf = pq.read_table(nout, columns=["src_ip", "src_port", "dst_ip", "dst_port", "protocol",
                                       "bidirectional_first_seen_ms", "bidirectional_last_seen_ms", "src_file"])
     rep["nfstream_rows"] = nf.num_rows
@@ -145,7 +177,6 @@ def do_day(day, fixes, force):
                                (cns["ts_start_us"] // 1_000_000).astype("int64"))
     del cns
     rep["seconds"] = round(time.time() - t0, 1)
-    QC.mkdir(parents=True, exist_ok=True)
     (QC / f"merge_2018_{day}.json").write_text(json.dumps(rep, indent=1))
     zd, nd, cd = rep["zeek_dup"], rep["nfstream_dup"], rep["cns_dup"]
     print(f"== {day}: dosya={rep['zeek_files']}  kapsam zeek={rep['zeek_coverage']} nf={rep['nfstream_coverage']}  ({rep['seconds']} sn)")
@@ -160,6 +191,7 @@ def main():
     ap.add_argument("days", nargs="*")
     ap.add_argument("--force", action="store_true")
     a = ap.parse_args()
+    QC.mkdir(parents=True, exist_ok=True)
     fixes = fix_map()
     print(f"onarılmış/kırpılmış dosya: {len(fixes)}")
     for d in a.days or DAYS:
