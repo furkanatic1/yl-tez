@@ -91,7 +91,8 @@ def load_cic(files):
     bad = int(ts.isna().sum())
     pm = ts.dt.hour.between(1, 7)
     ts = ts + pd.to_timedelta(np.where(pm, 12, 0), unit="h") + pd.Timedelta(hours=3)  # 12 sa -> 24 sa, ADT -> UTC
-    t0 = ts.astype("int64") / 1e9
+    # Çözünürlükten bağımsız epoch saniye (pandas 3 dizgilerden "us"/"s" çözünürlük çıkarabiliyor; int64/1e9 yanlış olur)
+    t0 = (ts - pd.Timestamp("1970-01-01")) / pd.Timedelta(seconds=1)
     dur = t["duration_us"].fillna(0).clip(lower=0) / 1e6
     df = pd.DataFrame({"proto": t["proto"].fillna(0).astype("int16"),
                        "a_ip": t["src_ip"].astype(str), "a_p": t["src_port"].fillna(0).astype("int64"),

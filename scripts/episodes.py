@@ -64,10 +64,21 @@ def load(ds):
     d["attempted"] = d["attempted_cat"].fillna(-1).astype(int) != -1
     d["phase"] = d["label"].str.replace(r" - Attempted$", "", regex=True)
     d["group"] = d["phase"].map(group_of)
-    src_att = d["src_ip"].map({ip: is_attacker(ip) for ip in d["src_ip"].unique()})
-    src_side = d["group"].isin(SUBJECT_IS_SRC) & ~src_att
-    d["subject"] = np.where(src_side, d["src_ip"], d["dst_ip"])
-    d["counterpart"] = np.where(src_side, d["dst_ip"], d["src_ip"])
+    ips = pd.unique(pd.concat([d["src_ip"], d["dst_ip"]]))
+    att = {ip: is_attacker(ip) for ip in ips}
+    src_att, dst_att = d["src_ip"].map(att), d["dst_ip"].map(att)
+    grp_src = d["group"].isin(SUBJECT_IS_SRC)
+    # Kurban kümesi (Bot/Infiltration): saldırganla (dış IP / NAT) konuşan saldırgan-olmayan uçlar, gün+grup bazında.
+    # İç taramada yönü ters kaydedilmiş akışlar (hedef -> ele geçirilmiş host) taranan hedefi özne yapmasın diye.
+    one = grp_src & (src_att != dst_att)
+    vic = set((d["day"] + "|" + d["group"] + "|" + np.where(src_att, d["dst_ip"], d["src_ip"]))[one])
+    k_src = d["day"] + "|" + d["group"] + "|" + d["src_ip"]
+    k_dst = d["day"] + "|" + d["group"] + "|" + d["dst_ip"]
+    src_is_subj = np.where(grp_src,
+                           k_src.isin(vic) | (~k_dst.isin(vic) & ~src_att),
+                           False)
+    d["subject"] = np.where(src_is_subj, d["src_ip"], d["dst_ip"])
+    d["counterpart"] = np.where(src_is_subj, d["dst_ip"], d["src_ip"])
     d["t0"] = d["ts_start_us"] / 1e6
     d["t1"] = d["ts_end_us"] / 1e6
     return d
