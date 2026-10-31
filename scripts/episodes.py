@@ -3,9 +3,11 @@
 
 Tanım
   grup   : etiket ailesi; "Infiltration*" -> Infiltration, "Botnet*" -> Botnet, diğerleri etiketin kendisi
-  özne   : epizodun ait olduğu iç host. Ele geçirilen host'un başlattığı saldırılarda (Botnet, Infiltration)
-           akışın KAYNAĞI; dışarıdan bir hedefe yapılan saldırılarda (DoS, DDoS, Web, Patator, PortScan,
-           Heartbleed) akışın HEDEFİ.
+  özne   : epizodun ait olduğu iç host. Ele geçirilen host'un saldırılarında (Botnet, Infiltration) saldırgan
+           OLMAYAN uç (kaynak saldırgansa hedef); dışarıdan bir hedefe yapılan saldırılarda (DoS, DDoS, Web,
+           Patator, PortScan, Heartbleed) akışın HEDEFİ.
+           Saldırgan = RFC1918 dışı IP'ler (dış saldırgan, C2, Dropbox vb.) + bilinen saldırgan NAT adresi
+           (CIC-IDS-2017 güvenlik duvarı 172.16.0.1).
   epizod : aynı (gün, grup, özne) için başlangıç zamanına göre sıralı saldırı akışları; ardışık iki akış
            arasındaki boşluk > Δ ise yeni epizod. Δ dedektör çıktısına bakılmadan, buradaki boşluk dağılımından
            seçilir ve dondurulur. Attempted akışlar epizoda dahil edilmez (K17r) ama sayıları raporlanır.
@@ -18,6 +20,7 @@ Tanım
 Kullanım: uv run python -I scripts/episodes.py [--deltas 60,300,900,1800,3600]
 """
 import argparse
+import ipaddress
 import glob
 import json
 import os
@@ -31,6 +34,14 @@ import pyarrow.parquet as pq
 SRC = pathlib.Path(os.environ.get("YL_LABELS_SRC", "/data/labels/source/cns2022"))
 OUT = pathlib.Path(os.environ.get("YL_EPISODES_OUT", "/data/labels/episodes"))
 SUBJECT_IS_SRC = ("Infiltration", "Botnet")
+ATTACKER_NAT = {"172.16.0.1"}  # CIC-IDS-2017: saldırgan trafiği güvenlik duvarında bu adrese NAT'lanıyor
+
+
+def is_attacker(ip):
+    try:
+        return ip in ATTACKER_NAT or not ipaddress.ip_address(ip).is_private
+    except ValueError:
+        return False
 
 
 def group_of(label):
@@ -53,7 +64,8 @@ def load(ds):
     d["attempted"] = d["attempted_cat"].fillna(-1).astype(int) != -1
     d["phase"] = d["label"].str.replace(r" - Attempted$", "", regex=True)
     d["group"] = d["phase"].map(group_of)
-    src_side = d["group"].isin(SUBJECT_IS_SRC)
+    src_att = d["src_ip"].map({ip: is_attacker(ip) for ip in d["src_ip"].unique()})
+    src_side = d["group"].isin(SUBJECT_IS_SRC) & ~src_att
     d["subject"] = np.where(src_side, d["src_ip"], d["dst_ip"])
     d["counterpart"] = np.where(src_side, d["dst_ip"], d["src_ip"])
     d["t0"] = d["ts_start_us"] / 1e6
@@ -97,7 +109,8 @@ def main():
         for (day, grp), e in real.groupby(["day", "group"]):
             rep["subjects"].setdefault(day, {})[grp] = dict(
                 subjects=sorted(e["subject"].unique().tolist()),
-                top_counterparts=e["counterpart"].value_counts().head(5).to_dict())
+                top_counterparts=e["counterpart"].value_counts().head(5).to_dict(),
+                attackers=sorted({ip for ip in pd.concat([e["src_ip"], e["dst_ip"]]).unique() if is_attacker(ip)}))
         for dl in deltas:
             ep = build(real, dl)
             ep.insert(0, "dataset", ds)
