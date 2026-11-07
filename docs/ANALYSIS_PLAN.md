@@ -122,7 +122,7 @@ Wed'in Infiltration epizodları ana analizde test edilmez; ikincil "bir gün dı
 - **Alarm olayı:** Akış düzeyinde bir alarm, akışın iç host uç(lar)ına atanır. Pencere düzeyinde alarm host'a aittir. Aynı host için ardışık alarmlar **300 sn'lik bekleme süresiyle** tek "alarm olayı"na indirgenir (pencereler örtüştüğü ve akışlar sık olduğu için; akış ve pencere düzeyini karşılaştırılabilir kılar).
 - **Bütçe:** B ∈ {1, 5, 20} alarm olayı / saat, **ağ geneli**. Ana bütçe **B = 5**.
 - **Eşik:** Her yapılandırma × tohum × bütçe için, doğrulama dilimindeki benign örneklerde saatlik alarm olayı oranı B'ye eşit olacak şekilde seçilir. Test verisi eşik seçiminde kullanılmaz; testteki gerçekleşen yanlış alarm oranı ayrıca raporlanır (eşik kayması).
-- **Eşitlik bozma:** Skorlara, farklı skorlar arasındaki en küçük farkın yarısından küçük, sabit tohumlu rastgele bir eklenti yapılır (sıra korunur; aynı skorlu örnekler arasında rastgele alt küme alarm alabilir). Aksi halde tekrar eden öznitelik vektörleri (özellikle IF) bütçenin tutturulmasını engeller.
+- **Eşitlik bozma:** Skorlara, doğrulama skor aralığının 1e-9'u büyüklüğünde, sabit tohumlu rastgele (düzgün) bir eklenti yapılır; aynı skorlu örnekler arasında rastgele bir alt küme alarm alabilir. 1e-9'dan yakın skorların sırası değişebilir (pratikte eşitlik). Aksi halde tekrar eden öznitelik vektörleri (özellikle IF) bütçenin tutturulmasını engeller.
 - **Sınırlılık:** 2017'de doğrulama süresi kısadır (akış ~3,5 sa, pencere ~1,5 sa); B = 1'de eşik ~1–3 alarm olayına dayanır. Testte gerçekleşen yanlış alarm oranı bu yüzden ayrıca raporlanır.
 - **Duyarlılık:** Bütçe 100 host başına normalize (2017 ve 2018 ağ boyu farkı için).
 

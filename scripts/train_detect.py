@@ -110,11 +110,10 @@ def build_seq(X, idx_end, start, L):
 
 
 def tie_eps(scores):
-    """Eşitlik bozma büyüklüğü: farklı skorlar arasındaki en küçük pozitif farkın yarısı (sıra korunur)."""
-    u = np.unique(scores[np.isfinite(scores)])
-    g = np.diff(u)
-    g = g[g > 0]
-    return float(0.5 * g.min()) if len(g) else 1e-9
+    """Eşitlik bozma büyüklüğü: skor aralığının 1e-9'u (float64'te temsil edilebilir; 1e-9'dan yakın skorlar pratikte eşit)."""
+    f = scores[np.isfinite(scores)]
+    rng_ = float(f.max() - f.min()) if len(f) else 0.0
+    return 1e-9 * rng_ if rng_ > 0 else 1e-9
 
 
 def val_hours(meta_val):
