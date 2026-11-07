@@ -1,0 +1,138 @@
+#!/usr/bin/env python3
+"""Ana değerlendirme (ANALYSIS_PLAN §7–§9). Sadece plan dondurulduktan sonra üretilmiş scores_test.parquet dosyalarında çalışır.
+
+Her koşu × bütçe × etiket kolu için:
+  epizod: tespit oranı, RMST(15 dk, 60 dk), 1/5/15/60 dk içinde tespit oranı, epizod başına TTD (ttd_<koşu>.parquet)
+  alarm : test süresinde saatlik yanlış alarm olayı (FPR@bütçe), doğru/ignore/yanlış olay sayıları
+  örnek : recall@bütçe, PR-AUC, ROC-AUC (ignore sınıfları hariç)
+Etiket kolları (§10): main (inferred saldırı pozitif, attempted ignore) | noinf (inferred saldırı ignore)
+                      | att_benign (attempted benign) | att_attack (attempted saldırı)
+Kullanım: uv run python -I scripts/evaluate_runs.py [run_id_desen] [--arms main,noinf,att_benign,att_attack]
+Çıktı: /data/results/eval/<run_id>.json, /data/results/eval/ttd_<run_id>.parquet, /data/results/eval/summary.csv
+"""
+import argparse
+import glob
+import json
+import os
+import pathlib
+import sys
+
+import numpy as np
+import pandas as pd
+
+ROOT = pathlib.Path(os.environ.get("YL_DATA", "/data"))
+REPO = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO / "src"))
+from yltez.evaluate import alarm_events, alarm_hits, classify_events, detection_rate_within, rmst, ttd_table  # noqa: E402
+from yltez.episodes_hosts import episodes_with_hosts  # noqa: E402
+
+TEST_DAYS = {("cic2017", "f17"): ["Tuesday-WorkingHours", "Wednesday-workingHours", "Thursday-WorkingHours", "Friday-WorkingHours"],
+             ("cic2018", "fold1"): ["Thursday-01-03-2018"], ("cic2018", "fold2"): ["Friday-02-03-2018"]}
+HORIZONS = (60, 300, 900, 3600)
+
+
+def arm_classes(sc, cfg, arm):
+    """Etiket koluna göre örnek sınıfları (akış: m_inferred ve m_cls özellik dosyasından; pencere: m_attack_noninf_n)."""
+    cls = sc["cls"].astype(object).to_numpy().copy()
+    if cfg["context"] == "flow":
+        d = "cic-ids2017" if cfg["ds"] == "cic2017" else "cse-cic-ids2018"
+        inf = np.zeros(len(sc), dtype=bool)
+        for day, g in sc.groupby("day"):
+            f = pd.read_parquet(ROOT / f"features/flow/{d}/{cfg['sensor']}/{day}.parquet", columns=["m_inferred"])
+            inf[g.index] = f["m_inferred"].to_numpy()[g["row"].to_numpy()]
+        if arm == "noinf":
+            cls[(cls == "attack") & inf] = "uncertain"
+        if arm == "att_benign":
+            cls[cls == "attempted"] = "benign"
+        if arm == "att_attack":
+            cls[cls == "attempted"] = "attack"
+    elif arm == "noinf":
+        d = "cic-ids2017" if cfg["ds"] == "cic2017" else "cse-cic-ids2018"
+        for day, g in sc.groupby("day"):
+            w = pd.read_parquet(ROOT / f"features/window/{d}/{cfg['sensor']}/{day}_W{cfg['W']}.parquet", columns=["m_attack_noninf_n"])
+            ni = w["m_attack_noninf_n"].to_numpy()[g["row"].to_numpy()]
+            sub = cls[g.index]
+            sub[(sub == "attack") & (ni == 0)] = "uncertain"
+            cls[g.index] = sub
+    return cls
+
+
+def instance_metrics(score, cls, thr):
+    from sklearn.metrics import average_precision_score, roc_auc_score
+    m = np.isin(cls, ["attack", "benign"]) & np.isfinite(score)
+    y, s = (cls[m] == "attack").astype(int), score[m]
+    out = dict(n_pos=int(y.sum()), n_neg=int((1 - y).sum()))
+    if 0 < y.sum() < len(y):
+        out.update(pr_auc=float(average_precision_score(y, s)), roc_auc=float(roc_auc_score(y, s)))
+    out["recall"] = {b: float(((s >= t) & (y == 1)).sum() / max(1, y.sum())) for b, t in thr.items()}
+    return out
+
+
+def test_hours(sc):
+    return float(sc.groupby("day")["t"].agg(lambda t: (t.max() - t.min()) / 3600.0).sum())
+
+
+def evaluate(run_dir, arms):
+    cfg = json.loads((run_dir / "config.json").read_text())
+    rep = json.loads((run_dir / "report.json").read_text())
+    sc = pd.read_parquet(run_dir / "scores_test.parquet").reset_index(drop=True)
+    sc = sc[np.isfinite(sc["score"])].reset_index(drop=True)
+    eps = episodes_with_hosts(cfg["ds"], TEST_DAYS[(cfg["ds"], cfg["fold"])])
+    hours = test_hours(sc)
+    res = dict(run_id=rep["run_id"], ds=cfg["ds"], fold=cfg["fold"], sensor=cfg["sensor"], context=cfg["context"], det=cfg["det"],
+               seed=cfg["seed"], W=cfg.get("W"), test_hours=hours, n_episodes=int(len(eps)), arms={})
+    ttd_rows = []
+    for arm in arms:
+        s2 = sc.copy()
+        s2["cls"] = arm_classes(sc, cfg, arm)
+        ra = dict(instance=instance_metrics(s2["score"].to_numpy(), s2["cls"].to_numpy(), rep["thresholds"]), budgets={})
+        for b, thr in rep["thresholds"].items():
+            ev = alarm_events(s2, thr, cfg["refractory"])
+            kinds = classify_events(ev, eps) if len(ev) else pd.Series(dtype=object)
+            tt = ttd_table(eps, alarm_hits(s2, thr))  # TTD: ilk eşik aşımı (bekleme süresi sadece bütçe/yanlış alarm için)
+            ttd, det = tt["ttd"].to_numpy(), tt["detected"].to_numpy().astype(bool)
+            ra["budgets"][b] = dict(events=int(len(ev)), true=int((kinds == "true").sum()), ignore=int((kinds == "ignore").sum()),
+                                    false=int((kinds == "false").sum()), false_per_hour=float((kinds == "false").sum() / hours),
+                                    det_rate=float(det.mean()) if len(det) else None,
+                                    rmst_15=rmst(ttd, det, 900) if len(det) else None,
+                                    rmst_60=rmst(ttd, det, 3600) if len(det) else None,
+                                    within={str(h): detection_rate_within(ttd, det, h) for h in HORIZONS} if len(det) else {})
+            tt = tt.assign(arm=arm, budget=b)
+            ttd_rows.append(tt)
+        res["arms"][arm] = ra
+    od = ROOT / "results/eval"
+    od.mkdir(parents=True, exist_ok=True)
+    (od / f"{rep['run_id']}.json").write_text(json.dumps(res, indent=1, ensure_ascii=False))
+    if ttd_rows:
+        T = pd.concat(ttd_rows, ignore_index=True).merge(eps[["ep_id", "group", "subject", "day", "n_hosts"]], on="ep_id", how="left")
+        T.to_parquet(od / f"ttd_{rep['run_id']}.parquet", index=False)
+    return res
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("pattern", nargs="?", default="*")
+    ap.add_argument("--arms", default="main,noinf,att_benign,att_attack")
+    a = ap.parse_args()
+    arms = a.arms.split(",")
+    rows = []
+    for rd in sorted(glob.glob(str(ROOT / "results/runs" / a.pattern))):
+        rd = pathlib.Path(rd)
+        if not (rd / "scores_test.parquet").exists():
+            continue
+        r = evaluate(rd, arms)
+        for arm, ra in r["arms"].items():
+            for b, m in ra["budgets"].items():
+                rows.append(dict(run_id=r["run_id"], ds=r["ds"], fold=r["fold"], sensor=r["sensor"], context=r["context"],
+                                 det=r["det"], seed=r["seed"], arm=arm, budget=float(b), det_rate=m["det_rate"],
+                                 rmst_15=m["rmst_15"], rmst_60=m["rmst_60"], false_per_hour=m["false_per_hour"],
+                                 recall=ra["instance"]["recall"][b], pr_auc=ra["instance"].get("pr_auc"),
+                                 roc_auc=ra["instance"].get("roc_auc"), n_episodes=r["n_episodes"]))
+        print(f"OK {r['run_id']}")
+    if rows:
+        pd.DataFrame(rows).to_csv(ROOT / "results/eval/summary.csv", index=False)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

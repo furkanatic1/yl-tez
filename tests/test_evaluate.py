@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from yltez.evaluate import (alarm_events, calibrate_threshold, classify_events, detection_rate_within, km_curve,
+from yltez.evaluate import (alarm_events, alarm_hits, calibrate_threshold, classify_events, detection_rate_within, km_curve,
                             rmst, ttd_table)
 
 
@@ -57,3 +57,15 @@ def test_km_and_rmst_known_values():
     # alan: 0-10:1, 10-20:0.75, 20-40:0.5, 40-60:0 -> 10 + 7.5 + 10 = 27.5
     assert rmst(ttd, det, tau=60) == pytest.approx(27.5)
     assert detection_rate_within(ttd, det, 20) == 0.5
+
+
+def test_ttd_monotone_in_budget_despite_refractory():
+    """Saldırı öncesi zararsız alarm, bekleme süresiyle saldırının ilk alarmını yutmamalı (TTD eşik aşımından)."""
+    eps = pd.DataFrame([dict(ep_id=1, t0=1000, t_end=3000, hosts={"S"})])
+    x = inst([(900, "S", None, 3, "benign"),    # sadece düşük eşikte alarm (saldırı öncesi)
+              (1060, "S", None, 6, "attack")])  # iki eşikte de alarm
+    hi = ttd_table(eps, alarm_hits(x, thr=5)).iloc[0]
+    lo = ttd_table(eps, alarm_hits(x, thr=2)).iloc[0]
+    assert hi["ttd"] == 60 and lo["ttd"] == 60
+    # olay tabanlı hesap bu durumda saldırıyı yutardı (bekleme süresi 300 sn):
+    assert ttd_table(eps, alarm_events(x, 2, 300)).iloc[0]["detected"] == False  # noqa: E712

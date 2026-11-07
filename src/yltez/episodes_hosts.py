@@ -1,0 +1,45 @@
+"""Epizod tablosu + host kümeleri (K32, K34): özne + epizod süresince özneyle saldırı akışı olan İÇ karşı taraflar."""
+from __future__ import annotations
+
+import ipaddress
+import os
+import pathlib
+
+import numpy as np
+import pandas as pd
+import pyarrow.parquet as pq
+
+ROOT = pathlib.Path(os.environ.get("YL_DATA", "/data"))
+NETS = {"cic2017": ipaddress.ip_network("192.168.10.0/24"), "cic2018": ipaddress.ip_network("172.31.64.0/18")}
+
+
+def day_key(ds, day):
+    return day.split("-")[0].lower() if ds == "cic2017" else day
+
+
+def episodes_with_hosts(ds: str, days: list[str], delta: int = 900) -> pd.DataFrame:
+    e = pd.read_parquet(ROOT / "labels/episodes" / f"episodes_{ds}_d{delta}.parquet")
+    d = "cic-ids2017" if ds == "cic2017" else "cse-cic-ids2018"
+    out = []
+    for day in days:
+        ed = e[e["day"] == day_key(ds, day)]
+        if ed.empty:
+            continue
+        f = pq.read_table(ROOT / f"features/flow/{d}/zeek/{day}.parquet",
+                          columns=["m_kind", "m_cls", "m_a", "m_b", "m_t_start"]).to_pandas()
+        f = f[(f["m_kind"] == "final") & (f["m_cls"] == "attack")]
+        for r in ed.itertuples():
+            m = f[((f["m_a"] == r.subject) | (f["m_b"] == r.subject)) & (f["m_t_start"] >= r.start - 1) & (f["m_t_start"] <= r.end + 1)]
+            others = set(np.where(m["m_a"] == r.subject, m["m_b"], m["m_a"]))
+            internal = set()
+            for ip in others:
+                try:
+                    a = ipaddress.ip_address(ip)
+                    if a.version == 4 and a in NETS[ds]:
+                        internal.add(ip)
+                except ValueError:
+                    pass
+            out.append(dict(ep_id=f"{day_key(ds, day)}|{r.group}|{r.subject}|{r.episode}", day=day, group=r.group,
+                            subject=r.subject, t0=float(r.start), t_end=float(r.end), hosts={r.subject} | internal,
+                            n_hosts=1 + len(internal)))
+    return pd.DataFrame(out)

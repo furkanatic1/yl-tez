@@ -41,6 +41,14 @@ def alarm_events(inst: pd.DataFrame, thr: float, refractory: float = 300.0) -> p
     return x[keep].reset_index(drop=True)
 
 
+def alarm_hits(inst: pd.DataFrame, thr: float) -> pd.DataFrame:
+    """Eşiği aşan bütün örnekler (bekleme süresi YOK), host'lara açılmış: TTD bunlardan hesaplanır (§8.1)."""
+    hit = inst[inst["score"] >= thr]
+    if hit.empty:
+        return pd.DataFrame(columns=["host", "t", "idx", "cls"])
+    return _expand_hosts(hit).reset_index(drop=True)
+
+
 def events_per_hour(inst: pd.DataFrame, thr: float, hours: float, refractory: float = 300.0) -> float:
     return len(alarm_events(inst, thr, refractory)) / hours
 

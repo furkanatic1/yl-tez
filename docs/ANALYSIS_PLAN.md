@@ -133,7 +133,7 @@ Wed'in Infiltration epizodları ana analizde test edilmez; ikincil "bir gün dı
 ### 8.1 Birincil
 
 1. **TTD (epizod düzeyi):** `TTD = t_a − t_0`.
-   - `t_a`: Epizod süresi `[t_0, epizod bitişi]` içinde, epizodun öznesinde **ya da** epizodun iç karşı taraflarından birinde üretilen ilk alarm olayının anı (K34). Alarm anı = akışın dışa verilme anı (K35) / ara kayıt anı / pencere sonu.
+   - `t_a`: Epizod süresi `[t_0, epizod bitişi]` içinde, epizodun öznesinde **ya da** epizodun iç karşı taraflarından birinde görülen **ilk eşik aşımının** (alarm örneği) anı (K34). Bekleme süresi (§7) sadece bütçe ve yanlış alarm sayımında kullanılır; TTD'de kullanılmaz (aksi halde saldırı öncesi zararsız bir alarm, saldırının ilk alarmını yutar ve TTD bütçeyle monoton olmaz). Alarm anı = akışın dışa verilme anı (K35) / ara kayıt anı / pencere sonu.
    - Epizod boyunca alarm yoksa **sağdan sansürlü** (süre = epizod uzunluğu).
    - Raporlama: Kaplan–Meier eğrileri; **RMST** (τ = 15 dk ve 60 dk); belirli ufuklarda tespit oranı (1, 5, 15, 60 dk); epizod tespit oranı.
 2. **FPR@bütçe ve recall@bütçe:** Test günlerinde gerçekleşen yanlış alarm olayı / saat (hiçbir epizoda atanamayan ve ignore sınıfına düşmeyen alarmlar); örnek düzeyinde recall (alarm alan saldırı örnekleri / saldırı örnekleri; ignore hariç).
@@ -193,4 +193,5 @@ IF: TreeSHAP; ECOD: boyut katkıları; AE'ler: öznitelik bazlı yeniden yapıla
 |---|---|---|---|
 | 2026-11-07 (v0.9 içinde, dondurma öncesi) | Train/val: "günün son %20'si" → aralıklı 30 dk bloklar (K40); purge W ile sınırlı | Son %20 akşam saatlerine (yerel 17–19) düşüyor; 2018 Wed'de val payı akışta %4, pencerede %1 kaldı; eşik sakin trafikte ayarlanıp gündüz testinde bütçeyi sistematik aşardı. Test günleri hâlâ eğitim günlerinden sonra. | Evet (hiçbir test metriği hesaplanmadı) |
 | 2026-11-07 (v0.9 içinde) | ECOD: PyOD yerine endüktif kendi uygulaması | PyOD'un `decision_function`'ı ECDF'i eğitim + skorlanan veri birleşiminden hesaplar (skor, test dağılımına bağımlı olur); ayrıca ek bağımlılık (numba) gerekmez. Algoritma aynı (Li vd., 2023). | Evet |
+| 2026-11-07 (v0.9 içinde) | TTD alarm olayından değil ilk eşik aşımından (§8.1) | Sentetik testte B=20'nin TTD'si B=5'ten uzun çıktı: bekleme süresi saldırı öncesi alarmla saldırının ilk alarmını birleştiriyordu. | Evet (sentetik veri) |
 | 2026-11-07 (v0.9 içinde) | Eşik ayarında rastgele eşitlik bozma (§7) | Pilotta IF akış düzeyinde eşit skorlu büyük gruplar yüzünden bütçe tutturulamadı (B=5'te 2,86/sa; NFStream'de B=1'de hiç alarm). | Evet (sadece doğrulama verisi) |

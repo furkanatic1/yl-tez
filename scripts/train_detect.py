@@ -122,6 +122,9 @@ def val_hours(meta_val):
 
 
 def plan_frozen():
+    # Sadece sentetik birim testleri için: veri kökü /data DEĞİLSE ve açıkça istenmişse kilit aşılabilir.
+    if ROOT != pathlib.Path("/data") and os.environ.get("YL_TEST_ALLOW_FULL") == "1":
+        return True
     r = subprocess.run(["git", "-C", str(REPO), "tag", "-l", "analysis-plan-v1"], capture_output=True, text=True)
     return r.stdout.strip() == "analysis-plan-v1"
 
