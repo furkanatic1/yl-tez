@@ -1,11 +1,16 @@
-"""Değerlendirme çekirdeği (ANALYSIS_PLAN §7–§8): eşik ayarı, alarm olayları, TTD, FPR@bütçe, KM/RMST.
+"""Değerlendirme çekirdeği (ANALYSIS_PLAN §7–§8): eşik ayarı, alarm olayları, TTD, yanlış alarm/saat, tespit eğrisi, RMST.
 
 Örnek tablosu (instances) sütunları:
   t      : alarm anı (akış dışa verme / ara kayıt anı / pencere sonu), epoch sn
   h1, h2 : örneğin ait olduğu iç host(lar) (pencere: h1 = host, h2 = None; akış: iç uçlar)
   score  : aykırılık skoru (büyük = daha aykırı)
   cls    : benign | attack | attempted | background | unmatched | uncertain
-Epizod tablosu: ep_id, t0, t_end, hosts (özne + iç karşı taraflar; küme)
+  day    : (isteğe bağlı) gün; şans kontrolünde gün içi kaydırma için
+Epizod tablosu: ep_id, t0, t_end, hosts (özne + iç karşı taraflar; küme),
+  contacts (isteğe bağlı): {host: (ilk, son)} — host'un epizoddaki saldırı temas aralığı (özne için epizodun kendisi).
+Doğru alarm alanı (K45, K46): özne [t0, t_end + G]; karşı taraf [max(t0, ilk temas), son temas + G]; G = dışa verme
+  gecikmesi + pencere kovası payı. "wide" kipinde bütün host'lar [t0, t_end + G] (duyarlılık).
+Tespit edilmeyen epizod: ttd = inf (epizod bütünüyle gözlendiği için sansür yok; bitiş = tespit fırsatının sonu, K45).
 """
 from __future__ import annotations
 
@@ -13,11 +18,13 @@ import numpy as np
 import pandas as pd
 
 IGNORE = {"attempted", "background", "unmatched", "uncertain"}
+GRACE = 360.0  # sn: en uzun dışa verme gecikmesi (Zeek kapanmamış TCP 300 / NFStream active 300) + pencere kovası 60
 
 
 def _expand_hosts(inst: pd.DataFrame) -> pd.DataFrame:
-    a = inst[["t", "h1", "cls"]].rename(columns={"h1": "host"}).assign(idx=inst.index)
-    b = inst.loc[inst["h2"].notna(), ["t", "h2", "cls"]].rename(columns={"h2": "host"}).assign(
+    extra = ["day"] if "day" in inst.columns else []
+    a = inst[["t", "h1", "cls"] + extra].rename(columns={"h1": "host"}).assign(idx=inst.index)
+    b = inst.loc[inst["h2"].notna(), ["t", "h2", "cls"] + extra].rename(columns={"h2": "host"}).assign(
         idx=inst.index[inst["h2"].notna()])
     x = pd.concat([a, b], ignore_index=True)
     return x[x["host"].notna()]
@@ -68,57 +75,88 @@ def calibrate_threshold(val: pd.DataFrame, budget: float, hours: float, refracto
     return float(cand[lo])
 
 
-def ttd_table(episodes: pd.DataFrame, events: pd.DataFrame) -> pd.DataFrame:
-    """Epizod başına ilk doğru alarm; yoksa sansürlü (süre = epizod uzunluğu)."""
+def host_windows(episodes: pd.DataFrame, grace: float = GRACE, mode: str = "contact") -> pd.DataFrame:
+    """Epizod başına doğru alarm alanı: (ep_id, host, lo, hi, t0)."""
     rows = []
+    use_contacts = mode == "contact" and "contacts" in episodes.columns
     for e in episodes.itertuples():
-        m = events[events["host"].isin(e.hosts) & (events["t"] >= e.t0) & (events["t"] <= e.t_end)]
-        if len(m):
-            rows.append(dict(ep_id=e.ep_id, detected=True, ttd=float(m["t"].min() - e.t0)))
+        if use_contacts:
+            for h, (a, b) in e.contacts.items():
+                rows.append((e.ep_id, h, max(float(a), e.t0), float(b) + grace, e.t0))
         else:
-            rows.append(dict(ep_id=e.ep_id, detected=False, ttd=float(e.t_end - e.t0)))
-    return pd.DataFrame(rows)
+            for h in e.hosts:
+                rows.append((e.ep_id, h, e.t0, e.t_end + grace, e.t0))
+    return pd.DataFrame(rows, columns=["ep_id", "host", "lo", "hi", "t0"])
 
 
-def classify_events(events: pd.DataFrame, episodes: pd.DataFrame) -> pd.Series:
-    """true (saldırı örneği ya da epizod içi alarm) | ignore (ignore sınıfı örnek) | false."""
+def _matches(events: pd.DataFrame, win: pd.DataFrame) -> pd.DataFrame:
+    if events.empty or win.empty:
+        return pd.DataFrame(columns=["ep_id", "t", "t0", "_row"])
+    ev = events[["host", "t"]].assign(_row=np.arange(len(events)))
+    m = ev.merge(win, on="host")
+    return m[(m["t"] >= m["lo"]) & (m["t"] <= m["hi"])]
+
+
+def ttd_table(episodes: pd.DataFrame, hits: pd.DataFrame, grace: float = GRACE, mode: str = "contact") -> pd.DataFrame:
+    """Epizod başına ilk doğru alarm anı - t0. Tespit yoksa detected=False, ttd=inf. span = t_end + G - t0 (fırsat süresi)."""
+    win = host_windows(episodes, grace, mode)
+    first = _matches(hits, win).groupby("ep_id")["t"].min()
+    out = episodes[["ep_id", "t0", "t_end"]].copy()
+    ft = out["ep_id"].map(first)
+    out["detected"] = ft.notna().to_numpy()
+    out["ttd"] = (ft - out["t0"]).fillna(np.inf).to_numpy(dtype=float)
+    out["span"] = (out["t_end"] + grace - out["t0"]).to_numpy(dtype=float)
+    return out[["ep_id", "detected", "ttd", "span"]].reset_index(drop=True)
+
+
+def classify_events(events: pd.DataFrame, episodes: pd.DataFrame, grace: float = GRACE, mode: str = "contact") -> pd.Series:
+    """true (saldırı örneği ya da doğru alarm alanında) | ignore (ignore sınıfı örnek) | false."""
     out = np.full(len(events), "false", dtype=object)
     out[events["cls"].isin(IGNORE).to_numpy()] = "ignore"
     out[(events["cls"] == "attack").to_numpy()] = "true"
-    for e in episodes.itertuples():
-        m = (events["host"].isin(e.hosts) & (events["t"] >= e.t0) & (events["t"] <= e.t_end)).to_numpy()
-        out[m] = "true"
+    m = _matches(events.reset_index(drop=True), host_windows(episodes, grace, mode))
+    out[m["_row"].to_numpy(dtype=int)] = "true"
     return pd.Series(out, index=events.index)
 
 
-def km_curve(ttd: np.ndarray, detected: np.ndarray):
-    """Kaplan–Meier S(t) = P(tespit edilmemiş, t anında); olay = tespit. (zamanlar, S) döndürür."""
-    order = np.argsort(ttd, kind="mergesort")
-    t, d = ttd[order], detected[order]
-    times, surv, s, n = [0.0], [1.0], 1.0, len(t)
-    i = 0
-    while i < len(t):
-        j = i
-        while j < len(t) and t[j] == t[i]:
-            j += 1
-        ev = int(d[i:j].sum())
-        if ev:
-            s *= 1 - ev / n
-            times.append(float(t[i]))
-            surv.append(s)
-        n -= j - i
-        i = j
-    return np.array(times), np.array(surv)
+def detection_curve(ttd: np.ndarray, detected: np.ndarray, times: np.ndarray) -> np.ndarray:
+    """F(t) = t anına kadar tespit edilen epizod oranı (tespit edilmeyenler hiçbir t'de sayılmaz)."""
+    ttd = np.where(detected, ttd, np.inf)
+    return np.array([float(np.mean(ttd <= t)) for t in times])
 
 
 def rmst(ttd: np.ndarray, detected: np.ndarray, tau: float) -> float:
-    """KM eğrisinin [0, tau] altındaki alan = kısıtlı ortalama tespit süresi (küçük = iyi)."""
-    times, surv = km_curve(ttd, detected)
-    m = times < tau
-    tk, sk = times[m], surv[m]
-    edges = np.append(tk[1:], tau)
-    return float(np.sum((edges - tk) * sk))
+    """Kısıtlı ortalama tespit süresi = ortalama min(TTD, tau); tespit edilmeyen epizod tau sayılır (küçük = iyi).
+    = integral_0^tau (1 - F(t)) dt (K45; KM yerine)."""
+    t = np.where(detected, np.minimum(ttd, tau), tau)
+    return float(np.mean(t)) if len(t) else float("nan")
 
 
 def detection_rate_within(ttd: np.ndarray, detected: np.ndarray, horizon: float) -> float:
     return float(np.mean(detected & (ttd <= horizon)))
+
+
+def chance_detection(hits: pd.DataFrame, episodes: pd.DataFrame, day_bounds: dict, horizons=(900, 3600), n: int = 200,
+                     seed: int = 0, grace: float = GRACE, mode: str = "contact") -> dict:
+    """Şans kontrolü (K49): alarm anları her gün içinde rastgele dairesel kaydırılır (host'lar ve zaman kümelenmesi korunur);
+    tespit oranı ve ufuk içi tespit oranının kaydırılmış dağılımı. hits'te 'day' sütunu gerekir."""
+    h = hits[["day", "host", "t"]].drop_duplicates()
+    rng = np.random.default_rng(seed)
+    det, within = [], {k: [] for k in horizons}
+    for _ in range(n):
+        parts = []
+        for d, g in h.groupby("day"):
+            lo, hi = day_bounds[d]
+            L = hi - lo
+            if L <= 0:
+                continue
+            off = rng.uniform(0, L)
+            parts.append(g.assign(t=lo + np.mod(g["t"].to_numpy() - lo + off, L)))
+        sh = pd.concat(parts, ignore_index=True) if parts else h.iloc[:0]
+        tt = ttd_table(episodes, sh, grace, mode)
+        dd, tv = tt["detected"].to_numpy(bool), tt["ttd"].to_numpy()
+        det.append(dd.mean() if len(dd) else np.nan)
+        for k in horizons:
+            within[k].append(detection_rate_within(tv, dd, k))
+    q = lambda v: dict(mean=float(np.nanmean(v)), p95=float(np.nanquantile(v, 0.95)))  # noqa: E731
+    return dict(n=n, det_rate=q(det), within={str(k): q(v) for k, v in within.items()})

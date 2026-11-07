@@ -3,7 +3,10 @@
 
 Her koşu × bütçe × etiket kolu için:
   epizod: tespit oranı, RMST(15 dk, 60 dk), 1/5/15/60 dk içinde tespit oranı, epizod başına TTD (ttd_<koşu>.parquet)
-  alarm : test süresinde saatlik yanlış alarm olayı (FPR@bütçe), doğru/ignore/yanlış olay sayıları
+          TTD türleri (variant): first (ana; ilk eşik aşımı, K43), oper (bekleme sonrası ilk alarm olayı),
+          wide (karşı taraf host'lar bütün epizod boyunca; K46 duyarlılığı)
+  şans  : alarm anları gün içinde dairesel kaydırıldığında tespit oranı (K49; etiket kolundan bağımsız)
+  alarm : test süresinde saatlik yanlış alarm olayı (FA/saat), doğru/ignore/yanlış olay sayıları
   örnek : recall@bütçe, PR-AUC, ROC-AUC (ignore sınıfları hariç)
 Etiket kolları (§10): main (inferred saldırı pozitif, attempted ignore) | noinf (inferred saldırı ignore)
                       | att_benign (attempted benign) | att_attack (attempted saldırı)
@@ -23,7 +26,8 @@ import pandas as pd
 ROOT = pathlib.Path(os.environ.get("YL_DATA", "/data"))
 REPO = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
-from yltez.evaluate import alarm_events, alarm_hits, classify_events, detection_rate_within, rmst, ttd_table  # noqa: E402
+from yltez.evaluate import (alarm_events, alarm_hits, chance_detection, classify_events, detection_rate_within,  # noqa: E402
+                            rmst, ttd_table)
 from yltez.episodes_hosts import episodes_with_hosts  # noqa: E402
 
 TEST_DAYS = {("cic2017", "f17"): ["Tuesday-WorkingHours", "Wednesday-workingHours", "Thursday-WorkingHours", "Friday-WorkingHours"],
@@ -72,7 +76,15 @@ def test_hours(sc):
     return float(sc.groupby("day")["t"].agg(lambda t: (t.max() - t.min()) / 3600.0).sum())
 
 
-def evaluate(run_dir, arms):
+def ep_metrics(tt):
+    ttd, det = tt["ttd"].to_numpy(), tt["detected"].to_numpy().astype(bool)
+    if not len(det):
+        return dict(det_rate=None, rmst_15=None, rmst_60=None, within={})
+    return dict(det_rate=float(det.mean()), rmst_15=rmst(ttd, det, 900), rmst_60=rmst(ttd, det, 3600),
+                within={str(h): detection_rate_within(ttd, det, h) for h in HORIZONS})
+
+
+def evaluate(run_dir, arms, n_chance=200):
     cfg = json.loads((run_dir / "config.json").read_text())
     rep = json.loads((run_dir / "report.json").read_text())
     sc = pd.read_parquet(run_dir / "scores_test.parquet").reset_index(drop=True)
@@ -82,6 +94,9 @@ def evaluate(run_dir, arms):
     res = dict(run_id=rep["run_id"], ds=cfg["ds"], fold=cfg["fold"], sensor=cfg["sensor"], context=cfg["context"], det=cfg["det"],
                seed=cfg["seed"], W=cfg.get("W"), test_hours=hours, n_episodes=int(len(eps)), arms={})
     ttd_rows = []
+    bounds = {d: (float(g.min()), float(g.max())) for d, g in sc.groupby("day")["t"]}
+    res["chance"] = {b: chance_detection(alarm_hits(sc, thr), eps, bounds, horizons=(900, 3600), n=n_chance, seed=cfg["seed"])
+                     for b, thr in rep["thresholds"].items()} if len(eps) else {}
     for arm in arms:
         s2 = sc.copy()
         s2["cls"] = arm_classes(sc, cfg, arm)
@@ -89,16 +104,16 @@ def evaluate(run_dir, arms):
         for b, thr in rep["thresholds"].items():
             ev = alarm_events(s2, thr, cfg["refractory"])
             kinds = classify_events(ev, eps) if len(ev) else pd.Series(dtype=object)
-            tt = ttd_table(eps, alarm_hits(s2, thr))  # TTD: ilk eşik aşımı (bekleme süresi sadece bütçe/yanlış alarm için)
-            ttd, det = tt["ttd"].to_numpy(), tt["detected"].to_numpy().astype(bool)
+            hits = alarm_hits(s2, thr)
+            variants = {"first": ttd_table(eps, hits),                 # ana: ilk eşik aşımı (K43), temas aralığı (K46)
+                        "oper": ttd_table(eps, ev),                    # operasyonel: bekleme sonrası ilk alarm olayı
+                        "wide": ttd_table(eps, hits, mode="wide")}     # duyarlılık: geniş host kümesi
             ra["budgets"][b] = dict(events=int(len(ev)), true=int((kinds == "true").sum()), ignore=int((kinds == "ignore").sum()),
-                                    false=int((kinds == "false").sum()), false_per_hour=float((kinds == "false").sum() / hours),
-                                    det_rate=float(det.mean()) if len(det) else None,
-                                    rmst_15=rmst(ttd, det, 900) if len(det) else None,
-                                    rmst_60=rmst(ttd, det, 3600) if len(det) else None,
-                                    within={str(h): detection_rate_within(ttd, det, h) for h in HORIZONS} if len(det) else {})
-            tt = tt.assign(arm=arm, budget=b)
-            ttd_rows.append(tt)
+                                    false=int((kinds == "false").sum()), fa_per_hour=float((kinds == "false").sum() / hours),
+                                    **ep_metrics(variants["first"]),
+                                    variants={k: ep_metrics(v) for k, v in variants.items() if k != "first"})
+            for k, v in variants.items():
+                ttd_rows.append(v.assign(arm=arm, budget=b, variant=k))
         res["arms"][arm] = ra
     od = ROOT / "results/eval"
     od.mkdir(parents=True, exist_ok=True)
@@ -113,6 +128,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("pattern", nargs="?", default="*")
     ap.add_argument("--arms", default="main,noinf,att_benign,att_attack")
+    ap.add_argument("--n-chance", type=int, default=200)
     a = ap.parse_args()
     arms = a.arms.split(",")
     rows = []
@@ -120,12 +136,15 @@ def main():
         rd = pathlib.Path(rd)
         if not (rd / "scores_test.parquet").exists():
             continue
-        r = evaluate(rd, arms)
+        r = evaluate(rd, arms, a.n_chance)
         for arm, ra in r["arms"].items():
             for b, m in ra["budgets"].items():
                 rows.append(dict(run_id=r["run_id"], ds=r["ds"], fold=r["fold"], sensor=r["sensor"], context=r["context"],
                                  det=r["det"], seed=r["seed"], arm=arm, budget=float(b), det_rate=m["det_rate"],
-                                 rmst_15=m["rmst_15"], rmst_60=m["rmst_60"], false_per_hour=m["false_per_hour"],
+                                 rmst_15=m["rmst_15"], rmst_60=m["rmst_60"], fa_per_hour=m["fa_per_hour"],
+                                 rmst_60_oper=m["variants"]["oper"]["rmst_60"], rmst_60_wide=m["variants"]["wide"]["rmst_60"],
+                                 chance_det_rate=r["chance"].get(b, {}).get("det_rate", {}).get("mean"),
+                                 chance_within_3600_p95=r["chance"].get(b, {}).get("within", {}).get("3600", {}).get("p95"),
                                  recall=ra["instance"]["recall"][b], pr_auc=ra["instance"].get("pr_auc"),
                                  roc_auc=ra["instance"].get("roc_auc"), n_episodes=r["n_episodes"]))
         print(f"OK {r['run_id']}")

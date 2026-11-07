@@ -3,7 +3,7 @@
 dondurulana (git tag analysis-plan-v1) kadar reddedilir.
 
 Kullanım:
-  uv run python -I scripts/train_detect.py <cic2017|cic2018> <fold> <zeek|nfstream> <flow|window> <if|ecod|ae|lstm>
+  uv run python -I scripts/train_detect.py <cic2017|cic2018> <fold> <zeek|nfstream> <flow|window> <if|ecod|ae|lstm|maxz>
          [--W 300] [--L 30] [--seed 11] [--beacon ext|none|naive|both] [--mode pilot|full] [--tag ...]
 Katlar: cic2017 -> f17; cic2018 -> fold1 | fold2.
 Çıktı: /data/results/runs/<run_id>/ {config.json, report.json, scores_val.parquet, [scores_test.parquet]}
@@ -92,10 +92,10 @@ def load_day(a, day):
 
 
 def seq_index(meta, L):
-    """Her satır için aynı host'un önceki L-1 satırıyla birlikte sekans başlangıç indeksi (yetersizse -1)."""
-    host = meta["h1"].to_numpy()
-    start = np.zeros(len(meta), dtype=np.int64)
-    first = np.r_[0, np.flatnonzero(host[1:] != host[:-1]) + 1]
+    """Her satır için aynı gün + aynı host'un önceki L-1 satırıyla birlikte sekans başlangıç indeksi (yetersizse -1).
+    Satırlar gün içinde (host, m_end) sıralı ve host'un dakikaları kesintisiz (K37 ızgarası) varsayılır."""
+    key = (meta["day"].astype(str) + "|" + meta["h1"].astype(str)).to_numpy()
+    first = np.r_[0, np.flatnonzero(key[1:] != key[:-1]) + 1]
     grp_start = np.repeat(first, np.diff(np.r_[first, len(meta)]))
     s = np.arange(len(meta)) - (L - 1)
     start = np.where(s >= grp_start, s, -1)
@@ -155,8 +155,6 @@ def main():
     feats = pd.concat([p[1] for p in parts], ignore_index=True)
     tr = meta["split"].eq("train").to_numpy()
     va = meta["split"].eq("val").to_numpy()
-    if a.det == "lstm":
-        tr = tr & (meta["attack_n"].to_numpy() == 0)
     rng = np.random.default_rng(a.seed)
     tr_idx = np.flatnonzero(tr)
     if a.context == "flow" and len(tr_idx) > TRAIN_CAP:
@@ -169,8 +167,10 @@ def main():
     t1 = time.time()
     if a.det == "lstm":
         start = seq_index(meta, a.L)
-        hist_ok = np.array([start[i] >= 0 and (meta["attack_n"].to_numpy()[start[i]:i + 1] == 0).all() for i in tr_idx])
-        tr_idx = tr_idx[hist_ok]
+        # K47: eğitim sekansının BÜTÜN geçmişi train bölmesinde olmalı (val/purged/excluded/saldırı penceresi girmez)
+        not_tr = np.r_[0, np.cumsum(~meta["split"].eq("train").to_numpy())]
+        s0 = start[tr_idx]
+        tr_idx = tr_idx[(s0 >= 0) & (not_tr[tr_idx + 1] - not_tr[np.maximum(s0, 0)] == 0)]
         va_idx = va_idx[start[va_idx] >= 0]
         det.fit(build_seq(X, tr_idx, start, a.L), build_seq(X, va_idx, start, a.L))
         t_fit = time.time() - t1
@@ -197,7 +197,8 @@ def main():
                dropped_cols=prep.dropped, presence_cols=prep.presence, val_hours=hours, thresholds=thr,
                val_events_per_hour=ev_rate, t_load_s=round(t_load, 1), t_fit_s=round(t_fit, 1), t_score_val_s=round(t_score, 1),
                score_val_per_s=round(len(va_idx) / max(t_score, 1e-9)), peak_rss_mb=round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024),
-               epochs_run=getattr(det, "epochs_run", None), tie_eps=eps,
+               epochs_run=getattr(det, "epochs_run", None),
+               val_loss_history=[round(v, 6) for v in getattr(det, "history", [])] or None, tie_eps=eps,
                val_score_q=dict(zip(["p50", "p99", "p999"], [float(np.quantile(s_val, q)) for q in (0.5, 0.99, 0.999)])))
     if a.mode == "full":
         tp = [load_day(a, d) for d in test]

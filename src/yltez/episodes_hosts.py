@@ -1,4 +1,9 @@
-"""Epizod tablosu + host kümeleri (K32, K34): özne + epizod süresince özneyle saldırı akışı olan İÇ karşı taraflar."""
+"""Epizod tablosu + host kümeleri (K32, K34) + temas aralıkları (K46).
+
+hosts    : özne + epizod süresince özneyle saldırı akışı olan İÇ karşı taraflar
+contacts : {host: (ilk, son)} — özne için (epizod başı, epizod sonu); karşı taraf için özneyle saldırı akışlarının
+           ilk başlangıcı ve son bitişi (Zeek final akışları).
+"""
 from __future__ import annotations
 
 import ipaddress
@@ -26,20 +31,25 @@ def episodes_with_hosts(ds: str, days: list[str], delta: int = 900) -> pd.DataFr
         if ed.empty:
             continue
         f = pq.read_table(ROOT / f"features/flow/{d}/zeek/{day}.parquet",
-                          columns=["m_kind", "m_cls", "m_a", "m_b", "m_t_start"]).to_pandas()
+                          columns=["m_kind", "m_cls", "m_a", "m_b", "m_t_start", "m_t_last"]).to_pandas()
         f = f[(f["m_kind"] == "final") & (f["m_cls"] == "attack")]
         for r in ed.itertuples():
             m = f[((f["m_a"] == r.subject) | (f["m_b"] == r.subject)) & (f["m_t_start"] >= r.start - 1) & (f["m_t_start"] <= r.end + 1)]
-            others = set(np.where(m["m_a"] == r.subject, m["m_b"], m["m_a"]))
+            other = np.where(m["m_a"] == r.subject, m["m_b"], m["m_a"])
             internal = set()
-            for ip in others:
+            for ip in set(other):
                 try:
                     a = ipaddress.ip_address(ip)
                     if a.version == 4 and a in NETS[ds]:
                         internal.add(ip)
                 except ValueError:
                     pass
+            contacts = {r.subject: (float(r.start), float(r.end))}
+            if internal:
+                g = m.assign(other=other)
+                g = g[g["other"].isin(internal)].groupby("other").agg(lo=("m_t_start", "min"), hi=("m_t_last", "max"))
+                contacts.update({h: (float(v.lo), float(v.hi)) for h, v in g.iterrows()})
             out.append(dict(ep_id=f"{day_key(ds, day)}|{r.group}|{r.subject}|{r.episode}", day=day, group=r.group,
                             subject=r.subject, t0=float(r.start), t_end=float(r.end), hosts={r.subject} | internal,
-                            n_hosts=1 + len(internal)))
+                            n_hosts=1 + len(internal), contacts=contacts))
     return pd.DataFrame(out)

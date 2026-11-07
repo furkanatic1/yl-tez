@@ -59,6 +59,22 @@ class ECODDetector:
         return np.maximum.reduce([ol.sum(1), orr.sum(1), auto.sum(1)])
 
 
+class MaxZDetector:
+    """Referans taban çizgisi (K49): ön işlenmiş (medyan/IQR ölçekli, ±10 kırpılmış) öznitelik vektöründe max |z|;
+    kırpma sınırındaki eşitlikler için 1e-3 x ortalama |z| eklenir. Eğitim gerekmez (ölçek Prep'te eğitimden)."""
+    name = "maxz"
+
+    def __init__(self, seed: int | None = None):
+        pass
+
+    def fit(self, X, Xval=None):
+        return self
+
+    def score(self, X):
+        A = np.abs(np.asarray(X, dtype=np.float64))
+        return A.max(1) + 1e-3 * A.mean(1)
+
+
 def _torch_setup(seed: int, threads: int = 4):
     import torch
     torch.manual_seed(seed)
@@ -191,4 +207,4 @@ class LSTMAE(DenseAE):
 
 
 def make(name: str, seed: int):
-    return {"if": IFDetector, "ecod": ECODDetector, "ae": DenseAE, "lstm": LSTMAE}[name](seed)
+    return {"if": IFDetector, "ecod": ECODDetector, "ae": DenseAE, "lstm": LSTMAE, "maxz": MaxZDetector}[name](seed)

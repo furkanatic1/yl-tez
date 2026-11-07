@@ -3,8 +3,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from yltez.evaluate import (alarm_events, alarm_hits, calibrate_threshold, classify_events, detection_rate_within, km_curve,
-                            rmst, ttd_table)
+from yltez.evaluate import (GRACE, alarm_events, alarm_hits, calibrate_threshold, chance_detection, classify_events,
+                            detection_curve, detection_rate_within, rmst, ttd_table)
 
 
 def inst(rows):
@@ -36,10 +36,30 @@ def test_ttd_subject_counterpart_window_and_censoring():
     ev = pd.DataFrame([dict(host="X", t=1100, idx=0, cls="benign"),   # başka host: sayılmaz
                        dict(host="T", t=1300, idx=1, cls="benign"),   # karşı taraf: tespit (K34)
                        dict(host="S", t=900, idx=2, cls="benign"),    # epizod öncesi: sayılmaz
-                       dict(host="U", t=5700, idx=3, cls="attack")])  # epizod sonrası: sansür
+                       dict(host="U", t=5600 + GRACE + 1, idx=3, cls="attack")])  # epizod + G sonrası: tespit değil
     tt = ttd_table(eps, ev).set_index("ep_id")
     assert tt.loc[1, "detected"] and tt.loc[1, "ttd"] == 300
-    assert (not tt.loc[2, "detected"]) and tt.loc[2, "ttd"] == 600
+    assert (not tt.loc[2, "detected"]) and np.isinf(tt.loc[2, "ttd"]) and tt.loc[2, "span"] == 600 + GRACE
+
+
+def test_grace_counts_alarm_after_episode_end():
+    """K45: son saldırı akışı epizod bitişinden sonra dışa verilir; G içindeki alarm tespittir."""
+    eps = pd.DataFrame([dict(ep_id=1, t0=5000, t_end=5600, hosts={"U"})])
+    ev = pd.DataFrame([dict(host="U", t=5600 + 120, idx=0, cls="benign")])  # NFStream idle 120 sn sonra
+    tt = ttd_table(eps, ev).iloc[0]
+    assert tt["detected"] and tt["ttd"] == 720
+    assert list(classify_events(ev, eps)) == ["true"]
+
+
+def test_counterpart_contact_window():
+    """K46: karşı taraf host'un alarmı sadece kendi temas aralığında (+G) doğru; 'wide' kipinde bütün epizod."""
+    eps = pd.DataFrame([dict(ep_id=1, t0=0, t_end=5000, hosts={"S", "T"}, contacts={"S": (0, 5000), "T": (3000, 3100)})])
+    early = pd.DataFrame([dict(host="T", t=100, idx=0, cls="benign")])        # T henüz taranmadı
+    late = pd.DataFrame([dict(host="T", t=3100 + GRACE, idx=0, cls="benign")])  # temas sonu + G
+    assert not ttd_table(eps, early).iloc[0]["detected"]
+    assert ttd_table(eps, early, mode="wide").iloc[0]["detected"]
+    assert list(classify_events(early, eps)) == ["false"]
+    assert ttd_table(eps, late).iloc[0]["ttd"] == 3100 + GRACE
 
 
 def test_event_classes_ignore_true_false():
@@ -49,14 +69,22 @@ def test_event_classes_ignore_true_false():
     assert list(classify_events(ev, eps)) == ["true", "ignore", "false", "true"]
 
 
-def test_km_and_rmst_known_values():
-    ttd = np.array([10.0, 20.0, 30.0, 40.0])
+def test_detection_curve_and_rmst_known_values():
+    """K45: tespit edilmeyen epizod hiçbir t'de tespit sayılmaz; RMST = ortalama min(TTD, tau)."""
+    ttd = np.array([10.0, 20.0, np.inf, 40.0])
     det = np.array([True, True, False, True])
-    t, s = km_curve(ttd, det)
-    assert np.allclose(s, [1.0, 0.75, 0.5, 0.0])
-    # alan: 0-10:1, 10-20:0.75, 20-40:0.5, 40-60:0 -> 10 + 7.5 + 10 = 27.5
-    assert rmst(ttd, det, tau=60) == pytest.approx(27.5)
+    assert np.allclose(detection_curve(ttd, det, np.array([0, 10, 20, 40, 1e9])), [0, 0.25, 0.5, 0.75, 0.75])
+    assert rmst(ttd, det, tau=60) == pytest.approx((10 + 20 + 60 + 40) / 4)
+    assert rmst(ttd, det, tau=25) == pytest.approx((10 + 20 + 25 + 25) / 4)
     assert detection_rate_within(ttd, det, 20) == 0.5
+
+
+def test_chance_detection_matches_window_fraction():
+    """K49: tek alarm, 10.000 sn'lik günde dairesel kaydırılınca 1.000 sn'lik epizod alanına ~%10 olasılıkla düşer."""
+    eps = pd.DataFrame([dict(ep_id=1, t0=1000, t_end=2000, hosts={"S"})])
+    hits = pd.DataFrame([dict(day="d", host="S", t=7000.0)])
+    r = chance_detection(hits, eps, {"d": (0.0, 10000.0)}, horizons=(3600,), n=4000, seed=1, grace=0.0)
+    assert r["det_rate"]["mean"] == pytest.approx(0.10, abs=0.02)
 
 
 def test_ttd_monotone_in_budget_despite_refractory():
