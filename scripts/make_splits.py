@@ -117,7 +117,6 @@ def main():
                 fl = pq.read_table(ROOT / f"features/flow/{d}/{sensor}/{day}.parquet",
                                    columns=["m_kind", "m_keep", "m_cls", "m_a", "m_b", "m_t_export"]).to_pandas()
                 t = fl["m_t_export"].to_numpy()
-                boundary = np.nanmin(t) + TRAIN_FRAC * (np.nanmax(t) - np.nanmin(t))
                 bad = np.full(len(fl), "", dtype=object)
                 ends_bad_att = fl["m_a"].isin(ATTACKERS[a.ds]) | fl["m_b"].isin(ATTACKERS[a.ds])
                 ends_comp = fl["m_a"].isin(comp) | fl["m_b"].isin(comp)
@@ -128,6 +127,15 @@ def main():
                 for name, m in checks:
                     bad[(bad == "") & m] = name
                 ok = bad == ""
+                # sınır: sadece eğitime girebilecek satırların zaman aralığından, uç değerlere dayanıklı (%0,1–%99,9)
+                if ok.any():
+                    lo_t, hi_t = np.nanquantile(t[ok], [0.001, 0.999])
+                else:
+                    lo_t, hi_t = np.nanquantile(t, [0.001, 0.999])
+                boundary = lo_t + TRAIN_FRAC * (hi_t - lo_t)
+                if role == "trainval":
+                    rep[f"{fold}/{sensor}/{day}/boundary_utc"] = pd.Timestamp(boundary, unit="s").strftime("%H:%M:%S") + \
+                        f" (aralık {pd.Timestamp(lo_t, unit='s'):%H:%M}–{pd.Timestamp(hi_t, unit='s'):%H:%M}; ham min {pd.Timestamp(np.nanmin(t), unit='s'):%Y-%m-%d %H:%M})"
                 sp, rs = assign(t, ok, role, boundary, bad, False)
                 pd.DataFrame({"row": np.arange(len(fl)), "split": sp, "reason": rs}).to_parquet(od / f"{day}_flow.parquet", index=False)
                 rep[f"{fold}/{sensor}/{day}/flow"] = pd.Series(sp).value_counts().to_dict()
@@ -150,7 +158,7 @@ def main():
                 counts=rep)
     (sd / "splits_report.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False))
     for k, v in rep.items():
-        if k.endswith("/flow") or k.endswith("/W300"):
+        if k.endswith("/flow") or k.endswith("/W300") or k.endswith("boundary_utc"):
             print(f"{k:<70} {v}")
     return 0
 
