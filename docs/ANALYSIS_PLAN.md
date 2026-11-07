@@ -122,6 +122,8 @@ Wed'in Infiltration epizodları ana analizde test edilmez; ikincil "bir gün dı
 - **Alarm olayı:** Akış düzeyinde bir alarm, akışın iç host uç(lar)ına atanır. Pencere düzeyinde alarm host'a aittir. Aynı host için ardışık alarmlar **300 sn'lik bekleme süresiyle** tek "alarm olayı"na indirgenir (pencereler örtüştüğü ve akışlar sık olduğu için; akış ve pencere düzeyini karşılaştırılabilir kılar).
 - **Bütçe:** B ∈ {1, 5, 20} alarm olayı / saat, **ağ geneli**. Ana bütçe **B = 5**.
 - **Eşik:** Her yapılandırma × tohum × bütçe için, doğrulama dilimindeki benign örneklerde saatlik alarm olayı oranı B'ye eşit olacak şekilde seçilir. Test verisi eşik seçiminde kullanılmaz; testteki gerçekleşen yanlış alarm oranı ayrıca raporlanır (eşik kayması).
+- **Eşitlik bozma:** Skorlara, farklı skorlar arasındaki en küçük farkın yarısından küçük, sabit tohumlu rastgele bir eklenti yapılır (sıra korunur; aynı skorlu örnekler arasında rastgele alt küme alarm alabilir). Aksi halde tekrar eden öznitelik vektörleri (özellikle IF) bütçenin tutturulmasını engeller.
+- **Sınırlılık:** 2017'de doğrulama süresi kısadır (akış ~3,5 sa, pencere ~1,5 sa); B = 1'de eşik ~1–3 alarm olayına dayanır. Testte gerçekleşen yanlış alarm oranı bu yüzden ayrıca raporlanır.
 - **Duyarlılık:** Bütçe 100 host başına normalize (2017 ve 2018 ağ boyu farkı için).
 
 ---
@@ -191,3 +193,4 @@ IF: TreeSHAP; ECOD: boyut katkıları; AE'ler: öznitelik bazlı yeniden yapıla
 |---|---|---|---|
 | 2026-11-07 (v0.9 içinde, dondurma öncesi) | Train/val: "günün son %20'si" → aralıklı 30 dk bloklar (K40); purge W ile sınırlı | Son %20 akşam saatlerine (yerel 17–19) düşüyor; 2018 Wed'de val payı akışta %4, pencerede %1 kaldı; eşik sakin trafikte ayarlanıp gündüz testinde bütçeyi sistematik aşardı. Test günleri hâlâ eğitim günlerinden sonra. | Evet (hiçbir test metriği hesaplanmadı) |
 | 2026-11-07 (v0.9 içinde) | ECOD: PyOD yerine endüktif kendi uygulaması | PyOD'un `decision_function`'ı ECDF'i eğitim + skorlanan veri birleşiminden hesaplar (skor, test dağılımına bağımlı olur); ayrıca ek bağımlılık (numba) gerekmez. Algoritma aynı (Li vd., 2023). | Evet |
+| 2026-11-07 (v0.9 içinde) | Eşik ayarında rastgele eşitlik bozma (§7) | Pilotta IF akış düzeyinde eşit skorlu büyük gruplar yüzünden bütçe tutturulamadı (B=5'te 2,86/sa; NFStream'de B=1'de hiç alarm). | Evet (sadece doğrulama verisi) |

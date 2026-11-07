@@ -109,6 +109,14 @@ def build_seq(X, idx_end, start, L):
     return out
 
 
+def tie_eps(scores):
+    """Eşitlik bozma büyüklüğü: farklı skorlar arasındaki en küçük pozitif farkın yarısı (sıra korunur)."""
+    u = np.unique(scores[np.isfinite(scores)])
+    g = np.diff(u)
+    g = g[g > 0]
+    return float(0.5 * g.min()) if len(g) else 1e-9
+
+
 def val_hours(meta_val):
     blocks = meta_val.groupby("day")["t"].apply(lambda t: np.unique(np.floor(t / 1800.0)).size)
     return float(blocks.sum() * 0.5)
@@ -172,6 +180,8 @@ def main():
         t2 = time.time()
         s_val = det.score(X[va_idx])
     t_score = time.time() - t2
+    eps = tie_eps(s_val)
+    s_val = s_val + eps * np.random.default_rng(a.seed + 1000).random(len(s_val))
     mv = meta.iloc[va_idx].copy()
     mv["score"] = s_val
     hours = val_hours(mv)
@@ -185,7 +195,7 @@ def main():
                dropped_cols=prep.dropped, presence_cols=prep.presence, val_hours=hours, thresholds=thr,
                val_events_per_hour=ev_rate, t_load_s=round(t_load, 1), t_fit_s=round(t_fit, 1), t_score_val_s=round(t_score, 1),
                score_val_per_s=round(len(va_idx) / max(t_score, 1e-9)), peak_rss_mb=round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024),
-               epochs_run=getattr(det, "epochs_run", None),
+               epochs_run=getattr(det, "epochs_run", None), tie_eps=eps,
                val_score_q=dict(zip(["p50", "p99", "p999"], [float(np.quantile(s_val, q)) for q in (0.5, 0.99, 0.999)])))
     if a.mode == "full":
         tp = [load_day(a, d) for d in test]
@@ -201,7 +211,7 @@ def main():
                 sc[ch] = det.score(build_seq(Xt, ch, st, a.L))
         else:
             sc = det.score(Xt)
-        tm["score"] = sc
+        tm["score"] = sc + eps * np.random.default_rng(a.seed + 2000).random(len(sc))
         tm.drop(columns=["split"]).to_parquet(od / "scores_test.parquet", index=False)
         rep["test_n"] = int(len(tm))
     cfg = dict(vars(a), budgets=BUDGETS, refractory=REFRACTORY, train_cap=TRAIN_CAP, prep=dict(top_k=prep.top_k, nan_max=prep.nan_max, clip=prep.clip))
