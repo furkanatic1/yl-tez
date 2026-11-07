@@ -1,0 +1,191 @@
+# Analiz Planı (ön kayıt) — v0.9 (içerik onaylandı: 7 Kasım 2026; pilot doğrulamaları bekleniyor)
+
+> **Durum:** Taslak, onay bekliyor. **Dondurma:** Onaydan ve pilot doğrulamalarından (§11) sonra `git tag analysis-plan-v1`.
+> Bu etiketten sonra yapılan her değişiklik §12'deki sapma kaydına gerekçesiyle yazılır ve makalede raporlanır.
+> **Kural:** Test günlerinin (2017 Tue–Fri; 2018 Fold 1'de Thu, Fold 2'de Fri) metrikleri plan donmadan **hesaplanmaz ve görülmez.**
+> Karar numaraları (K…) proje durum dosyasındaki karar günlüğüne atıftır.
+
+---
+
+## 1. Amaç, araştırma soruları ve hipotezler
+
+**Amaç:** Görünüm (Zeek / NFStream), bağlam (akış / host penceresi) ve dedektör seçiminin, saldırıların **ne kadar erken**
+(TTD) ve **sabit bir alarm bütçesinde ne kadar az yanlış alarmla** yakalandığına etkisini, düzeltilmiş etiketlerle ve iki ağda ölçmek.
+
+| AS | Soru | Hipotez (yönlü) | Birincil karşılaştırma |
+|---|---|---|---|
+| AS1 | Görünüm TTD ve FPR@bütçe'yi etkiler mi? | H1: Zeek görünümü NFStream'e göre daha kısa TTD verir (protokol semantiği + daha kısa dışa verme gecikmesi, K35). | Aynı bağlam × dedektörde Zeek vs NFStream |
+| AS2 | Host bağlamı tespiti hızlandırır mı? LSTM ek katkı sağlar mı? | H2a: Pencere (W=300) akış düzeyine göre derin katman epizodlarında (C2, iç keşif) daha yüksek tespit oranı ve kısa TTD verir. H2b: LSTM-AE, aynı penceredeki Dense AE'ye göre ek kazanç sağlamaz ya da küçük sağlar (sıfır hipotezine yakın beklenti). | Aynı görünüm × dedektörde pencere vs akış; LSTM-AE vs Dense AE (pencere) |
+| AS3 | Etiket düzeltmesi değerlendirmeyi değiştirir mi? (sadece 2017, K18) | H3: Orijinal CIC etiketleriyle hesaplanan FPR ve recall, düzeltilmiş etiketlere göre sistematik olarak farklıdır; özellikle Infiltration iç taraması orijinal etikette yanlış alarm sayılır. | Aynı skorlar, iki etiket seti |
+| AS4 | Performans–maliyet dengesi nedir? | (Betimsel) | Eğitim süresi, çıkarım hızı, tepe RAM |
+| AS5 | Kararları hangi öznitelikler yönlendirir, açıklamalar kararlı mı? | (Betimsel; F7) | SHAP sıralama korelasyonları |
+
+---
+
+## 2. Veri, birimler ve dahil etme kuralları
+
+- **Veri setleri:** CIC-IDS-2017 (Mon–Fri), CSE-CIC-IDS2018 (Wed 28-02, Thu 01-03, Fri 02-03). Ham PCAP → Zeek 9.0.0 ve NFStream 6.6.0 (K3, K28, K30, K31).
+- **Etiketler:** CNS2022 düzeltilmiş etiketleri (K19) aktarımla (K20r) + kural tabanlı son sınıflar (K33). 2017'de ek olarak orijinal CIC etiketleri (D faktörü, K18).
+- **Sınıflar ve kullanım:**
+
+| Sınıf | Eğitim | Değerlendirme |
+|---|---|---|
+| benign (aktarılan) | Evet (§4 dışlamalarıyla) | Negatif |
+| benign `inferred` (K33 R2) | Evet | Negatif |
+| attack (aktarılan) | Hayır | Pozitif |
+| attack `inferred` (K33 R1) | Hayır | Pozitif (ana kol); duyarlılıkta "ignore" |
+| attempted (K17r) | Hayır | Ignore (ana kol); duyarlılıkta benign / saldırı |
+| background (R3), unmatched (R4), uncertain | Hayır | Ignore |
+| excluded_file (R0) | Hayır | Hiç kullanılmaz |
+
+- **Tekilleştirme (K29):** 2018'de `m_keep = False` olan akışlar hiçbir aşamada kullanılmaz.
+- **Ara kayıtlar (K30, K35):** Zeek `conn_long` satırları (`m_kind = snapshot`) akış düzeyinde **ayrı skorlama örneği**dir (alarm anı = ara kayıt anı); etiketi ait olduğu bağlantınınkidir. Pencere özniteliklerine girmez (K37).
+- **İç host'lar (K38):** 2017 `192.168.10.0/24`, 2018 `172.31.64.0/18`; IPv6 pencere düzeyine girmez.
+- **Epizodlar (K32):** Δ = 900 sn; 2017'de 23, 2018'de 14 epizod. Epizod başlangıcı `t_0` = epizodun Attempted olmayan ilk saldırı akışının başlangıcı; bitiş = son saldırı akışının bitişi.
+- **Isınma pencereleri:** `m_warmup` (host'un günün ilk 60 dk'sı) eğitimden çıkarılır; değerlendirmede tutulur.
+
+---
+
+## 3. Deney matrisi (K22)
+
+**Ana matris (veri seti başına 14 yapılandırma, toplam 28):**
+
+| Görünüm | Bağlam | Dedektörler |
+|---|---|---|
+| Zeek, NFStream | Akış | IF, ECOD, Dense AE |
+| Zeek, NFStream | Pencere W = 300 sn (+ beacon öznitelikleri K24r) | IF, ECOD, Dense AE, LSTM-AE (L = 30) |
+
+**Ablasyonlar (ana çıkarıma girmez, ayrı raporlanır):**
+
+| Ablasyon | Düzeyler | Kapsam |
+|---|---|---|
+| Pencere uzunluğu | W ∈ {60, 300, 900} | IF, ECOD, Dense AE |
+| LSTM sekans uzunluğu | L ∈ {10, 30, 50} | LSTM-AE, iki görünüm, iki veri seti |
+| Beacon öznitelikleri | yok / naif / düzeltilmiş (K24r) | Pencere W=300, IF + Dense AE |
+| Hedef port | dışarıda (ana) / kategorik öznitelik | Akış, IF + Dense AE |
+| Dışa verme gecikmesi (K35) | açık (ana) / kapalı | Bütün ana yapılandırmalar, sadece TTD |
+
+---
+
+## 4. Bölmeler (eğitim / doğrulama / test)
+
+**2017:** Eğitim = Monday'in ilk %80'i (zamana göre); doğrulama = Monday'in son %20'si (eşik ayarı ve erken durdurma); test = Tue–Fri.
+
+**2018 (ileriye doğru zincirleme):**
+
+| Kat | Eğitim | Doğrulama | Test |
+|---|---|---|---|
+| Fold 1 | Wed benign'in ilk %80'i | Wed benign'in son %20'si | Thu |
+| Fold 2 | Wed + Thu benign'in ilk %80'i (zamana göre, gün içinde) | Wed + Thu benign'in son %20'si | Fri (Bot) |
+
+Wed'in Infiltration epizodları ana analizde test edilmez; ikincil "bir gün dışarıda" (LODO: Thu+Fri → Wed) analizinde raporlanır.
+
+**2018 eğitim/doğrulama dışlamaları (K23r):**
+- Ele geçirilmiş host'lar o gün **bütünüyle** dışarıda: Wed `172.31.69.24`, Thu `172.31.69.13`, Fri Bot kurbanları (10 host).
+- Saldırgan/C2 adresleriyle yapılan bütün akışlar: `18.219.211.138`, `13.58.225.34`.
+- İç tarama hedefleri: saldırı pencereleri boyunca ± 60 dk güvenlik payıyla dışarıda (duyarlılık: 0 / 30 / 120 dk).
+- 2017 Monday saldırısız olduğu için dışlama yok.
+
+**Purge:** Eğitim ile doğrulama arasında, sınırdan sonraki ilk `max(W) + 3600` sn (beacon geçmişi) doğrulamadan atılır. Akış düzeyinde purge yok (akış öznitelikleri geçmiş kullanmaz).
+
+**Eğitim örneklem tavanı:** Akış düzeyinde eğitim kümesi en fazla 1.000.000 akışa, tohuma bağlı rastgele örneklemle indirilir (zaman sırası korunarak). Pencere düzeyinde tavan yok.
+
+---
+
+## 5. Ön işleme (K36, K39)
+
+1. Sadece `f_`, `b_`, `w_` (sayısal) ve `c_` (kategorik) sütunlar; `m_` sütunları asla.
+2. Eleme: Eğitim verisinde sabit ya da > %95 NaN olan sütunlar atılır. Protokol logu öznitelikleri için "kayıt var mı" ikili göstergesi eklenir.
+3. Sayısal: negatif olmayan sütunlara `log1p`; eksik değerler eğitim medyanıyla doldurulur + eksiklik göstergesi; `RobustScaler` (sadece eğitime uyarlanır); ölçeklenmiş değerler [−10, 10] aralığına kırpılır.
+4. Kategorik: Eğitimde en sık 20 değer + "diğer" → one-hot.
+5. Bütün dönüşümler eğitim verisine uyarlanır, doğrulama ve teste aynen uygulanır; dönüşüm nesneleri koşu dizinine kaydedilir.
+
+---
+
+## 6. Dedektörler (hiperparametreler önceden sabit; testte ayar yok)
+
+| Dedektör | Ayar | Skor |
+|---|---|---|
+| Isolation Forest (sklearn) | `n_estimators=300`, `max_samples=256`, `max_features=1.0` | `-score_samples` |
+| ECOD (PyOD) | varsayılan | ECOD aykırılık skoru (deterministik; tohum yok) |
+| Dense AE (PyTorch) | gizli katmanlar [64, 32] → darboğaz 8 → [32, 64]; ReLU; MSE; Adam lr 1e-3, weight decay 1e-5; batch 512; en fazla 50 epoch; doğrulama yeniden yapılandırma hatasında 5 epoch sabırla erken durdurma | Örnek başına ortalama kare hata |
+| LSTM-AE (PyTorch) | 1 katman LSTM, gizli 64; tekrar eden gizli durumla kod çözücü; aynı eğitim ayarları; girdi = host'un son L penceresi (adım 60 sn, sekans anında üretilir) | Sekansın ortalama yeniden yapılandırma hatası; alarm anı = son pencerenin sonu |
+
+- **Tohumlar:** 5 (IF, Dense AE, LSTM-AE): {11, 23, 37, 41, 53}.
+- **İş parçacığı:** `torch.set_num_threads(4)`; en fazla 2 eşzamanlı koşu (§7.5 ölçümü).
+
+---
+
+## 7. Skordan alarma: eşik ve alarm bütçesi
+
+- **Alarm olayı:** Akış düzeyinde bir alarm, akışın iç host uç(lar)ına atanır. Pencere düzeyinde alarm host'a aittir. Aynı host için ardışık alarmlar **300 sn'lik bekleme süresiyle** tek "alarm olayı"na indirgenir (pencereler örtüştüğü ve akışlar sık olduğu için; akış ve pencere düzeyini karşılaştırılabilir kılar).
+- **Bütçe:** B ∈ {1, 5, 20} alarm olayı / saat, **ağ geneli**. Ana bütçe **B = 5**.
+- **Eşik:** Her yapılandırma × tohum × bütçe için, doğrulama dilimindeki benign örneklerde saatlik alarm olayı oranı B'ye eşit olacak şekilde seçilir. Test verisi eşik seçiminde kullanılmaz; testteki gerçekleşen yanlış alarm oranı ayrıca raporlanır (eşik kayması).
+- **Duyarlılık:** Bütçe 100 host başına normalize (2017 ve 2018 ağ boyu farkı için).
+
+---
+
+## 8. Metrikler
+
+### 8.1 Birincil
+
+1. **TTD (epizod düzeyi):** `TTD = t_a − t_0`.
+   - `t_a`: Epizod süresi `[t_0, epizod bitişi]` içinde, epizodun öznesinde **ya da** epizodun iç karşı taraflarından birinde üretilen ilk alarm olayının anı (K34). Alarm anı = akışın dışa verilme anı (K35) / ara kayıt anı / pencere sonu.
+   - Epizod boyunca alarm yoksa **sağdan sansürlü** (süre = epizod uzunluğu).
+   - Raporlama: Kaplan–Meier eğrileri; **RMST** (τ = 15 dk ve 60 dk); belirli ufuklarda tespit oranı (1, 5, 15, 60 dk); epizod tespit oranı.
+2. **FPR@bütçe ve recall@bütçe:** Test günlerinde gerçekleşen yanlış alarm olayı / saat (hiçbir epizoda atanamayan ve ignore sınıfına düşmeyen alarmlar); örnek düzeyinde recall (alarm alan saldırı örnekleri / saldırı örnekleri; ignore hariç).
+
+### 8.2 İkincil
+
+PR-AUC, ROC-AUC (örnek düzeyi, ignore sınıfları hariç), bütçe eşiğinde F1.
+
+### 8.3 Maliyet (AS4)
+
+Eğitim süresi, çıkarım hızı (örnek/sn), tepe RAM.
+
+### 8.4 Açıklanabilirlik (AS5, F7)
+
+IF: TreeSHAP; ECOD: boyut katkıları; AE'ler: öznitelik bazlı yeniden yapılandırma hatası + örneklem üzerinde Gradient SHAP. Kararlılık: tohumlar arası Spearman sıra korelasyonu.
+
+---
+
+## 9. İstatistik (K25)
+
+- **Analiz birimi:** Epizod (TTD, tespit oranı); gün × yapılandırma (FPR@bütçe).
+- **Tohumların birleştirilmesi:** Epizod başına beş tohumun medyan TTD'si; tohumların çoğunluğunda sansürlüyse epizod sansürlü.
+- **Eşleştirilmiş karşılaştırmalar:** Aynı epizodlar üzerinde iki yapılandırmanın RMST farkı ve tespit oranı farkı; **epizod düzeyinde küme bootstrap**, 10.000 yeniden örnekleme, %95 güven aralığı.
+- **Çoklu karşılaştırma:** Her AS kendi ailesi; aile içinde Holm düzeltmesi.
+- **Etki büyüklüğü:** Epizod başına TTD üzerinde Cliff's delta (sansürlüler τ = 60 dk'ya eşitlenerek).
+- **Az epizodlu aileler:** Aile bazında sadece betimsel; çıkarım birleşik epizod havuzunda (2017 + 2018 ayrı ayrı ve birlikte).
+- **Anlamlılık düzeyi:** α = 0,05 (Holm sonrası).
+
+---
+
+## 10. Duyarlılık analizleri (önceden listelenmiş)
+
+1. Attempted: benign / saldırı (K17r).
+2. Çıkarımsal saldırı (K33 R1): pozitif (ana) / ignore.
+3. Onarılmış dosyalar (K31): dahil (ana) / `fix_status ≠ ""` kayıtları hariç.
+4. Dışa verme gecikmesi (K35): açık (ana) / kapalı.
+5. Epizod Δ: 900 (ana) / 300 / 1800.
+6. 2018 güvenlik payı: 60 (ana) / 0 / 30 / 120 dk.
+7. Bütçe: B = 5 (ana) / 1 / 20; 100 host başına normalize.
+8. Pencere: R3/attempted ağırlıklı pencerelerin dışlanması (K34).
+9. 2018 LODO (Wed testi).
+
+---
+
+## 11. Pilot ve doğrulama (plan dondurulmadan önce; test metriği YOK)
+
+1. **Çalışma testi:** Her dedektör, her yapılandırmada sadece eğitim + doğrulama verisinde; süre, RAM, doğrulama yanlış alarm oranları.
+2. **Değerlendirici doğrulaması:** Doğrulama dilimine **yapay epizodlar** eklenir (bilinen başlangıç/bitiş, bilinen alarm anları); TTD, sansür, bekleme süresi ve ignore kurallarının beklenen değerleri ürettiği birim testlerle gösterilir.
+3. **Eşik testi:** Doğrulamada ayarlanan eşiğin doğrulamada B'yi tutturduğu.
+4. Bu adımlarda planın değiştirilmesi gerekirse değişiklik bu sürümde (v0.9 → v1) yapılır; v1 etiketinden sonra §12 işler.
+
+---
+
+## 12. Sapma kaydı
+
+| Tarih | Değişiklik | Gerekçe | Sonuçlara görülmeden önce mi? |
+|---|---|---|---|
+| — | — | — | — |
