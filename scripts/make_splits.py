@@ -5,14 +5,17 @@ Her öznitelik dosyasının SATIR SIRASINA göre bir bölme etiketi üretir (tra
   /data/splits/<veri seti>/<kat>/<sensör>/<gün>_flow.parquet       (row, split, reason)
   /data/splits/<veri seti>/<kat>/<sensör>/<gün>_W<W>.parquet       (row, split, reason)
 Katlar:
-  cic2017 / f17   : Monday ilk %80 train, son %20 val; Tue–Fri test
-  cic2018 / fold1 : Wed ilk %80 train, son %20 val; Thu test
-  cic2018 / fold2 : Wed ve Thu her biri gün içinde ilk %80 train, son %20 val; Fri test
+  cic2017 / f17   : Monday -> train/val (aralıklı bloklar); Tue–Fri test
+  cic2018 / fold1 : Wed -> train/val; Thu test
+  cic2018 / fold2 : Wed + Thu -> train/val; Fri test
+Train/val ayrımı (K40): gün, eğitime uygun satırların zaman aralığında 30 dk'lık bloklara bölünür; blok_no % 5 == 4
+olan bloklar val, diğerleri train (doğrulama günün her saatini temsil eder). Pencereler için purge: val penceresinin
+kapsadığı aralık (sonu - W, sonu] bir önceki train bloğuna taşıyorsa atılır. Akışlarda purge yok.
 Train/val örneği olabilmek için: benign sınıf (akış) | m_attack_n == 0 ve m_warmup == False (pencere), ve 2018'de
   - ele geçirilmiş host'lar o gün bütünüyle dışarıda (Infiltration özneleri; Bot kurbanları Fri),
   - saldırgan/C2 IP'leri (K23r listesi) ile yapılan akışlar dışarıda,
   - o gün saldırı akışlarının iç uçları, epizod aralıkları ± GUARD sn boyunca dışarıda (varsayılan 3600).
-Purge: val pencerelerinden sınırdan sonraki ilk 900 + 3600 sn atılır (pencere + beacon geçmişi).
+Not: beacon geçmişi (3600 sn) bloklar arasında örtüşebilir (ham trafik geçmişi; etiket sızıntısı değil; K40 sınırlılığı).
 Kullanım: uv run python -I scripts/make_splits.py <cic2017|cic2018> [--guard 3600]
 """
 import argparse
@@ -28,7 +31,7 @@ import pandas as pd
 import pyarrow.parquet as pq
 
 ROOT = pathlib.Path(os.environ.get("YL_DATA", "/data"))
-TRAIN_FRAC, PURGE = 0.8, 900 + 3600
+BLOCK, VAL_EVERY = 1800.0, 5
 ATTACKERS = {"cic2017": {"205.174.165.73", "172.16.0.1"}, "cic2018": {"18.219.211.138", "13.58.225.34"}}
 NETS = {"cic2017": ipaddress.ip_network("192.168.10.0/24"), "cic2018": ipaddress.ip_network("172.31.64.0/18")}
 DAYS = {"cic2017": ["Monday-WorkingHours", "Tuesday-WorkingHours", "Wednesday-workingHours", "Thursday-WorkingHours",
@@ -81,20 +84,21 @@ def in_intervals(t, intervals):
     return m
 
 
-def assign(t, ok, role, boundary, reason_bad, is_window):
-    """role: 'trainval' ya da 'test'. boundary: train/val zaman sınırı."""
+def assign(t, ok, role, lo_t, reason_bad, W=None):
+    """role 'test' -> hepsi test. Değilse uygun satırlar aralıklı bloklarla train/val; W verilirse pencere purge'u."""
     n = len(t)
-    split = np.full(n, "test" if role == "test" else "excluded", dtype=object)
-    reason = np.full(n, "" if role == "test" else "", dtype=object)
     if role == "test":
-        return split, reason
-    tr = ok & (t <= boundary)
-    va = ok & (t > boundary)
-    split[tr], split[va] = "train", "val"
-    if is_window:
-        pg = va & (t <= boundary + PURGE)
+        return np.full(n, "test", dtype=object), np.full(n, "", dtype=object)
+    split = np.full(n, "excluded", dtype=object)
+    reason = reason_bad.copy()
+    blk = np.floor((t - lo_t) / BLOCK)
+    is_val = (blk % VAL_EVERY) == (VAL_EVERY - 1)
+    split[ok & ~is_val] = "train"
+    split[ok & is_val] = "val"
+    if W is not None:
+        block_start = lo_t + blk * BLOCK
+        pg = ok & is_val & ((t - W) < block_start)
         split[pg] = "purged"
-    reason[~ok] = reason_bad[~ok]
     return split, reason
 
 
@@ -127,16 +131,12 @@ def main():
                 for name, m in checks:
                     bad[(bad == "") & m] = name
                 ok = bad == ""
-                # sınır: sadece eğitime girebilecek satırların zaman aralığından, uç değerlere dayanıklı (%0,1–%99,9)
-                if ok.any():
-                    lo_t, hi_t = np.nanquantile(t[ok], [0.001, 0.999])
-                else:
-                    lo_t, hi_t = np.nanquantile(t, [0.001, 0.999])
-                boundary = lo_t + TRAIN_FRAC * (hi_t - lo_t)
+                # blok başlangıcı: sadece eğitime uygun satırların zamanlarından, uç değerlere dayanıklı (%0,1)
+                lo_t = float(np.nanquantile(t[ok] if ok.any() else t, 0.001))
                 if role == "trainval":
-                    rep[f"{fold}/{sensor}/{day}/boundary_utc"] = pd.Timestamp(boundary, unit="s").strftime("%H:%M:%S") + \
-                        f" (aralık {pd.Timestamp(lo_t, unit='s'):%H:%M}–{pd.Timestamp(hi_t, unit='s'):%H:%M}; ham min {pd.Timestamp(np.nanmin(t), unit='s'):%Y-%m-%d %H:%M})"
-                sp, rs = assign(t, ok, role, boundary, bad, False)
+                    rep[f"{fold}/{sensor}/{day}/blocks_from_utc"] = pd.Timestamp(lo_t, unit="s").strftime("%H:%M:%S") + \
+                        f" (ham min {pd.Timestamp(np.nanmin(t), unit='s'):%Y-%m-%d %H:%M})"
+                sp, rs = assign(t, ok, role, lo_t, bad)
                 pd.DataFrame({"row": np.arange(len(fl)), "split": sp, "reason": rs}).to_parquet(od / f"{day}_flow.parquet", index=False)
                 rep[f"{fold}/{sensor}/{day}/flow"] = pd.Series(sp).value_counts().to_dict()
                 for wp in sorted(glob.glob(str(ROOT / f"features/window/{d}/{sensor}/{day}_W*.parquet"))):
@@ -149,16 +149,16 @@ def main():
                                ("attack_guard", w["m_host"].isin(involved).to_numpy() & in_intervals(tw, intervals))]
                     for name, m in wchecks:
                         badw[(badw == "") & m] = name
-                    spw, rsw = assign(tw, badw == "", role, boundary, badw, True)
+                    spw, rsw = assign(tw, badw == "", role, lo_t, badw, W=float(W))
                     pd.DataFrame({"row": np.arange(len(w)), "split": spw, "reason": rsw}).to_parquet(od / f"{day}_W{W}.parquet", index=False)
                     rep[f"{fold}/{sensor}/{day}/W{W}"] = pd.Series(spw).value_counts().to_dict()
     sd = ROOT / f"splits/{a.ds}"
-    meta = dict(ds=a.ds, guard=a.guard, train_frac=TRAIN_FRAC, purge=PURGE, attackers=sorted(ATTACKERS[a.ds]),
+    meta = dict(ds=a.ds, guard=a.guard, block_s=BLOCK, val_every=VAL_EVERY, attackers=sorted(ATTACKERS[a.ds]),
                 context={day: dict(compromised=sorted(c), involved=len(i), intervals=len(iv)) for day, (c, i, iv) in ctx.items()},
                 counts=rep)
     (sd / "splits_report.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False))
     for k, v in rep.items():
-        if k.endswith("/flow") or k.endswith("/W300") or k.endswith("boundary_utc"):
+        if k.endswith("/flow") or k.endswith("/W300") or k.endswith("blocks_from_utc"):
             print(f"{k:<70} {v}")
     return 0
 

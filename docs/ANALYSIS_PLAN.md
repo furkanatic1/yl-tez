@@ -69,14 +69,16 @@
 
 ## 4. Bölmeler (eğitim / doğrulama / test)
 
-**2017:** Eğitim = Monday'in ilk %80'i (zamana göre); doğrulama = Monday'in son %20'si (eşik ayarı ve erken durdurma); test = Tue–Fri.
+**Eğitim/doğrulama ayrımı (K40, aralıklı bloklar):** Eğitim günü, eğitime uygun satırların zaman aralığında 30 dakikalık bloklara bölünür; her 5. blok doğrulama (eşik ayarı ve erken durdurma), diğerleri eğitim (~%80/%20). Doğrulama böylece günün her saatini temsil eder. Pencerelerde purge: doğrulama penceresinin kapsadığı aralık önceki eğitim bloğuna taşıyorsa atılır (kendi W'si kadar). Akışlarda purge yok. Beacon geçmişi (3600 sn) bloklar arasında örtüşebilir (ham trafik geçmişi; etiket sızıntısı değildir; sınırlılık).
+
+**2017:** Eğitim/doğrulama = Monday (aralıklı bloklar); test = Tue–Fri.
 
 **2018 (ileriye doğru zincirleme):**
 
 | Kat | Eğitim | Doğrulama | Test |
 |---|---|---|---|
-| Fold 1 | Wed benign'in ilk %80'i | Wed benign'in son %20'si | Thu |
-| Fold 2 | Wed + Thu benign'in ilk %80'i (zamana göre, gün içinde) | Wed + Thu benign'in son %20'si | Fri (Bot) |
+| Fold 1 | Wed benign (bloklar) | Wed benign (her 5. blok) | Thu |
+| Fold 2 | Wed + Thu benign (bloklar) | Wed + Thu benign (her 5. blok) | Fri (Bot) |
 
 Wed'in Infiltration epizodları ana analizde test edilmez; ikincil "bir gün dışarıda" (LODO: Thu+Fri → Wed) analizinde raporlanır.
 
@@ -86,7 +88,6 @@ Wed'in Infiltration epizodları ana analizde test edilmez; ikincil "bir gün dı
 - İç tarama hedefleri: saldırı pencereleri boyunca ± 60 dk güvenlik payıyla dışarıda (duyarlılık: 0 / 30 / 120 dk).
 - 2017 Monday saldırısız olduğu için dışlama yok.
 
-**Purge:** Eğitim ile doğrulama arasında, sınırdan sonraki ilk `max(W) + 3600` sn (beacon geçmişi) doğrulamadan atılır. Akış düzeyinde purge yok (akış öznitelikleri geçmiş kullanmaz).
 
 **Eğitim örneklem tavanı:** Akış düzeyinde eğitim kümesi en fazla 1.000.000 akışa, tohuma bağlı rastgele örneklemle indirilir (zaman sırası korunarak). Pencere düzeyinde tavan yok.
 
@@ -188,4 +189,4 @@ IF: TreeSHAP; ECOD: boyut katkıları; AE'ler: öznitelik bazlı yeniden yapıla
 
 | Tarih | Değişiklik | Gerekçe | Sonuçlara görülmeden önce mi? |
 |---|---|---|---|
-| — | — | — | — |
+| 2026-11-07 (v0.9 içinde, dondurma öncesi) | Train/val: "günün son %20'si" → aralıklı 30 dk bloklar (K40); purge W ile sınırlı | Son %20 akşam saatlerine (yerel 17–19) düşüyor; 2018 Wed'de val payı akışta %4, pencerede %1 kaldı; eşik sakin trafikte ayarlanıp gündüz testinde bütçeyi sistematik aşardı. Test günleri hâlâ eğitim günlerinden sonra. | Evet (hiçbir test metriği hesaplanmadı) |
