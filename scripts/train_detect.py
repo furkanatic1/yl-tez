@@ -1,0 +1,216 @@
+#!/usr/bin/env python3
+"""Eğit + skorla (ANALYSIS_PLAN §5–§7). Pilot modunda SADECE train/val kullanılır (§11.1); test skorlaması plan
+dondurulana (git tag analysis-plan-v1) kadar reddedilir.
+
+Kullanım:
+  uv run python -I scripts/train_detect.py <cic2017|cic2018> <fold> <zeek|nfstream> <flow|window> <if|ecod|ae|lstm>
+         [--W 300] [--L 30] [--seed 11] [--beacon ext|none|naive|both] [--mode pilot|full] [--tag ...]
+Katlar: cic2017 -> f17; cic2018 -> fold1 | fold2.
+Çıktı: /data/results/runs/<run_id>/ {config.json, report.json, scores_val.parquet, [scores_test.parquet]}
+"""
+import argparse
+import ipaddress
+import json
+import os
+import pathlib
+import resource
+import subprocess
+import sys
+import time
+
+import numpy as np
+import pandas as pd
+import pyarrow.parquet as pq
+
+ROOT = pathlib.Path(os.environ.get("YL_DATA", "/data"))
+REPO = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO / "src"))
+from yltez.prep import Prep  # noqa: E402
+from yltez import detectors  # noqa: E402
+from yltez.evaluate import alarm_events, calibrate_threshold  # noqa: E402
+
+NETS = {"cic2017": ipaddress.ip_network("192.168.10.0/24"), "cic2018": ipaddress.ip_network("172.31.64.0/18")}
+FOLDS = {("cic2017", "f17"): (["Monday-WorkingHours"], ["Tuesday-WorkingHours", "Wednesday-workingHours",
+                                                       "Thursday-WorkingHours", "Friday-WorkingHours"]),
+         ("cic2018", "fold1"): (["Wednesday-28-02-2018"], ["Thursday-01-03-2018"]),
+         ("cic2018", "fold2"): (["Wednesday-28-02-2018", "Thursday-01-03-2018"], ["Friday-02-03-2018"])}
+BUDGETS = (1.0, 5.0, 20.0)
+REFRACTORY = 300.0
+TRAIN_CAP = 1_000_000
+
+
+def dsdir(ds):
+    return "cic-ids2017" if ds == "cic2017" else "cse-cic-ids2018"
+
+
+def internal_map(ips, net):
+    m = {}
+    for ip in ips:
+        try:
+            a = ipaddress.ip_address(ip)
+            m[ip] = a.version == 4 and a in net
+        except ValueError:
+            m[ip] = False
+    return m
+
+
+def load_day(a, day):
+    d = dsdir(a.ds)
+    sp_dir = ROOT / f"splits/{a.ds}/{a.fold}/{a.sensor}"
+    if a.context == "flow":
+        df = pq.read_table(ROOT / f"features/flow/{d}/{a.sensor}/{day}.parquet").to_pandas()
+        sp = pd.read_parquet(sp_dir / f"{day}_flow.parquet")
+        df["split"] = sp["split"].to_numpy()
+        df = df[df["m_keep"] & (df["m_cls"] != "excluded_file")]
+        imap = internal_map(pd.unique(pd.concat([df["m_a"], df["m_b"]])), NETS[a.ds])
+        ia, ib = df["m_a"].map(imap).to_numpy(), df["m_b"].map(imap).to_numpy()
+        h1 = np.where(ia, df["m_a"], np.where(ib, df["m_b"], None))
+        h2 = np.where(ia & ib, df["m_b"], None)
+        meta = pd.DataFrame({"day": day, "row": df.index.to_numpy(), "t": df["m_t_export"].to_numpy(), "h1": h1, "h2": h2,
+                             "cls": df["m_cls"].to_numpy(), "split": df["split"].to_numpy()})
+        feats = df[[c for c in df.columns if c.startswith(("f_", "c_"))]].reset_index(drop=True)
+        return meta.reset_index(drop=True), feats
+    w = pq.read_table(ROOT / f"features/window/{d}/{a.sensor}/{day}_W{a.W}.parquet").to_pandas()
+    sp = pd.read_parquet(sp_dir / f"{day}_W{a.W}.parquet")
+    w["split"] = sp["split"].to_numpy()
+    bp = ROOT / f"features/beacon/{d}/{a.sensor}/{day}.parquet"
+    if a.beacon != "none" and bp.exists():
+        b = pd.read_parquet(bp)
+        keep = {"ext": [c for c in b.columns if c.startswith("b_ext_")],
+                "naive": ["b_best_score", "b_best_med_iat", "b_best_cv", "b_best_n", "b_n_periodic"],
+                "both": [c for c in b.columns if c.startswith("b_")]}[a.beacon]
+        w = w.merge(b[["m_host", "m_end"] + keep], on=["m_host", "m_end"], how="left")
+        for c in keep:
+            if c in ("b_ext_persist", "b_ext_n_persist", "b_ext_n_persist_rare", "b_best_score", "b_n_periodic"):
+                w[c] = w[c].fillna(0.0)
+    w = w.sort_values(["m_host", "m_end"], kind="mergesort").reset_index(drop=True)
+    meta = pd.DataFrame({"day": day, "row": np.arange(len(w)), "t": w["m_end"].astype(float).to_numpy(), "h1": w["m_host"].to_numpy(),
+                         "h2": None, "cls": np.where(w["m_attack_n"] > 0, "attack", "benign"), "split": w["split"].to_numpy(),
+                         "attack_n": w["m_attack_n"].to_numpy()})
+    feats = w[[c for c in w.columns if c.startswith(("w_", "b_"))]]
+    return meta, feats
+
+
+def seq_index(meta, L):
+    """Her satır için aynı host'un önceki L-1 satırıyla birlikte sekans başlangıç indeksi (yetersizse -1)."""
+    host = meta["h1"].to_numpy()
+    start = np.zeros(len(meta), dtype=np.int64)
+    first = np.r_[0, np.flatnonzero(host[1:] != host[:-1]) + 1]
+    grp_start = np.repeat(first, np.diff(np.r_[first, len(meta)]))
+    s = np.arange(len(meta)) - (L - 1)
+    start = np.where(s >= grp_start, s, -1)
+    return start
+
+
+def build_seq(X, idx_end, start, L):
+    out = np.empty((len(idx_end), L, X.shape[1]), dtype=np.float32)
+    for k, i in enumerate(idx_end):
+        out[k] = X[start[i]:i + 1]
+    return out
+
+
+def val_hours(meta_val):
+    blocks = meta_val.groupby("day")["t"].apply(lambda t: np.unique(np.floor(t / 1800.0)).size)
+    return float(blocks.sum() * 0.5)
+
+
+def plan_frozen():
+    r = subprocess.run(["git", "-C", str(REPO), "tag", "-l", "analysis-plan-v1"], capture_output=True, text=True)
+    return r.stdout.strip() == "analysis-plan-v1"
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    for n in ("ds", "fold", "sensor", "context", "det"):
+        ap.add_argument(n)
+    ap.add_argument("--W", type=int, default=300)
+    ap.add_argument("--L", type=int, default=30)
+    ap.add_argument("--seed", type=int, default=11)
+    ap.add_argument("--beacon", default="ext", choices=["ext", "none", "naive", "both"])
+    ap.add_argument("--mode", default="pilot", choices=["pilot", "full"])
+    ap.add_argument("--tag", default="")
+    a = ap.parse_args()
+    if a.mode == "full" and not plan_frozen():
+        sys.exit("HATA: test skorlaması için analiz planı dondurulmalı (git tag analysis-plan-v1).")
+    if a.det == "lstm" and a.context != "window":
+        sys.exit("HATA: LSTM-AE sadece pencere bağlamında (K5).")
+    trainval, test = FOLDS[(a.ds, a.fold)]
+    ctx = "flow" if a.context == "flow" else f"W{a.W}" + (f"L{a.L}" if a.det == "lstm" else "")
+    run_id = f"{a.ds}_{a.fold}_{a.sensor}_{ctx}_{a.det}_s{a.seed}" + (f"_b{a.beacon}" if a.context == "window" and a.beacon != "ext" else "") + (f"_{a.tag}" if a.tag else "")
+    od = ROOT / "results/runs" / run_id
+    od.mkdir(parents=True, exist_ok=True)
+    t0 = time.time()
+    parts = [load_day(a, d) for d in trainval]
+    meta = pd.concat([p[0] for p in parts], ignore_index=True)
+    feats = pd.concat([p[1] for p in parts], ignore_index=True)
+    tr = meta["split"].eq("train").to_numpy()
+    va = meta["split"].eq("val").to_numpy()
+    if a.det == "lstm":
+        tr = tr & (meta["attack_n"].to_numpy() == 0)
+    rng = np.random.default_rng(a.seed)
+    tr_idx = np.flatnonzero(tr)
+    if a.context == "flow" and len(tr_idx) > TRAIN_CAP:
+        tr_idx = np.sort(rng.choice(tr_idx, TRAIN_CAP, replace=False))
+    prep = Prep().fit(feats.iloc[tr_idx])
+    X = prep.transform(feats).to_numpy(dtype=np.float32)
+    t_load = time.time() - t0
+    det = detectors.make(a.det, a.seed)
+    va_idx = np.flatnonzero(va)
+    t1 = time.time()
+    if a.det == "lstm":
+        start = seq_index(meta, a.L)
+        hist_ok = np.array([start[i] >= 0 and (meta["attack_n"].to_numpy()[start[i]:i + 1] == 0).all() for i in tr_idx])
+        tr_idx = tr_idx[hist_ok]
+        va_idx = va_idx[start[va_idx] >= 0]
+        det.fit(build_seq(X, tr_idx, start, a.L), build_seq(X, va_idx, start, a.L))
+        t_fit = time.time() - t1
+        t2 = time.time()
+        s_val = det.score(build_seq(X, va_idx, start, a.L))
+    else:
+        det.fit(X[tr_idx], X[va_idx])
+        t_fit = time.time() - t1
+        t2 = time.time()
+        s_val = det.score(X[va_idx])
+    t_score = time.time() - t2
+    mv = meta.iloc[va_idx].copy()
+    mv["score"] = s_val
+    hours = val_hours(mv)
+    thr, ev_rate = {}, {}
+    for B in BUDGETS:
+        th = calibrate_threshold(mv, budget=B, hours=hours, refractory=REFRACTORY)
+        thr[str(B)] = th
+        ev_rate[str(B)] = len(alarm_events(mv, th, REFRACTORY)) / hours
+    mv.drop(columns=[c for c in ("split",) if c in mv]).to_parquet(od / "scores_val.parquet", index=False)
+    rep = dict(run_id=run_id, mode=a.mode, train_n=int(len(tr_idx)), val_n=int(len(va_idx)), d_features=int(X.shape[1]),
+               dropped_cols=prep.dropped, presence_cols=prep.presence, val_hours=hours, thresholds=thr,
+               val_events_per_hour=ev_rate, t_load_s=round(t_load, 1), t_fit_s=round(t_fit, 1), t_score_val_s=round(t_score, 1),
+               score_val_per_s=round(len(va_idx) / max(t_score, 1e-9)), peak_rss_mb=round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024),
+               epochs_run=getattr(det, "epochs_run", None),
+               val_score_q=dict(zip(["p50", "p99", "p999"], [float(np.quantile(s_val, q)) for q in (0.5, 0.99, 0.999)])))
+    if a.mode == "full":
+        tp = [load_day(a, d) for d in test]
+        tm = pd.concat([p[0] for p in tp], ignore_index=True)
+        tf = pd.concat([p[1] for p in tp], ignore_index=True)
+        Xt = prep.transform(tf).to_numpy(dtype=np.float32)
+        if a.det == "lstm":
+            st = seq_index(tm, a.L)
+            ok = np.flatnonzero(st >= 0)
+            sc = np.full(len(tm), np.nan)
+            for i in range(0, len(ok), 50000):
+                ch = ok[i:i + 50000]
+                sc[ch] = det.score(build_seq(Xt, ch, st, a.L))
+        else:
+            sc = det.score(Xt)
+        tm["score"] = sc
+        tm.drop(columns=["split"]).to_parquet(od / "scores_test.parquet", index=False)
+        rep["test_n"] = int(len(tm))
+    cfg = dict(vars(a), budgets=BUDGETS, refractory=REFRACTORY, train_cap=TRAIN_CAP, prep=dict(top_k=prep.top_k, nan_max=prep.nan_max, clip=prep.clip))
+    (od / "config.json").write_text(json.dumps(cfg, indent=1))
+    (od / "report.json").write_text(json.dumps(rep, indent=1, ensure_ascii=False))
+    print(json.dumps({k: rep[k] for k in ("run_id", "train_n", "val_n", "d_features", "val_hours", "val_events_per_hour",
+                                           "t_fit_s", "t_score_val_s", "peak_rss_mb", "epochs_run")}, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

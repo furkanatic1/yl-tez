@@ -108,7 +108,7 @@ Wed'in Infiltration epizodları ana analizde test edilmez; ikincil "bir gün dı
 | Dedektör | Ayar | Skor |
 |---|---|---|
 | Isolation Forest (sklearn) | `n_estimators=300`, `max_samples=256`, `max_features=1.0` | `-score_samples` |
-| ECOD (PyOD) | varsayılan | ECOD aykırılık skoru (deterministik; tohum yok) |
+| ECOD (Li vd., 2023; kendi uygulaması, `src/yltez/detectors.py`) | parametresiz; ampirik CDF'ler **sadece eğitim verisinden** (endüktif) | max(sol kuyruk, sağ kuyruk, çarpıklığa göre otomatik) toplam −log olasılık (deterministik; tohum yok) |
 | Dense AE (PyTorch) | gizli katmanlar [64, 32] → darboğaz 8 → [32, 64]; ReLU; MSE; Adam lr 1e-3, weight decay 1e-5; batch 512; en fazla 50 epoch; doğrulama yeniden yapılandırma hatasında 5 epoch sabırla erken durdurma | Örnek başına ortalama kare hata |
 | LSTM-AE (PyTorch) | 1 katman LSTM, gizli 64; tekrar eden gizli durumla kod çözücü; aynı eğitim ayarları; girdi = host'un son L penceresi (adım 60 sn, sekans anında üretilir) | Sekansın ortalama yeniden yapılandırma hatası; alarm anı = son pencerenin sonu |
 
@@ -190,3 +190,4 @@ IF: TreeSHAP; ECOD: boyut katkıları; AE'ler: öznitelik bazlı yeniden yapıla
 | Tarih | Değişiklik | Gerekçe | Sonuçlara görülmeden önce mi? |
 |---|---|---|---|
 | 2026-11-07 (v0.9 içinde, dondurma öncesi) | Train/val: "günün son %20'si" → aralıklı 30 dk bloklar (K40); purge W ile sınırlı | Son %20 akşam saatlerine (yerel 17–19) düşüyor; 2018 Wed'de val payı akışta %4, pencerede %1 kaldı; eşik sakin trafikte ayarlanıp gündüz testinde bütçeyi sistematik aşardı. Test günleri hâlâ eğitim günlerinden sonra. | Evet (hiçbir test metriği hesaplanmadı) |
+| 2026-11-07 (v0.9 içinde) | ECOD: PyOD yerine endüktif kendi uygulaması | PyOD'un `decision_function`'ı ECDF'i eğitim + skorlanan veri birleşiminden hesaplar (skor, test dağılımına bağımlı olur); ayrıca ek bağımlılık (numba) gerekmez. Algoritma aynı (Li vd., 2023). | Evet |
