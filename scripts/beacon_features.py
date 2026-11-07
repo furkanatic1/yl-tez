@@ -11,6 +11,15 @@ Host-dakika başına öznitelikler (b_ öneki; pencere uzunluğundan bağımsız
   b_best_score, b_best_med_iat, b_best_cv, b_best_n   (en periyodik çift; skor < 0.5 ise tutulmaz)
   b_n_periodic                                         (skor >= 0.8 olan etkin çift sayısı)
 Hiç aday yoksa b_best_score = 0, diğerleri NaN (model aşamasında eksik değer göstergesiyle).
+NOT (7 Kasım teşhisi): bu "naif" IAT skoru kurumsal ağda neredeyse her host'ta ~1,0 (NTP, AD, telemetri) ve
+Ares C2'si IAT 0,5-2 sn yoklama yaptığı için 10 sn alt sınırına takılıyor -> ayırt edici değil; ablasyon için tutulur.
+
+Kalıcılık/nadirlik öznitelikleri (b_ext_*; K24r) — sadece DIŞ (genel IPv4) hedefler, çift = (host, hedef IP, port):
+  persist = son 60 dk'da çiftle temas olan dakika sayısı / 60   (10/60 altı 0 kabul edilir)
+  rate    = son 60 dk'daki bağlantı sayısı / 60  ·  cv = dakikalık sayıların değişim katsayısı (60 kova, sıfırlar dahil)
+  pop     = hedef IP'ye o ana kadar bağlanmış farklı iç host sayısı / o ana kadar görülen iç host sayısı (nedensel)
+  Host-dakika: en kalıcı çiftin persist/rate/cv/pop'u + b_ext_n_persist (persist >= 0.5) + b_ext_n_persist_rare
+  (persist >= 0.5 ve pop <= 0.1). Hedefin nadirliği RITA tarzı beacon analizindeki "popülerlik" ölçütüne karşılık gelir.
 Kullanım: uv run python -I scripts/beacon_features.py <cic2017|cic2018> <zeek|nfstream> <gün>
 Çıktı: /data/features/beacon/<veri seti>/<sensör>/<gün>.parquet (m_host, m_end, b_*)
 """
@@ -52,6 +61,79 @@ def pair_stats(ts, tb):
     return out
 
 
+S_ = 10 ** 10  # anahtar = id * S_ + dakika (dakika indeksi ~2,5e7; çakışma olmasın)
+
+
+def persistence(x, inside):
+    """Dış hedeflere kalıcılık/nadirlik öznitelikleri; host-dakika tablosu döndürür."""
+    import ipaddress as _ip
+    pub = {}
+    for ip in pd.unique(x["m_b"]):
+        try:
+            a = _ip.ip_address(ip)
+            pub[ip] = a.version == 4 and a.is_global
+        except ValueError:
+            pub[ip] = False
+    y = x[x["m_b"].map(pub).values].copy()
+    if y.empty:
+        return pd.DataFrame(columns=["m_host", "m_end"])
+    y["b"] = np.ceil(y["m_t_export"] / 60.0).astype("int64")
+    c = y.groupby(["m_a", "m_b", "m_dport", "b"]).size().rename("cnt").reset_index()
+    c["pid"] = c.groupby(["m_a", "m_b", "m_dport"]).ngroup()
+    c = c.sort_values(["pid", "b"]).reset_index(drop=True)
+    K = c["pid"].to_numpy() * S_ + c["b"].to_numpy()
+    cnt = c["cnt"].to_numpy().astype(float)
+    cum = np.concatenate([[0.0], np.cumsum(cnt)])
+    cum2 = np.concatenate([[0.0], np.cumsum(cnt ** 2)])
+    lo = np.searchsorted(K, K - 59, "left")
+    act = np.arange(len(K)) - lo + 1
+    cand = pd.Series(act).groupby(c["pid"]).max()
+    cand = set(cand[cand >= 10].index)
+    c["cand"] = c["pid"].isin(cand)
+    cc = c[c["cand"]]
+    if cc.empty:
+        return pd.DataFrame(columns=["m_host", "m_end"])
+    nxt = cc.groupby("pid")["b"].shift(-1).fillna(cc["b"] + 60).to_numpy().astype("int64")
+    bb = cc["b"].to_numpy()
+    end = np.minimum(nxt, bb + 60)
+    L = end - bb
+    rep_idx = np.repeat(np.arange(len(cc)), L)
+    e = bb[rep_idx] + np.concatenate([np.arange(k) for k in L])
+    pid = cc["pid"].to_numpy()[rep_idx]
+    q = pid * S_ + e
+    hi = np.searchsorted(K, q, "right")
+    lo2 = np.searchsorted(K, q - 59, "left")
+    active = hi - lo2
+    tot = cum[hi] - cum[lo2]
+    tot2 = cum2[hi] - cum2[lo2]
+    mean = tot / 60.0
+    cv = np.sqrt(np.clip(tot2 / 60.0 - mean ** 2, 0, None)) / np.where(mean > 0, mean, np.nan)
+    E = pd.DataFrame({"m_host": cc["m_a"].to_numpy()[rep_idx], "dst": cc["m_b"].to_numpy()[rep_idx], "e": e,
+                      "persist": active / 60.0, "rate": mean, "cv": cv})
+    E = E[E["persist"] >= 10 / 60.0]
+    # nedensel popülerlik
+    first = y.groupby(["m_b", "m_a"])["b"].min().reset_index()
+    first["did"] = first.groupby("m_b").ngroup()
+    first = first.sort_values(["did", "b"])
+    Kd = first["did"].to_numpy() * S_ + first["b"].to_numpy()
+    did_of = first.drop_duplicates("m_b").set_index("m_b")["did"]
+    d = did_of.reindex(E["dst"]).to_numpy()
+    npop = np.searchsorted(Kd, d * S_ + E["e"].to_numpy(), "right") - np.searchsorted(Kd, d * S_, "left")
+    hfirst = np.sort(x.groupby("m_a")["m_t_export"].min().pipe(lambda s: np.ceil(s / 60.0)).to_numpy())
+    nh = np.searchsorted(hfirst, E["e"].to_numpy(), "right")
+    E["pop"] = npop / np.maximum(nh, 1)
+    E["per"] = (E["persist"] >= 0.5).astype(int)
+    E["rare"] = ((E["persist"] >= 0.5) & (E["pop"] <= 0.1)).astype(int)
+    E = E.sort_values(["m_host", "e", "persist", "rate"], ascending=[True, True, False, False])
+    best = E.drop_duplicates(["m_host", "e"])[["m_host", "e", "persist", "rate", "cv", "pop"]]
+    agg = E.groupby(["m_host", "e"])[["per", "rare"]].sum().reset_index()
+    out = best.merge(agg, on=["m_host", "e"]).rename(columns={
+        "persist": "b_ext_persist", "rate": "b_ext_rate", "cv": "b_ext_cv", "pop": "b_ext_pop",
+        "per": "b_ext_n_persist", "rare": "b_ext_n_persist_rare"})
+    out.insert(1, "m_end", out.pop("e").astype("int64") * 60)
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("ds", choices=["cic2017", "cic2018"])
@@ -72,6 +154,7 @@ def main():
         except ValueError:
             inside[ip] = False
     x = x[x["m_a"].map(inside).values]
+    ext = persistence(x, inside)
     key = ["m_a", "m_b", "m_dport", "c_proto"]
     cnt = x.groupby(key)["m_t_start"].transform("size")
     x = x[cnt >= MINN].sort_values(key + ["m_t_start"])
@@ -108,11 +191,20 @@ def main():
         out.insert(1, "m_end", out.pop("b").astype("int64") * 60)
     else:
         out = pd.DataFrame(columns=["m_host", "m_end", "b_best_score", "b_best_med_iat", "b_best_cv", "b_best_n", "b_n_periodic"])
+    out = out.merge(ext, on=["m_host", "m_end"], how="outer")
+    for c in ["b_ext_persist", "b_ext_n_persist", "b_ext_n_persist_rare"]:
+        out[c] = out[c].fillna(0.0)
+    out["b_best_score"] = out["b_best_score"].fillna(0.0)
+    out["b_n_periodic"] = out["b_n_periodic"].fillna(0.0)
     out.to_parquet(od / f"{a.day}.parquet", index=False)
     rep = dict(ds=a.ds, sensor=a.sensor, day=a.day, candidate_pairs=int(x.groupby(key).ngroups) if len(x) else 0,
                host_minutes=int(len(out)), hosts=int(out["m_host"].nunique()) if len(out) else 0,
                periodic_host_minutes=int((out["b_n_periodic"] > 0).sum()) if len(out) else 0,
                top_hosts=out.groupby("m_host")["b_best_score"].mean().sort_values(ascending=False).head(10).round(3).to_dict()
+               if len(out) else {},
+               top_rare_persist=out.groupby("m_host")["b_ext_n_persist_rare"].mean().sort_values(ascending=False).head(12).round(3).to_dict()
+               if len(out) else {},
+               top_persist_rate=out[out["b_ext_persist"] >= 0.5].groupby("m_host")["b_ext_rate"].median().sort_values(ascending=False).head(12).round(2).to_dict()
                if len(out) else {})
     (od / f"{a.day}.report.json").write_text(json.dumps(rep, indent=1, ensure_ascii=False))
     print(json.dumps(rep, ensure_ascii=False))
