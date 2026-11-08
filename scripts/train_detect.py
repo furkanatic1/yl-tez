@@ -145,6 +145,8 @@ def main():
     ap.add_argument("--beacon", default="ext", choices=["ext", "none", "naive", "both"])
     ap.add_argument("--mode", default="pilot", choices=["pilot", "full"])
     ap.add_argument("--tag", default="")
+    ap.add_argument("--epochs", type=int, default=50, help="AE/LSTM epoch tabanı (K50 küçük veri kuralı ayrıca uygulanır)")
+    ap.add_argument("--patience", type=int, default=5)
     a = ap.parse_args()
     if a.mode == "full" and not plan_frozen():
         sys.exit("HATA: test skorlaması için analiz planı dondurulmalı (git tag analysis-plan-v1).")
@@ -168,7 +170,7 @@ def main():
     prep = Prep().fit(feats.iloc[tr_idx])
     X = prep.transform(feats).to_numpy(dtype=np.float32)
     t_load = time.time() - t0
-    det = detectors.make(a.det, a.seed)
+    det = detectors.make(a.det, a.seed, epochs=a.epochs, patience=a.patience)
     va_idx = np.flatnonzero(va)
     t1 = time.time()
     if a.det == "lstm":
@@ -210,6 +212,11 @@ def main():
                val_loss_history=[round(v, 6) for v in getattr(det, "history", [])] or None, tie_eps=eps,
                val_score_q=dict(zip(["p50", "p99", "p999"], [float(np.quantile(s_val, q)) for q in (0.5, 0.99, 0.999)])))
     if a.mode == "full":
+        # bellek: eğitim/doğrulama tablolarını test yüklenmeden önce bırak (2018 akış tepe RSS ~40 GB)
+        del feats, X, meta, mv
+        import gc
+        gc.collect()
+        t3 = time.time()
         tp = [load_day(a, d) for d in test]
         tm = pd.concat([p[0] for p in tp], ignore_index=True)
         tf = pd.concat([p[1] for p in tp], ignore_index=True)
@@ -226,6 +233,8 @@ def main():
         tm["score"] = sc + eps * np.random.default_rng(a.seed + 2000).random(len(sc))
         tm.drop(columns=["split"]).to_parquet(od / "scores_test.parquet", index=False)
         rep["test_n"] = int(len(tm))
+        rep["t_test_s"] = round(time.time() - t3, 1)
+        rep["peak_rss_mb_total"] = round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024)
     cfg = dict(vars(a), budgets=BUDGETS, refractory=REFRACTORY, train_cap=TRAIN_CAP, prep=dict(top_k=prep.top_k, nan_max=prep.nan_max, clip=prep.clip))
     (od / "config.json").write_text(json.dumps(cfg, indent=1))
     (od / "report.json").write_text(json.dumps(rep, indent=1, ensure_ascii=False))

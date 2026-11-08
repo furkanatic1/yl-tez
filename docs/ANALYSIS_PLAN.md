@@ -1,6 +1,6 @@
-# Analiz Planı (ön kayıt) — v0.10 (8 Kasım 2026: dış inceleme sonrası değişiklikler K45–K49; pilot doğrulamaları bekleniyor)
+# Analiz Planı (ön kayıt) — v1.0 (DONDURULDU: 8 Kasım 2026, `git tag analysis-plan-v1`)
 
-> **Durum:** Taslak, onay bekliyor. **Dondurma:** Onaydan ve pilot doğrulamalarından (§11) sonra `git tag analysis-plan-v1`.
+> **Durum:** Donduruldu. Pilot özeti §11.5'te; yürütme §13'te. v0.9 içeriği 7 Kasım'da onaylandı; v0.10 değişiklikleri (K45–K51) sapma kaydında.
 > Bu etiketten sonra yapılan her değişiklik §12'deki sapma kaydına gerekçesiyle yazılır ve makalede raporlanır.
 > **Kural:** Test günlerinin (2017 Tue–Fri; 2018 Fold 1'de Thu, Fold 2'de Fri) metrikleri plan donmadan **hesaplanmaz ve görülmez.**
 > Karar numaraları (K…) proje durum dosyasındaki karar günlüğüne atıftır.
@@ -192,6 +192,7 @@ IF: TreeSHAP; ECOD: boyut katkıları; AE'ler: öznitelik bazlı yeniden yapıla
 9. 2018 LODO (Wed testi).
 10. Doğru alarm alanı: temas aralığı (ana) / geniş host kümesi (K46).
 11. Kampanya LOCO (§9).
+12. **Eğitim bütçesi ×4** (AE ve LSTM; `--epochs 200 --patience 10`; tohum 11; bütün katlar ve görünümler; ana yapılandırmalar): B=5'te RMST₆₀ ve tespit oranı ana sonuçla karşılaştırılır. Ana sonuç değişmez; fark raporlanır.
 
 ---
 
@@ -202,6 +203,14 @@ IF: TreeSHAP; ECOD: boyut katkıları; AE'ler: öznitelik bazlı yeniden yapıla
 3. **Eşik testi:** Doğrulamada ayarlanan eşiğin doğrulamada B'yi tutturduğu.
 4. **Eğitim bütçesi (pilot):** `val_loss_history` incelenir. v0.10'daki "son 10 epoch'ta > %1 iyileşme → 100 epoch" kuralı pilotta yetersiz çıktı (2017 W300 Dense AE: ~10 adım/epoch, 50 epoch'ta son 10 epoch iyileşmesi %12,9; LSTM %2,1) ve gradyan adımı tabanlı bütçeyle (K50, §6) değiştirildi. K50 ile tavana dayanan koşularda son 10 epoch iyileşmesi hâlâ > %1 ise bu raporlanır (sınırlılık); ayrıca değişiklik yapılmaz.
 5. Bu adımlarda planın değiştirilmesi gerekirse değişiklik bu sürümde (v0.9 → v1) yapılır; v1 etiketinden sonra §12 işler.
+
+### 11.5 Pilot özeti (dondurma anı, 8 Kasım 2026; yalnız eğitim/doğrulama)
+
+- **Kapsam:** 54 yapılandırma × tohum 11. IF, ECOD, maxz: 36/36. AE/LSTM (K50 + K51 ortamıyla): 12/18 tamamlandı, hiç SIGILL yok; kalan 6 koşunun (2018 fold2 iki LSTM, 2018 dört akış AE) doğrulama bilgisi F6'nın tohum-11 koşularından alınır (aynı kod, aynı tohum; test skorları ayrıca üretilir). Dondurma bu 6 koşu beklenmeden yapıldı: kalan bilgi plan kararlarını değiştirmez (aynı yapılandırmaların diğer katları tamam), F6 sonuç vermeden önce bunları zaten üretir.
+- **Bütçe:** Doğrulamada gerçekleşen alarm olayı/saat B=5'te 4,67–5,00 (2017 pencere 1,5 sa doğrulamada 1/1,5 sa çözünürlük).
+- **Eğitim süresi/yakınsama:** 2017 LSTM erken durdu (192 ve 233 epoch; K50 bütçesi). Büyük veri koşularında 50 epoch tavanı bağlayıcı: son 10 epoch'ta doğrulama kaybı %4,5–7,4 azalıyordu (2018 AE/LSTM, 2017 akış AE). Karar (§11.4 kuralı): ana sonuçlar **sabit hesaplama bütçesiyle** (50 epoch; bu, AS4 maliyet sorusunun da parçası); bunun tespite etkisi önceden kayıtlı **duyarlılık 12** ile ölçülür.
+- **Süre/bellek:** 2018 LSTM 50 epoch ~50 dk (fold1); 2018 akış AE ~35–45 dk; 2018 akış koşularında tepe RSS ~40 GB (test yüklemesiyle daha yüksek) → aynı anda en fazla bir 2018 akış koşusu.
+- **Değerlendirici doğrulaması (11.2):** Gerçek doğrulama skorlarına yapay epizod eklenerek yapılacak sınama, **test metrikleri hesaplanmadan önce** (`evaluate_runs.py` ilk kez çalıştırılmadan) tamamlanır. Bu sınama değerlendiricide değişiklik gerektirirse sapma kaydına yazılır; test skorları bu sırada okunmaz.
 
 ---
 
@@ -218,4 +227,13 @@ IF: TreeSHAP; ECOD: boyut katkıları; AE'ler: öznitelik bazlı yeniden yapıla
 | 2026-11-08 (v0.10) | Birincil uç nokta ve Holm aileleri sayıldı; kampanya LOCO; FPR → FA/saat; operasyonel TTD ikincil; şans kontrolü ve `maxz` referansı (K48, K49) | Araştırmacı serbestlik derecesini kapatmak; sahte replikasyon (Bot); "tespit" iddiasını şans düzeyine karşı sınamak. | Evet |
 | 2026-11-08 (v0.10) | AE/LSTM eğitim bütçesi epoch yerine gradyan adımıyla (K50) | Pilot (sadece val kaybı): 2017 W300 Dense AE 50 epoch'ta ~500 adım aldı, son 10 epoch'ta val kaybı %12,9 düşüyordu (az eğitilmiş); 2018 aynı 50 epoch'ta ~20–100 bin adım alıyor. Büyük veride davranış değişmez. | Evet (sadece doğrulama kaybı) |
 | 2026-11-08 (v0.10) | PyTorch koşularında `MKL_ENABLE_INSTRUCTIONS=SSE4_2` + MKL dağıtıcısının tek iş parçacığında ısıtılması (K51); bütün AE/LSTM pilot koşuları bu ortamla yeniden | Pilotta 3 koşu SIGILL ile öldü: MKL VML `sSqrt` (HA) çekirdeği AVX'siz X5650'de `vstmxcsr` (AVX) çalıştırıyor. Hesaplama ortamı değişikliği; yöntem değişmedi. | Evet |
+| 2026-11-08 (v1.0, dondurma) | Pilotun 6 AE/LSTM koşusu beklenmeden dondurma; büyük veride 50 epoch tavanı ana sonuç, ×4 bütçe duyarlılık 12 olarak eklendi | Kalan koşular aynı yapılandırmaların başka katlarıydı ve F6'nın tohum-11 koşuları aynı bilgiyi üretir. Tavan bağlayıcılığı pilotta görüldü (son 10 epoch %4,5–7,4); bütçeyi ana kolda 4 katına çıkarmak F6'yı ~3–4 güne uzatırdı ve tespite etkisi bilinmiyor → önceden kayıtlı duyarlılıkla ölçülür. | Evet (hiçbir test metriği hesaplanmadı) |
 | 2026-11-07 (v0.9 içinde) | Eşik ayarında rastgele eşitlik bozma (§7) | Pilotta IF akış düzeyinde eşit skorlu büyük gruplar yüzünden bütçe tutturulamadı (B=5'te 2,86/sa; NFStream'de B=1'de hiç alarm). | Evet (sadece doğrulama verisi) |
+
+---
+
+## 13. Yürütme (F6)
+
+- **İş listesi** (`scripts/run_main.py`, aşama `main`): 3 kat × 2 görünüm × [akış: IF×5, ECOD×1, AE×5, maxz×1; pencere W300: IF×5, ECOD×1, AE×5, LSTM(L30)×5, maxz×1] = **174 koşu**, `--mode full --tag main` (tohumlar {11, 23, 37, 41, 53}; ECOD ve maxz deterministik → tek koşu). Ardından aşama `sens_epochs` (duyarlılık 12; 18 koşu). Ablasyonlar (§3) ve diğer duyarlılıklar ana kuyruktan sonra ayrı aşamalar olarak eklenir.
+- **Kaynak:** en fazla 2 eşzamanlı koşu (her biri 4 iş parçacığı); 2018 akış koşuları aynı anda en fazla 1 (bellek). systemd hizmeti (`ops/systemd/yl-main.service`) açılışta kuyruğa kaldığı yerden devam eder; yarım kalan koşu baştan koşulur (sonuç dosyaları yalnızca koşu sonunda yazılır; tamamlanma ölçütü `report.json` + satır sayısı tutan `scores_test.parquet`).
+- **Değerlendirme:** `evaluate_runs.py` ancak 11.2 doğrulaması bittikten sonra, bütün `main` koşuları tamamlanınca çalıştırılır.

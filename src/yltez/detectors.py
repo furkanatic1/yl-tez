@@ -222,5 +222,8 @@ class LSTMAE(DenseAE):
         return np.concatenate(out) if out else np.array([])
 
 
-def make(name: str, seed: int):
-    return {"if": IFDetector, "ecod": ECODDetector, "ae": DenseAE, "lstm": LSTMAE, "maxz": MaxZDetector}[name](seed)
+def make(name: str, seed: int, epochs: int = 50, patience: int = 5):
+    cls = {"if": IFDetector, "ecod": ECODDetector, "ae": DenseAE, "lstm": LSTMAE, "maxz": MaxZDetector}[name]
+    if name in ("ae", "lstm"):
+        return cls(seed, epochs=epochs, patience=patience)
+    return cls(seed)

@@ -1,0 +1,208 @@
+#!/usr/bin/env python3
+"""F6 ana deney yürütücüsü (ANALYSIS_PLAN §13): kaldığı yerden devam eden, bellek farkında iş kuyruğu.
+
+- İş listesi: aşamalar (varsayılan "main,sens_epochs"); her iş = bir train_detect.py --mode full çağrısı.
+- Eşzamanlılık: en fazla --workers (2) iş; 2018 akış işleri "ağır" (tepe RSS ~40–60 GB) -> aynı anda en fazla 1 ağır iş.
+- Sıralama: aşamalar sırayla; aşama içinde tahmini süresi en uzun iş önce (LPT), ağır kısıtına uyarak.
+- Devam etme: report.json'da test_n var VE scores_test.parquet satır sayısı tutuyorsa iş atlanır (elektrik kesintisi /
+  yeniden başlatma sonrası yarım kalan işler baştan koşulur).
+- Günlük: /data/results/main/run_main.log (START/OK/HATA, çıkış kodu, süre); her işin tam çıktısı logs/<run_id>.log.
+- systemd ile açılışta başlar (ops/systemd/yl-main.service, --require-enabled): /data/results/main/ENABLED yoksa çıkar.
+  Kuyruk HATA'sız biterse ENABLED silinir (bir sonraki açılışta yeniden başlamaz).
+Kullanım: .venv/bin/python -I scripts/run_main.py [--dry-run] [--stages main,sens_epochs] [--workers 2]
+"""
+import argparse
+import fcntl
+import json
+import os
+import pathlib
+import signal
+import subprocess
+import sys
+import threading
+import time
+
+REPO = pathlib.Path(__file__).resolve().parents[1]
+ROOT = pathlib.Path(os.environ.get("YL_DATA", "/data"))
+OUT = ROOT / "results/main"
+PY = str(REPO / ".venv/bin/python")
+SEEDS = (11, 23, 37, 41, 53)
+SPECS = (("cic2017", "f17"), ("cic2018", "fold1"), ("cic2018", "fold2"))
+SENSORS = ("zeek", "nfstream")
+
+
+def est_min(ds, fold, ctx, det, mult=1.0):
+    """Pilot sürelerinden kaba tahmin (dk) — sadece sıralama ve süre tahmini için."""
+    if ds == "cic2017":
+        m = {"lstm": 8, "ae": 12 if ctx == "flow" else 2}.get(det, 2)
+    else:
+        big = fold == "fold2"
+        if det == "lstm":
+            m = 120 if big else 60
+        elif det == "ae":
+            m = (50 if big else 30) if ctx == "flow" else (8 if big else 5)
+        else:
+            m = 10 if ctx == "flow" else 3
+    return m * mult
+
+
+def jobs_for(stage):
+    J = []
+    for ds, fold in SPECS:
+        for s in SENSORS:
+            for ctx, dets in (("flow", ("if", "ecod", "ae", "maxz")), ("window", ("if", "ecod", "ae", "lstm", "maxz"))):
+                for det in dets:
+                    if stage == "main":
+                        seeds, tag, extra, mult = (SEEDS if det in ("if", "ae", "lstm") else (11,)), "main", [], 1.0
+                    elif stage == "sens_epochs":
+                        if det not in ("ae", "lstm"):
+                            continue
+                        seeds, tag, extra, mult = (11,), "ep200", ["--epochs", "200", "--patience", "10"], 4.0
+                    else:
+                        raise SystemExit(f"bilinmeyen aşama: {stage}")
+                    for seed in seeds:
+                        c = "flow" if ctx == "flow" else ("W300L30" if det == "lstm" else "W300")
+                        rid = f"{ds}_{fold}_{s}_{c}_{det}_s{seed}_{tag}"
+                        args = [ds, fold, s, ctx, det, "--seed", str(seed), "--mode", "full", "--tag", tag] + extra
+                        J.append(dict(id=rid, args=args, heavy=(ds == "cic2018" and ctx == "flow"), stage=stage,
+                                      est=est_min(ds, fold, ctx, det, mult)))
+    return J
+
+
+def done(rid):
+    d = ROOT / "results/runs" / rid
+    try:
+        rep = json.loads((d / "report.json").read_text())
+        if "test_n" not in rep:
+            return False
+        import pyarrow.parquet as pq
+        return pq.read_metadata(d / "scores_test.parquet").num_rows == rep["test_n"]
+    except Exception:
+        return False
+
+
+class Runner:
+    def __init__(self, jobs, workers):
+        self.pending = list(jobs)
+        self.lock = threading.Lock()
+        self.heavy_busy = False
+        self.procs = set()
+        self.stop = False
+        self.n_ok = self.n_err = 0
+
+    def log(self, msg):
+        line = f"{time.strftime('%Y-%m-%d %H:%M:%S')} {msg}"
+        with self.lock:
+            with open(OUT / "run_main.log", "a") as f:
+                f.write(line + "\n")
+        try:
+            print(line, flush=True)
+        except (BrokenPipeError, OSError):
+            pass
+
+    def take(self):
+        with self.lock:
+            for i, j in enumerate(self.pending):
+                if j["heavy"] and self.heavy_busy:
+                    continue
+                if j["heavy"]:
+                    self.heavy_busy = True
+                return self.pending.pop(i), 0
+            return None, len(self.pending)
+
+    def worker(self):
+        while not self.stop:
+            j, left = self.take()
+            if j is None:
+                if left == 0:
+                    return
+                time.sleep(20)  # sadece ağır işler kaldı ve biri çalışıyor
+                continue
+            t0 = time.time()
+            self.log(f"START {j['id']}")
+            (OUT / "logs").mkdir(parents=True, exist_ok=True)
+            rc = -1
+            try:
+                with open(OUT / "logs" / f"{j['id']}.log", "w") as lf:
+                    p = subprocess.Popen([PY, "-I", "scripts/train_detect.py"] + j["args"], cwd=REPO, stdout=lf,
+                                         stderr=subprocess.STDOUT, start_new_session=True)
+                    with self.lock:
+                        self.procs.add(p)
+                    rc = p.wait()
+                    with self.lock:
+                        self.procs.discard(p)
+            except Exception as e:  # noqa: BLE001 — bir işin hatası kuyruğu durdurmasın
+                self.log(f"İSTİSNA {j['id']}: {e!r}")
+            finally:
+                if j["heavy"]:
+                    with self.lock:
+                        self.heavy_busy = False
+            dur = (time.time() - t0) / 60
+            if self.stop:
+                self.log(f"DURDU {j['id']} (rc={rc}, {dur:.1f} dk)")
+                return
+            if rc == 0 and done(j["id"]):
+                self.n_ok += 1
+                self.log(f"OK    {j['id']} ({dur:.1f} dk)")
+            else:
+                self.n_err += 1
+                self.log(f"HATA  {j['id']} (rc={rc}, {dur:.1f} dk) -> logs/{j['id']}.log")
+
+    def terminate(self, *_):
+        self.stop = True
+        with self.lock:
+            for p in list(self.procs):
+                try:
+                    os.killpg(p.pid, signal.SIGTERM)
+                except ProcessLookupError:
+                    pass
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--stages", default="main,sens_epochs")
+    ap.add_argument("--workers", type=int, default=2)
+    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--require-enabled", action="store_true", help="systemd: ENABLED dosyası yoksa çık")
+    a = ap.parse_args()
+    OUT.mkdir(parents=True, exist_ok=True)
+    if a.require_enabled and not (OUT / "ENABLED").exists():
+        print("ENABLED yok; çıkılıyor.")
+        return 0
+    jobs = []
+    for st in a.stages.split(","):
+        jobs += sorted(jobs_for(st), key=lambda j: -j["est"])
+    todo = [j for j in jobs if not done(j["id"])]
+    tot = sum(j["est"] for j in todo)
+    print(f"iş: {len(jobs)} toplam, {len(jobs) - len(todo)} tamam, {len(todo)} kalan; "
+          f"tahmini {tot / 60:.0f} sa iş / {a.workers} işçi ≈ {tot / 60 / a.workers:.0f} sa (kaba)")
+    if a.dry_run:
+        for j in todo[:8]:
+            print(f"  {j['est']:>5.0f} dk {'AĞIR' if j['heavy'] else '    '} {j['id']}  {' '.join(j['args'])}")
+        print("  ...")
+        return 0
+    lockf = open(OUT / "run_main.lock", "w")
+    try:
+        fcntl.flock(lockf, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        sys.exit("HATA: başka bir run_main çalışıyor.")
+    r = Runner(todo, a.workers)
+    signal.signal(signal.SIGTERM, r.terminate)
+    signal.signal(signal.SIGINT, r.terminate)
+    head = subprocess.run(["git", "-C", str(REPO), "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
+    r.log(f"BAŞLA aşamalar={a.stages} kalan={len(todo)} işçi={a.workers} commit={head}")
+    th = [threading.Thread(target=r.worker) for _ in range(a.workers)]
+    for t in th:
+        t.start()
+    for t in th:
+        while t.is_alive():
+            t.join(timeout=1)
+    r.log(f"BİTTİ ok={r.n_ok} hata={r.n_err} durduruldu={r.stop}")
+    if not r.stop and r.n_err == 0 and (OUT / "ENABLED").exists():
+        (OUT / "ENABLED").unlink()
+        r.log("Kuyruk tamamlandı; ENABLED silindi.")
+    return 0 if r.n_err == 0 else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

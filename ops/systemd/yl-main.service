@@ -1,0 +1,34 @@
+# F6 ana deney kuyruğu: açılışta kaldığı yerden devam eder (ANALYSIS_PLAN §13).
+# Kurulum (VM): sudo cp ops/systemd/yl-main.service /etc/systemd/system/ && sudo systemctl daemon-reload
+#               touch /data/results/main/ENABLED && sudo systemctl enable --now yl-main.service
+# İzleme: tail -f /data/results/main/run_main.log ; systemctl status yl-main
+# Durdurma: sudo systemctl stop yl-main (çalışan koşular sonlandırılır, sonra baştan koşulur)
+[Unit]
+Description=YL tez F6 ana deney kuyrugu (run_main.py)
+After=local-fs.target
+RequiresMountsFor=/data
+ConditionPathExists=/data/results/main/ENABLED
+
+[Service]
+Type=simple
+User=admin1
+Group=admin1
+WorkingDirectory=/data/projects/yl-tez
+Environment=YL_DATA=/data
+ExecStart=/data/projects/yl-tez/.venv/bin/python -I scripts/run_main.py --require-enabled
+StandardOutput=append:/data/results/main/service.log
+StandardError=inherit
+Restart=no
+TimeoutStopSec=90
+Nice=5
+# Bellek: bir koşu VM'i doldurursa sadece bu hizmetin koşusu öldürülür (sshd/sistem etkilenmez)
+MemoryMax=70G
+# Sertleştirme: yetki yükseltme yok, ağ yok, sistem dizinleri salt okunur, ev dizini salt okunur
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full
+ProtectHome=read-only
+IPAddressDeny=any
+
+[Install]
+WantedBy=multi-user.target
