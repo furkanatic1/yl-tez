@@ -197,7 +197,8 @@ def main():
                dropped_cols=prep.dropped, presence_cols=prep.presence, val_hours=hours, thresholds=thr,
                val_events_per_hour=ev_rate, t_load_s=round(t_load, 1), t_fit_s=round(t_fit, 1), t_score_val_s=round(t_score, 1),
                score_val_per_s=round(len(va_idx) / max(t_score, 1e-9)), peak_rss_mb=round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024),
-               epochs_run=getattr(det, "epochs_run", None),
+               epochs_run=getattr(det, "epochs_run", None), max_epochs=getattr(det, "max_epochs", None),
+               patience=getattr(det, "patience_eff", None),
                val_loss_history=[round(v, 6) for v in getattr(det, "history", [])] or None, tie_eps=eps,
                val_score_q=dict(zip(["p50", "p99", "p999"], [float(np.quantile(s_val, q)) for q in (0.5, 0.99, 0.999)])))
     if a.mode == "full":

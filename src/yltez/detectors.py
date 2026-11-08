@@ -86,8 +86,18 @@ def _torch_setup(seed: int, threads: int = 4):
 class DenseAE:
     name = "ae"
 
-    def __init__(self, seed: int, epochs: int = 50, patience: int = 5, batch: int = 512, lr: float = 1e-3, wd: float = 1e-5):
+    def __init__(self, seed: int, epochs: int = 50, patience: int = 5, batch: int = 512, lr: float = 1e-3, wd: float = 1e-5,
+                 min_steps: int = 5000, max_epochs: int = 500, patience_steps: int = 500):
         self.seed, self.epochs, self.patience, self.batch, self.lr, self.wd = seed, epochs, patience, batch, lr, wd
+        self.min_steps, self.max_epochs_cap, self.patience_steps = min_steps, max_epochs, patience_steps
+
+    def _budget(self, n):
+        """K50: eğitim bütçesi gradyan adımıyla. Epoch üst sınırı = max(epochs, ceil(min_steps / adım_per_epoch)) (<= cap);
+        sabır = max(patience, ceil(patience_steps / adım_per_epoch)). Büyük veride (>= ~51 bin örnek) 50 / 5 aynen kalır."""
+        nb = max(1, -(-n // self.batch))
+        self.max_epochs = int(min(self.max_epochs_cap, max(self.epochs, -(-self.min_steps // nb))))
+        self.patience_eff = int(max(self.patience, -(-self.patience_steps // nb)))
+        return self.max_epochs, self.patience_eff
 
     def _net(self, d):
         nn = self.torch.nn
@@ -102,7 +112,8 @@ class DenseAE:
         opt = torch.optim.Adam(self.net.parameters(), lr=self.lr, weight_decay=self.wd)
         g = torch.Generator().manual_seed(self.seed)
         best, bad, self.history = np.inf, 0, []
-        for ep in range(self.epochs):
+        max_ep, pat = self._budget(len(X))
+        for ep in range(max_ep):
             self.net.train()
             perm = torch.randperm(len(X), generator=g)
             for i in range(0, len(X), self.batch):
@@ -113,13 +124,13 @@ class DenseAE:
                 opt.step()
             v = float(self.score(V).mean())
             self.history.append(v)
-            _log(f"[{self.name}] epoch {ep + 1}/{self.epochs} val_loss={v:.6f} ({time.strftime('%H:%M:%S')})")
+            _log(f"[{self.name}] epoch {ep + 1}/{max_ep} val_loss={v:.6f} ({time.strftime('%H:%M:%S')})")
             if v < best - 1e-6:
                 best, bad = v, 0
                 self.best_state = {k: t.clone() for k, t in self.net.state_dict().items()}
             else:
                 bad += 1
-                if bad >= self.patience:
+                if bad >= pat:
                     break
         if not hasattr(self, "best_state"):
             raise RuntimeError(f"doğrulama kaybı hiç iyileşmedi / NaN: ilk değerler {self.history[:3]}")
@@ -169,7 +180,8 @@ class LSTMAE(DenseAE):
         opt = torch.optim.Adam(self.net.parameters(), lr=self.lr, weight_decay=self.wd)
         g = torch.Generator().manual_seed(self.seed)
         best, bad, self.history = np.inf, 0, []
-        for ep in range(self.epochs):
+        max_ep, pat = self._budget(len(X))
+        for ep in range(max_ep):
             self.net.train()
             perm = torch.randperm(len(X), generator=g)
             for i in range(0, len(X), self.batch):
@@ -180,13 +192,13 @@ class LSTMAE(DenseAE):
                 opt.step()
             v = float(self.score(V).mean())
             self.history.append(v)
-            _log(f"[{self.name}] epoch {ep + 1}/{self.epochs} val_loss={v:.6f} ({time.strftime('%H:%M:%S')})")
+            _log(f"[{self.name}] epoch {ep + 1}/{max_ep} val_loss={v:.6f} ({time.strftime('%H:%M:%S')})")
             if v < best - 1e-6:
                 best, bad = v, 0
                 self.best_state = {k: t.clone() for k, t in self.net.state_dict().items()}
             else:
                 bad += 1
-                if bad >= self.patience:
+                if bad >= pat:
                     break
         if not hasattr(self, "best_state"):
             raise RuntimeError(f"doğrulama kaybı hiç iyileşmedi / NaN: ilk değerler {self.history[:3]}")

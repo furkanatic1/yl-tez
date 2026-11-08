@@ -112,7 +112,7 @@ Wed'in Infiltration epizodları ana analizde test edilmez; ikincil "bir gün dı
 |---|---|---|
 | Isolation Forest (sklearn) | `n_estimators=300`, `max_samples=256`, `max_features=1.0` | `-score_samples` |
 | ECOD (Li vd., 2023; kendi uygulaması, `src/yltez/detectors.py`) | parametresiz; ampirik CDF'ler **sadece eğitim verisinden** (endüktif) | max(sol kuyruk, sağ kuyruk, çarpıklığa göre otomatik) toplam −log olasılık (deterministik; tohum yok) |
-| Dense AE (PyTorch) | gizli katmanlar [64, 32] → darboğaz 8 → [32, 64]; ReLU; MSE; Adam lr 1e-3, weight decay 1e-5; batch 512; en fazla 50 epoch; doğrulama yeniden yapılandırma hatasında 5 epoch sabırla erken durdurma | Örnek başına ortalama kare hata |
+| Dense AE (PyTorch) | gizli katmanlar [64, 32] → darboğaz 8 → [32, 64]; ReLU; MSE; Adam lr 1e-3, weight decay 1e-5; batch 512; doğrulama yeniden yapılandırma hatasında erken durdurma; **eğitim bütçesi gradyan adımıyla (K50):** epoch üst sınırı = max(50, ⌈5000 / adım_per_epoch⌉) ≤ 500, sabır = max(5, ⌈500 / adım_per_epoch⌉) (büyük veride 50 / 5) | Örnek başına ortalama kare hata |
 | maxz (referans, K49) | parametresiz | max\|z\| + 1e-3 × ortalama\|z\| (kırpma sınırındaki eşitlikler için) |
 | LSTM-AE (PyTorch) | 1 katman LSTM, gizli 64; tekrar eden gizli durumla kod çözücü; aynı eğitim ayarları; girdi = host'un son L penceresi (adım 60 sn, sekans anında üretilir) | Sekansın ortalama yeniden yapılandırma hatası; alarm anı = son pencerenin sonu |
 
@@ -200,7 +200,7 @@ IF: TreeSHAP; ECOD: boyut katkıları; AE'ler: öznitelik bazlı yeniden yapıla
 1. **Çalışma testi:** Her dedektör, her yapılandırmada sadece eğitim + doğrulama verisinde; süre, RAM, doğrulama yanlış alarm oranları.
 2. **Değerlendirici doğrulaması:** Doğrulama dilimine **yapay epizodlar** eklenir (bilinen başlangıç/bitiş, bilinen alarm anları); TTD, tespit edilmeme, G payı, temas aralığı, bekleme süresi ve ignore kurallarının beklenen değerleri ürettiği birim testlerle gösterilir.
 3. **Eşik testi:** Doğrulamada ayarlanan eşiğin doğrulamada B'yi tutturduğu.
-4. **Epoch kuralı (pilot):** `val_loss_history` incelenir; son 10 epoch'ta doğrulama kaybındaki göreli iyileşme > %1 ise ilgili bağlam (akış / pencere / LSTM) için en fazla epoch 100'e çıkarılır, değilse 50 kalır. Karar test metriği görülmeden verilir ve bu sürümde yazılır.
+4. **Eğitim bütçesi (pilot):** `val_loss_history` incelenir. v0.10'daki "son 10 epoch'ta > %1 iyileşme → 100 epoch" kuralı pilotta yetersiz çıktı (2017 W300 Dense AE: ~10 adım/epoch, 50 epoch'ta son 10 epoch iyileşmesi %12,9; LSTM %2,1) ve gradyan adımı tabanlı bütçeyle (K50, §6) değiştirildi. K50 ile tavana dayanan koşularda son 10 epoch iyileşmesi hâlâ > %1 ise bu raporlanır (sınırlılık); ayrıca değişiklik yapılmaz.
 5. Bu adımlarda planın değiştirilmesi gerekirse değişiklik bu sürümde (v0.9 → v1) yapılır; v1 etiketinden sonra §12 işler.
 
 ---
@@ -216,4 +216,5 @@ IF: TreeSHAP; ECOD: boyut katkıları; AE'ler: öznitelik bazlı yeniden yapıla
 | 2026-11-08 (v0.10) | Karşı taraf host için doğru alarm alanı = kendi temas aralığı + G (K46); geniş kural duyarlılıkta | 2018 Thu Infiltration epizodu 23 host × 345 dk; geniş kuralda bu host'lardaki herhangi bir zararsız alarm TP/TTD olurdu. | Evet |
 | 2026-11-08 (v0.10) | LSTM eğitim sekanslarının bütün geçmişi train bölmesinde; sekans gün sınırını aşmaz (K47) | Önceki kural sadece saldırı penceresini dışlıyordu; val pencereleri eğitim sekanslarına girebiliyordu. | Evet |
 | 2026-11-08 (v0.10) | Birincil uç nokta ve Holm aileleri sayıldı; kampanya LOCO; FPR → FA/saat; operasyonel TTD ikincil; şans kontrolü ve `maxz` referansı (K48, K49) | Araştırmacı serbestlik derecesini kapatmak; sahte replikasyon (Bot); "tespit" iddiasını şans düzeyine karşı sınamak. | Evet |
+| 2026-11-08 (v0.10) | AE/LSTM eğitim bütçesi epoch yerine gradyan adımıyla (K50) | Pilot (sadece val kaybı): 2017 W300 Dense AE 50 epoch'ta ~500 adım aldı, son 10 epoch'ta val kaybı %12,9 düşüyordu (az eğitilmiş); 2018 aynı 50 epoch'ta ~20–100 bin adım alıyor. Büyük veride davranış değişmez. | Evet (sadece doğrulama kaybı) |
 | 2026-11-07 (v0.9 içinde) | Eşik ayarında rastgele eşitlik bozma (§7) | Pilotta IF akış düzeyinde eşit skorlu büyük gruplar yüzünden bütçe tutturulamadı (B=5'te 2,86/sa; NFStream'de B=1'de hiç alarm). | Evet (sadece doğrulama verisi) |
