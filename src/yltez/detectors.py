@@ -77,6 +77,10 @@ class MaxZDetector:
 
 def _torch_setup(seed: int, threads: int = 4):
     import torch
+    # K51: MKL VML dağıtıcısını TEK iş parçacığında başlat (çok iş parçacıklı ilk sqrt çağrısında AVX çekirdeği
+    # seçilip SIGILL alınıyordu; çökmeler hep eğitimin ilk adımında). RNG'ye dokunmaz.
+    torch.set_num_threads(1)
+    torch.full((4096,), 2.0).sqrt()
     torch.manual_seed(seed)
     np.random.seed(seed)
     torch.set_num_threads(threads)

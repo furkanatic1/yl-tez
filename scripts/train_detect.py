@@ -8,10 +8,16 @@ Kullanım:
 Katlar: cic2017 -> f17; cic2018 -> fold1 | fold2.
 Çıktı: /data/results/runs/<run_id>/ {config.json, report.json, scores_val.parquet, [scores_test.parquet]}
 """
+import os
+
+# K51: MKL'nin (PyTorch içine gömülü) VML çekirdeği AVX'siz işlemcide (X5650) zaman zaman AVX-512 kod yolu
+# (mkl_vml_kernel_sSqrt_Z0HAynn, vstmxcsr -> SIGILL) çalıştırıyor. MKL kod yolu SSE4.2 ile sınırlanır (torch içe
+# aktarılmadan ÖNCE) + dağıtıcı tek iş parçacığında ısıtılır (detectors._torch_setup).
+os.environ.setdefault("MKL_ENABLE_INSTRUCTIONS", "SSE4_2")
+
 import argparse
 import ipaddress
 import json
-import os
 import pathlib
 import resource
 import subprocess
@@ -199,6 +205,8 @@ def main():
                score_val_per_s=round(len(va_idx) / max(t_score, 1e-9)), peak_rss_mb=round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024),
                epochs_run=getattr(det, "epochs_run", None), max_epochs=getattr(det, "max_epochs", None),
                patience=getattr(det, "patience_eff", None),
+               mkl_instructions=os.environ.get("MKL_ENABLE_INSTRUCTIONS"),
+               torch_version=(sys.modules["torch"].__version__ if "torch" in sys.modules else None),
                val_loss_history=[round(v, 6) for v in getattr(det, "history", [])] or None, tie_eps=eps,
                val_score_q=dict(zip(["p50", "p99", "p999"], [float(np.quantile(s_val, q)) for q in (0.5, 0.99, 0.999)])))
     if a.mode == "full":
