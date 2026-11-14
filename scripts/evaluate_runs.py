@@ -124,33 +124,56 @@ def evaluate(run_dir, arms, n_chance=200):
     return res
 
 
+def summary_rows(r):
+    rows = []
+    for arm, ra in r["arms"].items():
+        for b, m in ra["budgets"].items():
+            rows.append(dict(run_id=r["run_id"], ds=r["ds"], fold=r["fold"], sensor=r["sensor"], context=r["context"],
+                             det=r["det"], seed=r["seed"], arm=arm, budget=float(b), det_rate=m["det_rate"],
+                             rmst_15=m["rmst_15"], rmst_60=m["rmst_60"], fa_per_hour=m["fa_per_hour"],
+                             rmst_60_oper=m["variants"]["oper"]["rmst_60"], rmst_60_wide=m["variants"]["wide"]["rmst_60"],
+                             chance_det_rate=r["chance"].get(b, {}).get("det_rate", {}).get("mean"),
+                             chance_within_3600_p95=r["chance"].get(b, {}).get("within", {}).get("3600", {}).get("p95"),
+                             recall=ra["instance"]["recall"][b], pr_auc=ra["instance"].get("pr_auc"),
+                             roc_auc=ra["instance"].get("roc_auc"), n_episodes=r["n_episodes"]))
+    return rows
+
+
 def main():
+    import time
     ap = argparse.ArgumentParser()
     ap.add_argument("pattern", nargs="?", default="*")
     ap.add_argument("--arms", default="main,noinf,att_benign,att_attack")
     ap.add_argument("--n-chance", type=int, default=200)
+    ap.add_argument("--summary", default="summary.csv", help="özet dosya adı (paralel süreçler farklı ad kullanmalı)")
+    ap.add_argument("--skip-done", action="store_true", help="eval/<run_id>.json varsa yeniden hesaplama (devam etme)")
     a = ap.parse_args()
     arms = a.arms.split(",")
-    rows = []
-    for rd in sorted(glob.glob(str(ROOT / "results/runs" / a.pattern))):
-        rd = pathlib.Path(rd)
-        if not (rd / "scores_test.parquet").exists():
-            continue
-        r = evaluate(rd, arms, a.n_chance)
-        for arm, ra in r["arms"].items():
-            for b, m in ra["budgets"].items():
-                rows.append(dict(run_id=r["run_id"], ds=r["ds"], fold=r["fold"], sensor=r["sensor"], context=r["context"],
-                                 det=r["det"], seed=r["seed"], arm=arm, budget=float(b), det_rate=m["det_rate"],
-                                 rmst_15=m["rmst_15"], rmst_60=m["rmst_60"], fa_per_hour=m["fa_per_hour"],
-                                 rmst_60_oper=m["variants"]["oper"]["rmst_60"], rmst_60_wide=m["variants"]["wide"]["rmst_60"],
-                                 chance_det_rate=r["chance"].get(b, {}).get("det_rate", {}).get("mean"),
-                                 chance_within_3600_p95=r["chance"].get(b, {}).get("within", {}).get("3600", {}).get("p95"),
-                                 recall=ra["instance"]["recall"][b], pr_auc=ra["instance"].get("pr_auc"),
-                                 roc_auc=ra["instance"].get("roc_auc"), n_episodes=r["n_episodes"]))
-        print(f"OK {r['run_id']}")
+    od = ROOT / "results/eval"
+    od.mkdir(parents=True, exist_ok=True)
+    runs = [pathlib.Path(p) for p in sorted(glob.glob(str(ROOT / "results/runs" / a.pattern)))]
+    runs = [rd for rd in runs if (rd / "scores_test.parquet").exists()]
+    rows, n_err = [], 0
+    print(f"{len(runs)} koşu (desen {a.pattern})", flush=True)
+    for k, rd in enumerate(runs, 1):
+        t0 = time.time()
+        js = od / f"{rd.name}.json"
+        try:
+            if a.skip_done and js.exists():
+                r = json.loads(js.read_text())
+                tag = "ATLA"
+            else:
+                r = evaluate(rd, arms, a.n_chance)
+                tag = "OK  "
+            rows += summary_rows(r)
+            print(f"{tag} [{k}/{len(runs)}] {rd.name} ({time.time() - t0:.0f} sn)", flush=True)
+        except Exception as e:  # noqa: BLE001 — bir koşunun hatası diğerlerini durdurmasın
+            n_err += 1
+            print(f"HATA [{k}/{len(runs)}] {rd.name}: {e!r}", flush=True)
     if rows:
-        pd.DataFrame(rows).to_csv(ROOT / "results/eval/summary.csv", index=False)
-    return 0
+        pd.DataFrame(rows).to_csv(od / a.summary, index=False)
+    print(f"BİTTİ: {len(runs) - n_err}/{len(runs)} -> {od / a.summary}", flush=True)
+    return 0 if n_err == 0 else 1
 
 
 if __name__ == "__main__":
