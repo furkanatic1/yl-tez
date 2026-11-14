@@ -97,3 +97,14 @@ def test_ttd_monotone_in_budget_despite_refractory():
     assert hi["ttd"] == 60 and lo["ttd"] == 60
     # olay tabanlı hesap bu durumda saldırıyı yutardı (bekleme süresi 300 sn):
     assert ttd_table(eps, alarm_events(x, 2, 300)).iloc[0]["detected"] == False  # noqa: E712
+
+
+def test_no_hits_keeps_day_and_chance_zero():
+    """Eşik bütün test skorlarının üstündeyse (ör. B=1) boş sonuçlar hata vermemeli (F6 değerlendirmesinde bulundu)."""
+    x = inst([(0, "A", None, 1, "benign"), (50, "B", None, 2, "benign")]).assign(day="d")
+    eps = pd.DataFrame([dict(ep_id=1, t0=0, t_end=100, hosts={"A"})])
+    h = alarm_hits(x, thr=10)
+    assert "day" in h.columns and "day" in alarm_events(x, 10).columns
+    assert not ttd_table(eps, h).iloc[0]["detected"]
+    r = chance_detection(h, eps, {"d": (0.0, 100.0)}, horizons=(3600,), n=5)
+    assert r["det_rate"]["mean"] == 0.0 and r["within"]["3600"]["mean"] == 0.0

@@ -30,11 +30,16 @@ def _expand_hosts(inst: pd.DataFrame) -> pd.DataFrame:
     return x[x["host"].notna()]
 
 
+def _empty(inst: pd.DataFrame) -> pd.DataFrame:
+    """Eşiği aşan örnek yoksa: _expand_hosts ile aynı sütunlar (gün dahil) — boş sonuçlar sonraki adımları bozmasın."""
+    return pd.DataFrame(columns=["host", "t", "idx", "cls"] + (["day"] if "day" in inst.columns else []))
+
+
 def alarm_events(inst: pd.DataFrame, thr: float, refractory: float = 300.0) -> pd.DataFrame:
     """Eşiği aşan örneklerden host başına bekleme süreli alarm olayları (açgözlü: olaydan sonra `refractory` sn sessiz)."""
     hit = inst[inst["score"] >= thr]
     if hit.empty:
-        return pd.DataFrame(columns=["host", "t", "idx", "cls"])
+        return _empty(inst)
     x = _expand_hosts(hit).sort_values(["host", "t"], kind="mergesort")
     keep = np.zeros(len(x), dtype=bool)
     hosts, ts = x["host"].to_numpy(), x["t"].to_numpy()
@@ -52,7 +57,7 @@ def alarm_hits(inst: pd.DataFrame, thr: float) -> pd.DataFrame:
     """Eşiği aşan bütün örnekler (bekleme süresi YOK), host'lara açılmış: TTD bunlardan hesaplanır (§8.1)."""
     hit = inst[inst["score"] >= thr]
     if hit.empty:
-        return pd.DataFrame(columns=["host", "t", "idx", "cls"])
+        return _empty(inst)
     return _expand_hosts(hit).reset_index(drop=True)
 
 
@@ -140,6 +145,9 @@ def chance_detection(hits: pd.DataFrame, episodes: pd.DataFrame, day_bounds: dic
                      seed: int = 0, grace: float = GRACE, mode: str = "contact") -> dict:
     """Şans kontrolü (K49): alarm anları her gün içinde rastgele dairesel kaydırılır (host'lar ve zaman kümelenmesi korunur);
     tespit oranı ve ufuk içi tespit oranının kaydırılmış dağılımı. hits'te 'day' sütunu gerekir."""
+    if hits.empty:  # eşiği aşan hiç örnek yok -> hiçbir kaydırmada tespit yok
+        z = dict(mean=0.0, p95=0.0)
+        return dict(n=n, det_rate=dict(z), within={str(k): dict(z) for k in horizons})
     h = hits[["day", "host", "t"]].drop_duplicates()
     rng = np.random.default_rng(seed)
     det, within = [], {k: [] for k in horizons}
