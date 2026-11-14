@@ -24,13 +24,28 @@ DEEP = ("Botnet", "Infiltration")
 CTX = {"flow": "akış", "window": "pencere"}
 
 
-def load(budget, arm, tag):
+def check_complete(S, tag):
+    """Eksik koşuyla istatistik yapılmasın (14 Kas'ta 59/64 değerlendirmeyle çalıştırılmıştı)."""
+    runs = S.drop_duplicates("run_id")
+    n = runs.groupby(["ds", "fold", "sensor", "context", "det"])["seed"].nunique()
+    exp = {d: (5 if d in ("if", "ae", "lstm") else 1) for d in ("if", "ecod", "ae", "lstm", "maxz")} if tag == "main" else {}
+    bad = [(k, v) for k, v in n.items() if exp and v != exp[k[4]]]
+    want = 174 if tag == "main" else None
+    if bad or (want and len(runs) != want):
+        return f"EKSİK: {len(runs)} koşu (beklenen {want}); tohum sayısı tutmayan yapılandırmalar: {bad[:6]}"
+    return None
+
+
+def load(budget, arm, tag, ttd_dir="eval", prefix="ttd_", allow_incomplete=False):
     S = pd.concat([pd.read_csv(f) for f in sorted(glob.glob(str(ROOT / "results/eval/summary_*.csv")))], ignore_index=True)
     S = S[S["run_id"].str.endswith(f"_{tag}")]
+    msg = check_complete(S, tag)
+    if msg and not allow_incomplete:
+        raise SystemExit(msg + "  (--allow-incomplete ile geçilebilir)")
     runs = S.drop_duplicates("run_id")[["run_id", "ds", "fold", "sensor", "context", "det", "seed"]]
     T = []
     for r in runs.itertuples():
-        t = pd.read_parquet(ROOT / f"results/eval/ttd_{r.run_id}.parquet")
+        t = pd.read_parquet(ROOT / "results" / ttd_dir / f"{prefix}{r.run_id}.parquet")
         t = t[(t["arm"] == arm) & (t["budget"].astype(float) == budget)]
         T.append(t.assign(run_id=r.run_id, ds=r.ds, fold=r.fold, sensor=r.sensor, context=r.context, det=r.det, seed=r.seed))
     T = pd.concat(T, ignore_index=True)
@@ -155,26 +170,38 @@ def main():
     ap.add_argument("--boot", type=int, default=10000)
     ap.add_argument("--budget", type=float, default=5.0)
     ap.add_argument("--arm", default="main")
+    ap.add_argument("--ttd-dir", default="eval")
+    ap.add_argument("--ttd-prefix", default="ttd_")
+    ap.add_argument("--variant", default="first", help="first (ana) | oracle (keşifsel: --ttd-dir explore --ttd-prefix ttdx_)")
+    ap.add_argument("--suffix", default="", help="çıktı dosya son eki (ör. _oracle)")
+    ap.add_argument("--allow-incomplete", action="store_true")
     a = ap.parse_args()
     od = ROOT / "results/stats"
     od.mkdir(parents=True, exist_ok=True)
-    S, T = load(a.budget, a.arm, "main")
-    E = per_episode(T)
+    main_analysis = a.variant == "first"
+    S, T = load(a.budget, a.arm, "main", a.ttd_dir, a.ttd_prefix, a.allow_incomplete)
+    if not main_analysis:
+        print(f"*** KEŞİFSEL analiz (variant={a.variant}); ana sonuç DEĞİL ***")
+        S = S.assign(fa_per_hour=np.nan, chance_det_rate=np.nan)
+    E = per_episode(T, a.variant)
     n_ep = E.groupby("ds")["ep_id"].nunique().to_dict()
     print(f"Epizod: {n_ep}; kampanya: {E['campaign'].nunique()}; yapılandırma: {E.groupby(['sensor','context','det']).ngroups}")
     R, fam = tests(E, a.boot)
-    R.to_csv(od / "primary_tests.csv", index=False)
+    R.to_csv(od / f"primary_tests{a.suffix}.csv", index=False)
     C = config_table(E, S)
-    C.to_csv(od / "config_table.csv", index=False)
+    C.to_csv(od / f"config_table{a.suffix}.csv", index=False)
     L = loco(E, fam, a.boot)
-    L.to_csv(od / "loco.csv", index=False)
+    L.to_csv(od / f"loco{a.suffix}.csv", index=False)
     # tür karşılaştırması (oper / wide) — betimsel
-    V = pd.concat([per_episode(T, v).assign(variant=v) for v in ("first", "oper", "wide")])
-    V.groupby(["variant", "sensor", "context", "det"])["ttd"].agg(
+    V = None if not main_analysis else pd.concat([per_episode(T, v).assign(variant=v) for v in ("first", "oper", "wide")])
+    if V is not None:
+      V.groupby(["variant", "sensor", "context", "det"])["ttd"].agg(
         det_rate=lambda x: float(np.isfinite(x).mean()), rmst60_min=lambda x: rmst(x.to_numpy(float), TAU60) / 60
-    ).reset_index().to_csv(od / "variants.csv", index=False)
+      ).reset_index().to_csv(od / "variants.csv", index=False)
     # ×4 bütçe (tohum 11): aynı yapılandırma, ana kol tohum 11 ile
     try:
+        if not main_analysis:
+            raise FileNotFoundError("keşifsel kipte ×4 bütçe karşılaştırması yapılmaz")
         S2, T2 = load(a.budget, a.arm, "ep200")
         e2 = per_episode(T2)
         e1 = per_episode(T[T["seed"] == 11])
