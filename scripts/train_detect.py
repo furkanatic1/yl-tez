@@ -33,7 +33,7 @@ REPO = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
 from yltez.prep import Prep  # noqa: E402
 from yltez import detectors  # noqa: E402
-from yltez.evaluate import alarm_events, calibrate_threshold  # noqa: E402
+from yltez.evaluate import alarm_events, calibrate_threshold, val_hours  # noqa: E402
 
 NETS = {"cic2017": ipaddress.ip_network("192.168.10.0/24"), "cic2018": ipaddress.ip_network("172.31.64.0/18")}
 FOLDS = {("cic2017", "f17"): (["Monday-WorkingHours"], ["Tuesday-WorkingHours", "Wednesday-workingHours",
@@ -122,11 +122,6 @@ def tie_eps(scores):
     return 1e-9 * rng_ if rng_ > 0 else 1e-9
 
 
-def val_hours(meta_val):
-    blocks = meta_val.groupby("day")["t"].apply(lambda t: np.unique(np.floor(t / 1800.0)).size)
-    return float(blocks.sum() * 0.5)
-
-
 def plan_frozen():
     # Sadece sentetik birim testleri için: veri kökü /data DEĞİLSE ve açıkça istenmişse kilit aşılabilir.
     if ROOT != pathlib.Path("/data") and os.environ.get("YL_TEST_ALLOW_FULL") == "1":
@@ -194,7 +189,7 @@ def main():
     s_val = s_val + eps * np.random.default_rng(a.seed + 1000).random(len(s_val))
     mv = meta.iloc[va_idx].copy()
     mv["score"] = s_val
-    hours = val_hours(mv)
+    hours = val_hours(mv, a.context, a.W)  # K55: blok tabanlı süre
     thr, ev_rate = {}, {}
     for B in BUDGETS:
         th = calibrate_threshold(mv, budget=B, hours=hours, refractory=REFRACTORY)

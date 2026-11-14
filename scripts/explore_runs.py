@@ -113,9 +113,11 @@ def host_perm(hits, eps, population, n_perm, seed):
                 p_rmst=float((1 + (rms <= obs_rm).sum()) / (1 + n_perm)))
 
 
-def explore(rd, budget, n_perm):
+def explore(rd, budget, n_perm, thr_file=None, out_dir="explore"):
     cfg = json.loads((rd / "config.json").read_text())
     rep = json.loads((rd / "report.json").read_text())
+    if thr_file:
+        rep["thresholds"] = json.loads((rd / thr_file).read_text())["thresholds"]
     refr = float(cfg.get("refractory", 300.0))
     sc = pd.read_parquet(rd / "scores_test.parquet")
     sc = sc[np.isfinite(sc["score"])].reset_index(drop=True)
@@ -183,7 +185,7 @@ def explore(rd, budget, n_perm):
                          det_rate=float(tto["detected"].mean()) if len(tto) else None,
                          rmst60_min=rmst60(tto["ttd"].to_numpy(float)) / 60 if len(tto) else None)
     out["perm_oracle"] = host_perm(hits_o, eps, population, n_perm, cfg["seed"] + 1) if len(eps) else None
-    od = ROOT / "results/explore"
+    od = ROOT / "results" / out_dir
     od.mkdir(parents=True, exist_ok=True)
     if len(tto):
         tto.assign(arm="main", budget=str(float(budget)), variant="oracle").merge(
@@ -208,8 +210,10 @@ def main():
     ap.add_argument("--n-perm", type=int, default=1000)
     ap.add_argument("--summary", default="explore_summary.csv")
     ap.add_argument("--skip-done", action="store_true")
+    ap.add_argument("--thr-file", default=None)
+    ap.add_argument("--out", default="explore")
     a = ap.parse_args()
-    od = ROOT / "results/explore"
+    od = ROOT / "results" / a.out
     od.mkdir(parents=True, exist_ok=True)
     runs = [pathlib.Path(p) for p in sorted(glob.glob(str(ROOT / "results/runs" / a.pattern)))]
     runs = [r for r in runs if (r / "scores_test.parquet").exists()]
@@ -222,7 +226,7 @@ def main():
             if a.skip_done and js.exists():
                 o, tag = json.loads(js.read_text()), "ATLA"
             else:
-                o, tag = explore(rd, a.budget, a.n_perm), "OK  "
+                o, tag = explore(rd, a.budget, a.n_perm, a.thr_file, a.out), "OK  "
             rows.append(flat(o))
             print(f"{tag} [{k}/{len(runs)}] {rd.name} ({time.time() - t0:.0f} sn) FA={o['fa']['fa_per_hour']:.1f}/sa "
                   f"ısınma={o['fa'].get('warm_share', float('nan')):.2f} kâhinFA={o['oracle']['fa_per_hour']:.1f}", flush=True)

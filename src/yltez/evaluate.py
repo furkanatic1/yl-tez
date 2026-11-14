@@ -53,6 +53,23 @@ def alarm_events(inst: pd.DataFrame, thr: float, refractory: float = 300.0) -> p
     return x[keep].reset_index(drop=True)
 
 
+def val_hours(val: pd.DataFrame, context: str, W: float = 300.0, block: float = 1800.0, gap: float = 3600.0) -> float:
+    """Doğrulama gözlem süresi (saat) = doğrulama bloğu sayısı x blok başına gözlenen süre (K55).
+    Bloklar (K40) 30 dk'dır ve aralarında >= 2 saat eğitim verisi vardır; bu yüzden gün içinde sıralı doğrulama anlarında
+    `gap` (1 sa) üstü her boşluk yeni bloktur. Blok başına süre: akış = 30 dk; pencere = 30 dk - W (purge edilen kısım).
+    (Eski hesap, doğrulama örneklerinin değdiği epoch'a hizalı 30 dk'lık kutuları sayıyordu; blok ızgarası epoch'a hizalı
+    olmadığından her blok çoğu zaman 2 kutu sayılıyor ve süre ~2 kat fazla çıkıyordu -> eşik ~2 x B'ye göre ayarlanıyordu.)"""
+    if not len(val):
+        return 0.0
+    n = 0
+    days = val["day"] if "day" in val.columns else pd.Series(0, index=val.index)
+    for _, t in val.groupby(days.to_numpy())["t"]:
+        u = np.unique(t.to_numpy(float))
+        n += 1 + int((np.diff(u) > gap).sum())
+    per = (block - (W if context == "window" else 0.0)) / 3600.0
+    return float(n * per)
+
+
 def alarm_hits(inst: pd.DataFrame, thr: float) -> pd.DataFrame:
     """Eşiği aşan bütün örnekler (bekleme süresi YOK), host'lara açılmış: TTD bunlardan hesaplanır (§8.1)."""
     hit = inst[inst["score"] >= thr]

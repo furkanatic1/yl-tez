@@ -36,8 +36,8 @@ def check_complete(S, tag):
     return None
 
 
-def load(budget, arm, tag, ttd_dir="eval", prefix="ttd_", allow_incomplete=False):
-    S = pd.concat([pd.read_csv(f) for f in sorted(glob.glob(str(ROOT / "results/eval/summary_*.csv")))], ignore_index=True)
+def load(budget, arm, tag, ttd_dir="eval", prefix="ttd_", allow_incomplete=False, eval_dir="eval"):
+    S = pd.concat([pd.read_csv(f) for f in sorted(glob.glob(str(ROOT / "results" / eval_dir / "summary_*.csv")))], ignore_index=True)
     S = S[S["run_id"].str.endswith(f"_{tag}")]
     msg = check_complete(S, tag)
     if msg and not allow_incomplete:
@@ -170,16 +170,19 @@ def main():
     ap.add_argument("--boot", type=int, default=10000)
     ap.add_argument("--budget", type=float, default=5.0)
     ap.add_argument("--arm", default="main")
-    ap.add_argument("--ttd-dir", default="eval")
+    ap.add_argument("--eval-dir", default="eval", help="özetlerin dizini (K55 sonrası: eval2)")
+    ap.add_argument("--ttd-dir", default=None, help="TTD tablolarının dizini (varsayılan: --eval-dir)")
+    ap.add_argument("--out", default="stats", help="çıktı dizini (/data/results/<out>)")
     ap.add_argument("--ttd-prefix", default="ttd_")
     ap.add_argument("--variant", default="first", help="first (ana) | oracle (keşifsel: --ttd-dir explore --ttd-prefix ttdx_)")
     ap.add_argument("--suffix", default="", help="çıktı dosya son eki (ör. _oracle)")
     ap.add_argument("--allow-incomplete", action="store_true")
     a = ap.parse_args()
-    od = ROOT / "results/stats"
+    od = ROOT / "results" / a.out
     od.mkdir(parents=True, exist_ok=True)
     main_analysis = a.variant == "first"
-    S, T = load(a.budget, a.arm, "main", a.ttd_dir, a.ttd_prefix, a.allow_incomplete)
+    a.ttd_dir = a.ttd_dir or a.eval_dir
+    S, T = load(a.budget, a.arm, "main", a.ttd_dir, a.ttd_prefix, a.allow_incomplete, a.eval_dir)
     if not main_analysis:
         print(f"*** KEŞİFSEL analiz (variant={a.variant}); ana sonuç DEĞİL ***")
         S = S.assign(fa_per_hour=np.nan, chance_det_rate=np.nan)
@@ -202,7 +205,7 @@ def main():
     try:
         if not main_analysis:
             raise FileNotFoundError("keşifsel kipte ×4 bütçe karşılaştırması yapılmaz")
-        S2, T2 = load(a.budget, a.arm, "ep200")
+        S2, T2 = load(a.budget, a.arm, "ep200", a.ttd_dir, a.ttd_prefix, True, a.eval_dir)
         e2 = per_episode(T2)
         e1 = per_episode(T[T["seed"] == 11])
         m = e1.merge(e2, on=["sensor", "context", "det", "ds", "ep_id", "group", "campaign"], suffixes=("_ep50", "_ep200"))

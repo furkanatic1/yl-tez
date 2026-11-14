@@ -108,3 +108,18 @@ def test_no_hits_keeps_day_and_chance_zero():
     assert not ttd_table(eps, h).iloc[0]["detected"]
     r = chance_detection(h, eps, {"d": (0.0, 100.0)}, horizons=(3600,), n=5)
     assert r["det_rate"]["mean"] == 0.0 and r["within"]["3600"]["mean"] == 0.0
+
+
+def test_val_hours_counts_blocks_not_epoch_bins():
+    """K55: blok ızgarası epoch'a hizalı değilken süre, değilen 30 dk kutularıyla değil blok sayısıyla hesaplanır."""
+    from yltez.evaluate import val_hours
+    lo = 1000.0  # 30 dk'lık epoch ızgarasına hizasız
+    t = np.concatenate([np.arange(lo + 7200, lo + 9000, 10.0), np.arange(lo + 16200, lo + 18000, 10.0)])
+    v = pd.DataFrame({"day": "d", "t": t})
+    old = np.unique(np.floor(t / 1800.0)).size * 0.5
+    assert old == 2.0                                  # eski hesap: 4 kutu = 2 saat (yanlış)
+    assert val_hours(v, "flow") == pytest.approx(1.0)  # 2 blok x 30 dk
+    w = v[(v["t"] - lo) % 1800 >= 300]                 # pencere: blok başındaki W = 300 sn purge
+    assert val_hours(w, "window", 300) == pytest.approx(2 * 1500 / 3600)
+    two_days = pd.concat([v, v.assign(day="e")])
+    assert val_hours(two_days, "flow") == pytest.approx(2.0)

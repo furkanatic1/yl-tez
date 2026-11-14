@@ -2,18 +2,21 @@
 """Keşifsel analiz özeti (explore_runs.py çıktıları; K53). Kullanım: .venv/bin/python -I scripts/explore_summary.py"""
 import glob
 import os
+import sys
 import pathlib
 
 import pandas as pd
 
 ROOT = pathlib.Path(os.environ.get("YL_DATA", "/data"))
-X = pd.concat([pd.read_csv(f) for f in sorted(glob.glob(str(ROOT / "results/explore/explore_*.csv")))], ignore_index=True)
+DIR = sys.argv[1] if len(sys.argv) > 1 else "explore"
+X = pd.concat([pd.read_csv(f) for f in sorted(glob.glob(str(ROOT / "results" / DIR / "explore_*.csv")))], ignore_index=True)
 X = X.drop_duplicates("run_id")
 X["cfg"] = X["sensor"].str[:2] + "|" + X["context"].str[:4] + "|" + X["det"]
 print(f"{len(X)} koşu")
 pd.set_option("display.width", 230)
 pd.set_option("display.max_rows", 200)
-g = X.groupby(["ds", "cfg"])
+X["kat"] = X["fold"]  # 2018: fold1 = Thu (1 Infiltration epizodu), fold2 = Fri (10 Bot epizodu) -> ayrı gösterilir
+g = X.groupby(["kat", "cfg"])
 cols = {"fa.fa_per_hour": "FA/sa", "fa.warm_share": "ısınma_payı", "fa.fa_per_hour_nowarm": "FA/sa_ısınmasız",
         "fa.collateral_share": "yan_etki_payı", "fa.top5_host_share": "ilk5_host_payı", "fa.hosts_with_false": "FA_host",
         "fa.exceed_ratio": "aşım_oranı_test/val", "cal.det_in_subject_warmup_share": "tespit_ısınmada",

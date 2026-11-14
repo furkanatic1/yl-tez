@@ -21,10 +21,12 @@ ROOT = pathlib.Path(os.environ.get("YL_DATA", "/data"))
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--arm", default="main")
+    ap.add_argument("--eval-dir", default="eval")
+    ap.add_argument("--out", default="stats")
     a = ap.parse_args()
-    od = ROOT / "results/stats"
+    od = ROOT / "results" / a.out
     od.mkdir(parents=True, exist_ok=True)
-    S = pd.concat([pd.read_csv(f) for f in sorted(glob.glob(str(ROOT / "results/eval/summary_*.csv")))], ignore_index=True)
+    S = pd.concat([pd.read_csv(f) for f in sorted(glob.glob(str(ROOT / "results" / a.eval_dir / "summary_*.csv")))], ignore_index=True)
     S = S[S["run_id"].str.endswith("_main") & (S["arm"] == a.arm)]
     S["cfg"] = S["sensor"].str[:2] + "|" + S["context"].str[:4] + "|" + S["det"]
     n_runs = S.groupby(["ds", "cfg"])["run_id"].nunique()
@@ -40,7 +42,7 @@ def main():
     T2.to_csv(od / "diag_T2.csv")
     rows = []
     for r in s5.drop_duplicates("run_id").itertuples():
-        t = pd.read_parquet(ROOT / f"results/eval/ttd_{r.run_id}.parquet")
+        t = pd.read_parquet(ROOT / "results" / a.eval_dir / f"ttd_{r.run_id}.parquet")
         t = t[(t["arm"] == a.arm) & (t["budget"].astype(float) == 5.0) & (t["variant"] == "first")]
         t = t.assign(ttd=np.where(t["detected"].astype(bool), t["ttd"].astype(float), np.inf), cfg=r.cfg, ds=r.ds)
         rows.append(t[["ds", "cfg", "ep_id", "group", "ttd"]])

@@ -84,9 +84,11 @@ def ep_metrics(tt):
                 within={str(h): detection_rate_within(ttd, det, h) for h in HORIZONS})
 
 
-def evaluate(run_dir, arms, n_chance=200):
+def evaluate(run_dir, arms, n_chance=200, thr_file=None, out="eval"):
     cfg = json.loads((run_dir / "config.json").read_text())
     rep = json.loads((run_dir / "report.json").read_text())
+    if thr_file:  # K55: düzeltilmiş doğrulama süresiyle yeniden kalibre edilmiş eşikler (recalibrate.py)
+        rep["thresholds"] = json.loads((run_dir / thr_file).read_text())["thresholds"]
     sc = pd.read_parquet(run_dir / "scores_test.parquet").reset_index(drop=True)
     sc = sc[np.isfinite(sc["score"])].reset_index(drop=True)
     eps = episodes_with_hosts(cfg["ds"], TEST_DAYS[(cfg["ds"], cfg["fold"])])
@@ -115,7 +117,7 @@ def evaluate(run_dir, arms, n_chance=200):
             for k, v in variants.items():
                 ttd_rows.append(v.assign(arm=arm, budget=b, variant=k))
         res["arms"][arm] = ra
-    od = ROOT / "results/eval"
+    od = ROOT / "results" / out
     od.mkdir(parents=True, exist_ok=True)
     (od / f"{rep['run_id']}.json").write_text(json.dumps(res, indent=1, ensure_ascii=False))
     if ttd_rows:
@@ -147,9 +149,11 @@ def main():
     ap.add_argument("--n-chance", type=int, default=200)
     ap.add_argument("--summary", default="summary.csv", help="özet dosya adı (paralel süreçler farklı ad kullanmalı)")
     ap.add_argument("--skip-done", action="store_true", help="eval/<run_id>.json varsa yeniden hesaplama (devam etme)")
+    ap.add_argument("--thr-file", default=None, help="koşu dizinindeki eşik dosyası (ör. recal.json); yoksa report.json")
+    ap.add_argument("--out", default="eval", help="çıktı dizini (/data/results/<out>)")
     a = ap.parse_args()
     arms = a.arms.split(",")
-    od = ROOT / "results/eval"
+    od = ROOT / "results" / a.out
     od.mkdir(parents=True, exist_ok=True)
     runs = [pathlib.Path(p) for p in sorted(glob.glob(str(ROOT / "results/runs" / a.pattern)))]
     runs = [rd for rd in runs if (rd / "scores_test.parquet").exists()]
@@ -163,7 +167,7 @@ def main():
                 r = json.loads(js.read_text())
                 tag = "ATLA"
             else:
-                r = evaluate(rd, arms, a.n_chance)
+                r = evaluate(rd, arms, a.n_chance, a.thr_file, a.out)
                 tag = "OK  "
             rows += summary_rows(r)
             print(f"{tag} [{k}/{len(runs)}] {rd.name} ({time.time() - t0:.0f} sn)", flush=True)
