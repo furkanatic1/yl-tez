@@ -40,7 +40,10 @@ DAYS = {"cic2017": ["Monday-WorkingHours", "Tuesday-WorkingHours", "Wednesday-wo
 FOLDS = {"cic2017": {"f17": dict(trainval=["Monday-WorkingHours"], test=["Tuesday-WorkingHours", "Wednesday-workingHours",
                                                                          "Thursday-WorkingHours", "Friday-WorkingHours"])},
          "cic2018": {"fold1": dict(trainval=["Wednesday-28-02-2018"], test=["Thursday-01-03-2018"]),
-                     "fold2": dict(trainval=["Wednesday-28-02-2018", "Thursday-01-03-2018"], test=["Friday-02-03-2018"])}}
+                     "fold2": dict(trainval=["Wednesday-28-02-2018", "Thursday-01-03-2018"], test=["Friday-02-03-2018"]),
+                     # plan §10.9 LODO; §11.7 A4 günler arası kalibrasyon (Thu = "cal": bütün uygun satırlar, blok yok)
+                     "lodo": dict(trainval=["Thursday-01-03-2018", "Friday-02-03-2018"], test=["Wednesday-28-02-2018"]),
+                     "xcal": dict(trainval=["Wednesday-28-02-2018"], cal=["Thursday-01-03-2018"], test=["Friday-02-03-2018"])}}
 
 
 def dsdir(ds):
@@ -89,6 +92,8 @@ def assign(t, ok, role, lo_t, reason_bad, W=None):
     n = len(t)
     if role == "test":
         return np.full(n, "test", dtype=object), np.full(n, "", dtype=object)
+    if role == "cal":
+        return np.where(ok, "cal", "excluded").astype(object), reason_bad.copy()
     split = np.full(n, "excluded", dtype=object)
     reason = reason_bad.copy()
     blk = np.floor((t - lo_t) / BLOCK)
@@ -106,17 +111,22 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("ds", choices=["cic2017", "cic2018"])
     ap.add_argument("--guard", type=float, default=3600.0)
+    ap.add_argument("--folds", default=None, help="virgüllü kat listesi (varsayılan: hepsi)")
+    ap.add_argument("--suffix", default="", help="kat dizini son eki (ör. _g30: güvenlik payı duyarlılığı)")
     a = ap.parse_args()
     d = dsdir(a.ds)
     rep = {}
     ctx = {day: day_context(a.ds, day, a.guard) for day in DAYS[a.ds]} if a.ds == "cic2018" else \
           {day: (set(), set(), []) for day in DAYS[a.ds]}
     for fold, spec in FOLDS[a.ds].items():
+        if a.folds and fold not in a.folds.split(","):
+            continue
+        fold_dir = fold + a.suffix
         for sensor in ("zeek", "nfstream"):
-            od = ROOT / f"splits/{a.ds}/{fold}/{sensor}"
+            od = ROOT / f"splits/{a.ds}/{fold_dir}/{sensor}"
             od.mkdir(parents=True, exist_ok=True)
-            for day in spec["trainval"] + spec["test"]:
-                role = "trainval" if day in spec["trainval"] else "test"
+            for day in spec["trainval"] + spec.get("cal", []) + spec["test"]:
+                role = "trainval" if day in spec["trainval"] else ("cal" if day in spec.get("cal", []) else "test")
                 comp, involved, intervals = ctx[day]
                 fl = pq.read_table(ROOT / f"features/flow/{d}/{sensor}/{day}.parquet",
                                    columns=["m_kind", "m_keep", "m_cls", "m_a", "m_b", "m_t_export"]).to_pandas()
@@ -134,11 +144,11 @@ def main():
                 # blok başlangıcı: sadece eğitime uygun satırların zamanlarından, uç değerlere dayanıklı (%0,1)
                 lo_t = float(np.nanquantile(t[ok] if ok.any() else t, 0.001))
                 if role == "trainval":
-                    rep[f"{fold}/{sensor}/{day}/blocks_from_utc"] = pd.Timestamp(lo_t, unit="s").strftime("%H:%M:%S") + \
+                    rep[f"{fold_dir}/{sensor}/{day}/blocks_from_utc"] = pd.Timestamp(lo_t, unit="s").strftime("%H:%M:%S") + \
                         f" (ham min {pd.Timestamp(np.nanmin(t), unit='s'):%Y-%m-%d %H:%M})"
                 sp, rs = assign(t, ok, role, lo_t, bad)
                 pd.DataFrame({"row": np.arange(len(fl)), "split": sp, "reason": rs}).to_parquet(od / f"{day}_flow.parquet", index=False)
-                rep[f"{fold}/{sensor}/{day}/flow"] = pd.Series(sp).value_counts().to_dict()
+                rep[f"{fold_dir}/{sensor}/{day}/flow"] = pd.Series(sp).value_counts().to_dict()
                 for wp in sorted(glob.glob(str(ROOT / f"features/window/{d}/{sensor}/{day}_W*.parquet"))):
                     W = pathlib.Path(wp).stem.split("_W")[-1]
                     w = pq.read_table(wp, columns=["m_host", "m_end", "m_attack_n", "m_warmup"]).to_pandas()
@@ -151,12 +161,14 @@ def main():
                         badw[(badw == "") & m] = name
                     spw, rsw = assign(tw, badw == "", role, lo_t, badw, W=float(W))
                     pd.DataFrame({"row": np.arange(len(w)), "split": spw, "reason": rsw}).to_parquet(od / f"{day}_W{W}.parquet", index=False)
-                    rep[f"{fold}/{sensor}/{day}/W{W}"] = pd.Series(spw).value_counts().to_dict()
+                    rep[f"{fold_dir}/{sensor}/{day}/W{W}"] = pd.Series(spw).value_counts().to_dict()
     sd = ROOT / f"splits/{a.ds}"
     meta = dict(ds=a.ds, guard=a.guard, block_s=BLOCK, val_every=VAL_EVERY, attackers=sorted(ATTACKERS[a.ds]),
                 context={day: dict(compromised=sorted(c), involved=len(i), intervals=len(iv)) for day, (c, i, iv) in ctx.items()},
                 counts=rep)
-    (sd / "splits_report.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False))
+    tag = (a.folds or "all").replace(",", "+") + a.suffix
+    (sd / ("splits_report.json" if not a.folds and not a.suffix else f"splits_report_{tag}.json")).write_text(
+        json.dumps(meta, indent=1, ensure_ascii=False))
     for k, v in rep.items():
         if k.endswith("/flow") or k.endswith("/W300") or k.endswith("blocks_from_utc"):
             print(f"{k:<70} {v}")

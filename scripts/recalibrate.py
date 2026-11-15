@@ -27,6 +27,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("pattern", nargs="?", default="*")
     ap.add_argument("--skip-done", action="store_true")
+    ap.add_argument("--per100", type=float, default=None,
+                    help="duyarlılık 7: bütçe 100 iç host başına (B_ağ = per100 × B/5 × host/100); çıktı recal_h100.json")
     a = ap.parse_args()
     runs = [pathlib.Path(p) for p in sorted(glob.glob(str(ROOT / "results/runs" / a.pattern)))]
     runs = [r for r in runs if (r / "scores_val.parquet").exists() and (r / "report.json").exists()]
@@ -35,8 +37,11 @@ def main():
     for k, rd in enumerate(runs, 1):
         t0 = time.time()
         try:
-            out = rd / "recal.json"
+            out = rd / ("recal_h100.json" if a.per100 else "recal.json")
             if a.skip_done and out.exists():
+                if a.per100:
+                    print(f"ATLA [{k}/{len(runs)}] {rd.name}", flush=True)
+                    continue
                 r = json.loads(out.read_text())
             else:
                 cfg = json.loads((rd / "config.json").read_text())
@@ -46,10 +51,20 @@ def main():
                 refr = float(cfg.get("refractory", 300.0))
                 h_new = val_hours(v, cfg["context"], float(cfg.get("W", 300)))
                 thr, ev = {}, {}
+                scale = 1.0
+                if a.per100:  # ağ büyüklüğü: test günlerinde görülen iç host sayısı (etiket kullanılmaz)
+                    t = pd.read_parquet(rd / "scores_test.parquet", columns=["h1", "h2"])
+                    n_hosts = len(set(t["h1"].dropna()) | set(t["h2"].dropna()))
+                    scale = a.per100 / 5.0 * n_hosts / 100.0
                 for b in cfg.get("budgets", [1.0, 5.0, 20.0]):
-                    th = calibrate_threshold(v, budget=float(b), hours=h_new, refractory=refr)
+                    th = calibrate_threshold(v, budget=float(b) * scale, hours=h_new, refractory=refr)
                     thr[str(float(b))] = th
                     ev[str(float(b))] = len(alarm_events(v, th, refr)) / h_new
+                if a.per100:
+                    out.write_text(json.dumps(dict(run_id=rep["run_id"], per100=a.per100, n_hosts=n_hosts, scale=scale,
+                                                   val_hours=h_new, thresholds=thr, val_events_per_hour=ev), indent=1))
+                    print(f"OK   [{k}/{len(runs)}] {rd.name} host={n_hosts} B5 -> {5 * scale:.2f}/sa", flush=True)
+                    continue
                 old_ev5 = len(alarm_events(v, float(rep["thresholds"]["5.0"]), refr)) / h_new
                 r = dict(run_id=rep["run_id"], val_hours=h_new, val_hours_old=rep["val_hours"], thresholds=thr,
                          thresholds_old=rep["thresholds"], val_events_per_hour=ev, old_thr5_true_val_rate=old_ev5)

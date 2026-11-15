@@ -31,7 +31,7 @@ ROOT = pathlib.Path(os.environ.get("YL_DATA", "/data"))
 REPO = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
 from yltez.evaluate import (GRACE, alarm_events, alarm_hits, calibrate_threshold, chance_detection,  # noqa: E402,F401
-                            classify_events, detection_rate_within, events_per_hour, rmst, ttd_table)
+                            classify_events, detection_rate_within, events_per_hour, rmst, ttd_table, val_hours)
 
 IGNORE = {"attempted", "background", "unmatched", "uncertain"}
 REFR = 300.0
@@ -140,8 +140,15 @@ def check_run(rd, n_eps, n_chance, seed):
     fin = np.isfinite(v["score"].to_numpy())
     res["nonfinite_scores"] = int((~fin).sum())
     v = v[fin].reset_index(drop=True)
+    cfg = json.loads((rd / "config.json").read_text())
+    rc = rd / "recal.json"
+    if rc.exists():  # K55: düzeltilmiş eşikler ve süre
+        rr = json.loads(rc.read_text())
+        rep["thresholds"], rep["val_hours"] = rr["thresholds"], rr["val_hours"]
     thr = {float(b): float(t) for b, t in rep["thresholds"].items()}
     hours = float(rep["val_hours"])
+    # C0 (K55 dersi): kullanılan doğrulama süresi = blok tabanlı süre
+    res["C0_val_hours"] = abs(hours - val_hours(v, cfg["context"], float(cfg.get("W", 300)))) < 1e-6
     # C1
     c1 = []
     scores = np.unique(v["score"].to_numpy())

@@ -38,7 +38,7 @@ def check_complete(S, tag):
 
 def load(budget, arm, tag, ttd_dir="eval", prefix="ttd_", allow_incomplete=False, eval_dir="eval"):
     S = pd.concat([pd.read_csv(f) for f in sorted(glob.glob(str(ROOT / "results" / eval_dir / "summary_*.csv")))], ignore_index=True)
-    S = S[S["run_id"].str.endswith(f"_{tag}")]
+    S = S[S["run_id"].str.endswith(f"_{tag}") & S["fold"].isin(["f17", "fold1", "fold2"])]  # ana katlar (LODO/xcal/g* ayrı)
     msg = check_complete(S, tag)
     if msg and not allow_incomplete:
         raise SystemExit(msg + "  (--allow-incomplete ile geçilebilir)")

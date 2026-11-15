@@ -25,6 +25,29 @@ class IFDetector:
     def score(self, X):
         return -self.m.score_samples(X)
 
+    def explain(self, X):
+        """AS5 (K57): yerel DIFFI-benzeri öznitelik önemi (Carletti vd., 2023'ün sadeleştirilmiş yerel hali). Her ağaçta
+        örneğin yolundaki her bölünme, bölünme özniteliğine (1 / yol uzunluğu) × (1 − n_çocuk / n_düğüm) katkı verir:
+        kısa yol (daha aykırı) ve örneği küçük tarafa ayıran (dengesiz) bölünme daha büyük katkı. Ağaçlar üzerinden ortalama."""
+        X = np.asarray(X, dtype=np.float32)
+        n, d = X.shape
+        out = np.zeros((n, d), dtype=np.float64)
+        for est, feats in zip(self.m.estimators_, self.m.estimators_features_):
+            tr = est.tree_
+            P = est.decision_path(X[:, feats]).tocsr()
+            depth = np.diff(P.indptr) - 1  # yol üzerindeki bölünme sayısı
+            w = 1.0 / np.maximum(depth, 1)
+            rows = np.repeat(np.arange(n), np.diff(P.indptr))
+            nodes = P.indices  # her satırda kökten yaprağa artan düğüm numaraları (sklearn: çocuk no > ebeveyn no)
+            nxt = np.r_[nodes[1:], -1]
+            last = np.r_[rows[1:] != rows[:-1], True]  # satırın son düğümü (yaprak)
+            f = tr.feature[nodes]
+            m = (f >= 0) & ~last
+            ns = tr.n_node_samples
+            imb = 1.0 - ns[nxt[m]] / ns[nodes[m]]
+            np.add.at(out, (rows[m], np.asarray(feats)[f[m]]), w[rows[m]] * imb)
+        return out / len(self.m.estimators_)
+
 
 class ECODDetector:
     """ECOD (Li vd., 2023) — endüktif uygulama: ampirik CDF'ler SADECE eğitim verisinden.
@@ -56,7 +79,16 @@ class ECODDetector:
             right[:, j] = (n - np.searchsorted(col, X[:, j], side="left") + 1) / (n + 1)  # P(X >= x)
         ol, orr = -np.log(left), -np.log(right)
         auto = np.where(self.skew_ < 0, ol, orr)
+        self._last = (ol, orr, auto)
         return np.maximum.reduce([ol.sum(1), orr.sum(1), auto.sum(1)])
+
+    def explain(self, X):
+        """AS5: ECOD'un kendi boyut katkıları — skoru belirleyen (en büyük toplamlı) kuyruk seçeneğinin boyut bazlı −log olasılıkları."""
+        self.score(X)
+        ol, orr, auto = self._last
+        k = np.argmax(np.stack([ol.sum(1), orr.sum(1), auto.sum(1)], 1), 1)
+        C = np.stack([ol, orr, auto], 0)
+        return C[k, np.arange(len(k))]
 
 
 class MaxZDetector:
@@ -73,6 +105,9 @@ class MaxZDetector:
     def score(self, X):
         A = np.abs(np.asarray(X, dtype=np.float64))
         return A.max(1) + 1e-3 * A.mean(1)
+
+    def explain(self, X):
+        return np.abs(np.asarray(X, dtype=np.float64))
 
 
 def _torch_setup(seed: int, threads: int = 4):
@@ -152,6 +187,19 @@ class DenseAE:
                 b = X[i:i + 65536]
                 out.append(((self.net(b) - b) ** 2).mean(1).numpy())
         return np.concatenate(out) if out else np.array([])
+
+    def explain(self, X):
+        """AS5: öznitelik başına kare yeniden yapılandırma hatası (LSTM'de zaman üzerinden ortalama)."""
+        torch = self.torch
+        self.net.eval()
+        X = torch.as_tensor(np.asarray(X, dtype=np.float32))
+        out = []
+        with torch.no_grad():
+            for i in range(0, len(X), 8192):
+                b = X[i:i + 8192]
+                e = (self.net(b) - b) ** 2
+                out.append((e.mean(1) if e.dim() == 3 else e).numpy())
+        return np.concatenate(out).astype(np.float64) if out else np.zeros((0, 0))
 
 
 class LSTMAE(DenseAE):

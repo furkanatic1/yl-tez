@@ -33,6 +33,11 @@ from yltez.episodes_hosts import episodes_with_hosts  # noqa: E402
 
 TEST_DAYS = {("cic2017", "f17"): ["Tuesday-WorkingHours", "Wednesday-workingHours", "Thursday-WorkingHours", "Friday-WorkingHours"],
              ("cic2018", "fold1"): ["Thursday-01-03-2018"], ("cic2018", "fold2"): ["Friday-02-03-2018"]}
+TEST_DAYS[("cic2018", "lodo")] = ["Wednesday-28-02-2018"]
+TEST_DAYS[("cic2018", "xcal")] = ["Friday-02-03-2018"]
+for _b in ("fold1", "fold2"):  # güvenlik payı duyarlılığı katları (fold1_g0 ...) ana katın test günlerini kullanır
+    for _g in ("_g0", "_g30", "_g120"):
+        TEST_DAYS[("cic2018", _b + _g)] = TEST_DAYS[("cic2018", _b)]
 HORIZONS = (60, 300, 900, 3600)
 
 

@@ -39,7 +39,17 @@ NETS = {"cic2017": ipaddress.ip_network("192.168.10.0/24"), "cic2018": ipaddress
 FOLDS = {("cic2017", "f17"): (["Monday-WorkingHours"], ["Tuesday-WorkingHours", "Wednesday-workingHours",
                                                        "Thursday-WorkingHours", "Friday-WorkingHours"]),
          ("cic2018", "fold1"): (["Wednesday-28-02-2018"], ["Thursday-01-03-2018"]),
-         ("cic2018", "fold2"): (["Wednesday-28-02-2018", "Thursday-01-03-2018"], ["Friday-02-03-2018"])}
+         ("cic2018", "fold2"): (["Wednesday-28-02-2018", "Thursday-01-03-2018"], ["Friday-02-03-2018"]),
+         # plan §10 madde 9 (LODO): Thu + Fri benign ile eğit, Wed'de test (3 Infiltration epizodu)
+         ("cic2018", "lodo"): (["Thursday-01-03-2018", "Friday-02-03-2018"], ["Wednesday-28-02-2018"]),
+         # günler arası kalibrasyon (§11.7 A4): Wed ile eğit, eşik Thu benign'inde ayrıca ayarlanır (cal.json), Fri'de test
+         ("cic2018", "xcal"): (["Wednesday-28-02-2018"], ["Friday-02-03-2018"])}
+CAL_DAYS = {("cic2018", "xcal"): ["Thursday-01-03-2018"]}
+
+
+def base_fold(fold):
+    """Güvenlik payı duyarlılığı katları (ör. fold1_g30) ana katın günlerini kullanır; bölmeler kendi dizininde."""
+    return fold.split("_g")[0]
 BUDGETS = (1.0, 5.0, 20.0)
 REFRACTORY = 300.0
 TRAIN_CAP = 1_000_000
@@ -75,6 +85,8 @@ def load_day(a, day):
         meta = pd.DataFrame({"day": day, "row": df.index.to_numpy(), "t": df["m_t_export"].to_numpy(), "h1": h1, "h2": h2,
                              "cls": df["m_cls"].to_numpy(), "split": df["split"].to_numpy()})
         feats = df[[c for c in df.columns if c.startswith(("f_", "c_"))]].reset_index(drop=True)
+        if getattr(a, "dport", False):  # hedef port ablasyonu (plan §3): kategorik öznitelik olarak (top-20 + diğer)
+            feats["c_dport"] = df["m_dport"].astype(str).to_numpy()
         return meta.reset_index(drop=True), feats
     w = pq.read_table(ROOT / f"features/window/{d}/{a.sensor}/{day}_W{a.W}.parquet").to_pandas()
     sp = pd.read_parquet(sp_dir / f"{day}_W{a.W}.parquet")
@@ -122,6 +134,32 @@ def tie_eps(scores):
     return 1e-9 * rng_ if rng_ > 0 else 1e-9
 
 
+XAI_TOP, XAI_ATT = 1000, 1000
+
+
+def write_xai(a, det, prep, tm, Xt, thr, od, st=None):
+    """AS5 (K57): açıklanan örnekler = B=5 eşiğini aşan en yüksek skorlu XAI_TOP test örneği ∪ sabit tohumla (0) seçilen
+    XAI_ATT saldırı örneği (tohumlar arası aynı örnekler -> kararlılık). Çıktı: xai.parquet (meta + öznitelik başına katkı)."""
+    s = tm["score"].to_numpy(float)
+    ok = np.isfinite(s)
+    alarm = np.flatnonzero(ok & (s >= float(thr["5.0"])))
+    top = alarm[np.argsort(-s[alarm])][:XAI_TOP]
+    att = np.flatnonzero(ok & (tm["cls"].to_numpy() == "attack"))
+    if len(att) > XAI_ATT:
+        att = np.sort(np.random.default_rng(0).choice(att, XAI_ATT, replace=False))
+    idx = np.unique(np.r_[top, att]).astype(int)
+    if not len(idx):
+        return
+    t0 = time.time()
+    E = det.explain(build_seq(Xt, idx, st, a.L) if st is not None else Xt[idx])
+    names = list(prep.columns_)
+    out = tm.iloc[idx][["day", "row", "t", "h1", "cls", "score"]].reset_index(drop=True)
+    out["set"] = np.where(np.isin(idx, top), "alarm", "") + np.where(np.isin(idx, att), "+attack", "")
+    out = pd.concat([out, pd.DataFrame(E.astype(np.float32), columns=[f"x__{n}" for n in names])], axis=1)
+    out.to_parquet(od / "xai.parquet", index=False)
+    print(f"xai: {len(idx)} örnek, {E.shape[1]} öznitelik, {time.time() - t0:.1f} sn", file=sys.stderr, flush=True)
+
+
 def plan_frozen():
     # Sadece sentetik birim testleri için: veri kökü /data DEĞİLSE ve açıkça istenmişse kilit aşılabilir.
     if ROOT != pathlib.Path("/data") and os.environ.get("YL_TEST_ALLOW_FULL") == "1":
@@ -142,12 +180,15 @@ def main():
     ap.add_argument("--tag", default="")
     ap.add_argument("--epochs", type=int, default=50, help="AE/LSTM epoch tabanı (K50 küçük veri kuralı ayrıca uygulanır)")
     ap.add_argument("--patience", type=int, default=5)
+    ap.add_argument("--dport", action="store_true", help="hedef port ablasyonu (yalnız akış)")
+    ap.add_argument("--xai", action="store_true", help="AS5: test alarmları + örneklem için öznitelik katkıları (xai.parquet)")
     a = ap.parse_args()
     if a.mode == "full" and not plan_frozen():
         sys.exit("HATA: test skorlaması için analiz planı dondurulmalı (git tag analysis-plan-v1).")
     if a.det == "lstm" and a.context != "window":
         sys.exit("HATA: LSTM-AE sadece pencere bağlamında (K5).")
-    trainval, test = FOLDS[(a.ds, a.fold)]
+    trainval, test = FOLDS[(a.ds, base_fold(a.fold))]
+    cal_days = CAL_DAYS.get((a.ds, base_fold(a.fold)), [])
     ctx = "flow" if a.context == "flow" else f"W{a.W}" + (f"L{a.L}" if a.det == "lstm" else "")
     run_id = f"{a.ds}_{a.fold}_{a.sensor}_{ctx}_{a.det}_s{a.seed}" + (f"_b{a.beacon}" if a.context == "window" and a.beacon != "ext" else "") + (f"_{a.tag}" if a.tag else "")
     od = ROOT / "results/runs" / run_id
@@ -211,6 +252,29 @@ def main():
         del feats, X, meta, mv
         import gc
         gc.collect()
+        if cal_days:  # §11.7 A4: ertesi günün benign'inde eşik (aynı model); report.json eşikleri aynı gün doğrulamadan kalır
+            cp = [load_day(a, d) for d in cal_days]
+            cm = pd.concat([p[0] for p in cp], ignore_index=True)
+            cf = pd.concat([p[1] for p in cp], ignore_index=True)
+            Xc = prep.transform(cf).to_numpy(dtype=np.float32)
+            ci = np.flatnonzero(cm["split"].eq("cal").to_numpy())
+            if a.det == "lstm":
+                stc = seq_index(cm, a.L)
+                ci = ci[stc[ci] >= 0]
+                s_cal = np.concatenate([det.score(build_seq(Xc, ci[i:i + 50000], stc, a.L)) for i in range(0, len(ci), 50000)]) \
+                    if len(ci) else np.array([])
+            else:
+                s_cal = det.score(Xc[ci])
+            mc = cm.iloc[ci].copy()
+            mc["score"] = s_cal + eps * np.random.default_rng(a.seed + 3000).random(len(s_cal))
+            c_hours = float(mc.groupby("day")["t"].agg(lambda t: (t.max() - t.min()) / 3600.0).sum())
+            cthr = {str(B): calibrate_threshold(mc, budget=B, hours=c_hours, refractory=REFRACTORY) for B in BUDGETS}
+            cev = {B: len(alarm_events(mc, t, REFRACTORY)) / c_hours for B, t in cthr.items()}
+            (od / "cal.json").write_text(json.dumps(dict(cal_days=cal_days, hours=c_hours, n=int(len(mc)), thresholds=cthr,
+                                                         events_per_hour=cev, thresholds_val=thr), indent=1))
+            rep["cal"] = dict(hours=c_hours, n=int(len(mc)), thresholds=cthr)
+            del cp, cm, cf, Xc, mc
+            gc.collect()
         t3 = time.time()
         tp = [load_day(a, d) for d in test]
         tm = pd.concat([p[0] for p in tp], ignore_index=True)
@@ -227,6 +291,8 @@ def main():
             sc = det.score(Xt)
         tm["score"] = sc + eps * np.random.default_rng(a.seed + 2000).random(len(sc))
         tm.drop(columns=["split"]).to_parquet(od / "scores_test.parquet", index=False)
+        if a.xai:
+            write_xai(a, det, prep, tm, Xt, thr, od, st if a.det == "lstm" else None)
         rep["test_n"] = int(len(tm))
         rep["t_test_s"] = round(time.time() - t3, 1)
         rep["peak_rss_mb_total"] = round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024)

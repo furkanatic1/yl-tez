@@ -36,7 +36,7 @@ def est_min(ds, fold, ctx, det, mult=1.0):
     if ds == "cic2017":
         m = {"lstm": 8, "ae": 12 if ctx == "flow" else 2}.get(det, 2)
     else:
-        big = fold == "fold2"
+        big = fold.split("_g")[0] in ("fold2", "lodo")
         if det == "lstm":
             m = 120 if big else 60
         elif det == "ae":
@@ -62,14 +62,100 @@ def abl_jobs(stage):
                     rid = f"{ds}_{fold}_{s}_W{W}_{det}_s{seed}" + (f"_b{beacon}" if beacon != "ext" else "") + "_abl"
                     args = [ds, fold, s, "window", det, "--W", str(W), "--beacon", beacon, "--seed", str(seed),
                             "--mode", "full", "--tag", "abl"]
-                    J.append(dict(id=rid, args=args, heavy=False, stage=stage,
+                    J.append(dict(id=rid, args=args, heavy=False, stage=stage, after=set(),
                                   est=est_min(ds, fold, "window", det) * (2.0 if W == 60 else 1.0)))
     return J
 
 
+def tjob(ds, fold, s, ctx, det, seed, tag, stage, extra=(), W=300, L=30, beacon="ext", mult=1.0, after=()):
+    """Bir train_detect.py --mode full işi; run_id train_detect'teki tanımla aynı."""
+    c = "flow" if ctx == "flow" else f"W{W}" + (f"L{L}" if det == "lstm" else "")
+    rid = f"{ds}_{fold}_{s}_{c}_{det}_s{seed}" + (f"_b{beacon}" if ctx == "window" and beacon != "ext" else "") + f"_{tag}"
+    args = [ds, fold, s, ctx, det, "--W", str(W), "--L", str(L), "--beacon", beacon, "--seed", str(seed), "--mode", "full",
+            "--tag", tag] + list(extra)
+    return dict(id=rid, args=args, heavy=(ds == "cic2018" and ctx == "flow"), stage=stage,
+                est=est_min(ds, fold, ctx, det, mult), after=set(after))
+
+
+def cjob(jid, cmds, stage, after=(), est=30, heavy=True):
+    """Komut işi (bölme üretimi / değerlendirme / özet); tamamlanma işareti results/main/post_done/<id>."""
+    script = " && ".join(cmds)
+    return dict(id=jid, cmd=["bash", "-c", "set -o pipefail; " + script], heavy=heavy, stage=stage, est=est, after=set(after))
+
+
+def py(script, *args):
+    return " ".join([PY, "-u", "-I", f"scripts/{script}"] + [f"'{x}'" if "*" in x else x for x in args])
+
+
+def ext_jobs(stage):
+    """15 Kas sonrası kuyruk (B, C, XAI; sohbet kararı): her biri plan §3/§10/§11.7'deki bir maddeye karşılık gelir."""
+    J = []
+    seeds_of = lambda det: SEEDS if det in ("if", "ae", "lstm") else (11,)  # noqa: E731
+    if stage == "prep":
+        J.append(cjob("prep_splits", [py("make_splits.py", "cic2018", "--folds", "lodo,xcal"),
+                                      py("make_splits.py", "cic2018", "--folds", "fold1,fold2", "--guard", "0", "--suffix", "_g0"),
+                                      py("make_splits.py", "cic2018", "--folds", "fold1,fold2", "--guard", "1800", "--suffix", "_g30"),
+                                      py("make_splits.py", "cic2018", "--folds", "fold1,fold2", "--guard", "7200", "--suffix", "_g120")],
+                      "prep", est=40))
+    elif stage in ("lodo", "xcal"):        # plan §10.9 LODO; §11.7 A4 günler arası kalibrasyon
+        for s in SENSORS:
+            for ctx, dets in (("flow", ("if", "ecod", "ae", "maxz")),
+                              ("window", ("if", "ecod", "ae", "maxz") + (("lstm",) if stage == "xcal" else ()))):
+                for det in dets:
+                    for seed in seeds_of(det):
+                        J.append(tjob("cic2018", stage, s, ctx, det, seed, stage, stage, after=("prep",),
+                                      mult=1.6 if stage == "xcal" else 1.0))
+    elif stage == "xai":                   # AS5 (K57): 3 tohum (kararlılık), ECOD/maxz tek
+        for ds, fold in SPECS:
+            for s in SENSORS:
+                for ctx, dets in (("flow", ("if", "ecod", "ae", "maxz")), ("window", ("if", "ecod", "ae", "lstm", "maxz"))):
+                    for det in dets:
+                        for seed in ((11, 23, 37) if det in ("if", "ae", "lstm") else (11,)):
+                            J.append(tjob(ds, fold, s, ctx, det, seed, "xai", stage, extra=("--xai",), mult=1.1))
+    elif stage == "abl_dport":             # plan §3: hedef port kategorik öznitelik (akış, IF + Dense AE)
+        for ds, fold in SPECS:
+            for s in SENSORS:
+                for det in ("if", "ae"):
+                    for seed in SEEDS:
+                        J.append(tjob(ds, fold, s, "flow", det, seed, "dport", stage, extra=("--dport",)))
+    elif stage == "sens_guard":            # plan §10.6: 2018 güvenlik payı 0 / 30 / 120 dk (tohum 11)
+        for g in ("_g0", "_g30", "_g120"):
+            for fold in ("fold1", "fold2"):
+                for s in SENSORS:
+                    for ctx in ("flow", "window"):
+                        for det in ("if", "ecod", "ae"):
+                            J.append(tjob("cic2018", fold + g, s, ctx, det, 11, "guard", stage, after=("prep",)))
+    elif stage == "abl_L":                 # plan §3: LSTM sekans uzunluğu 10 / 50
+        for ds, fold in SPECS:
+            for s in SENSORS:
+                for L in (10, 50):
+                    for seed in SEEDS:
+                        J.append(tjob(ds, fold, s, "window", "lstm", seed, "abl", stage, L=L, mult={10: 0.5, 50: 1.8}[L]))
+    elif stage == "post":                  # değerlendirmeler (kendi aşamaları bitince; şans kontrolü yalnız LODO'da)
+        ev = lambda pat, out, *x: py("evaluate_runs.py", pat, "--arms", "main", "--out", out, "--summary", "summary_all.csv",  # noqa: E731
+                                     "--skip-done", *x)
+        J += [cjob("post_h100", [py("recalibrate.py", "*_main", "--per100", "5", "--skip-done"),
+                                 ev("*_main", "eval2_h100", "--thr-file", "recal_h100.json", "--n-chance", "0"),
+                                 py("stats_main.py", "--eval-dir", "eval2_h100", "--out", "stats2_h100")], "post", est=90),
+              cjob("post_verify", [py("verify_evaluator.py", "--pattern", "*_s11_main")], "post", est=60, heavy=False),
+              cjob("post_lodo", [ev("cic2018_lodo_*_lodo", "eval_lodo", "--n-chance", "200")], "post", after=("lodo",), est=60),
+              cjob("post_xcal", [ev("cic2018_xcal_*_xcal", "eval_xcal_val", "--n-chance", "0"),
+                                 ev("cic2018_xcal_*_xcal", "eval_xcal_cal", "--n-chance", "0", "--thr-file", "cal.json")],
+                   "post", after=("xcal",), est=60),
+              cjob("post_xai", [py("xai_summary.py")], "post", after=("xai",), est=10, heavy=False),
+              cjob("post_dport", [ev("*_flow_*_dport", "eval_dport", "--n-chance", "0")], "post", after=("abl_dport",), est=60),
+              cjob("post_guard", [ev("cic2018_fold*_g*_guard", "eval_guard", "--n-chance", "0")], "post", after=("sens_guard",), est=60),
+              cjob("post_L", [ev("*_W300L[15]0_lstm_*_abl", "eval_L", "--n-chance", "0")], "post", after=("abl_L",), est=30)]
+    else:
+        raise SystemExit(f"bilinmeyen aşama: {stage}")
+    return J
+
+
 def jobs_for(stage):
-    if stage.startswith("abl_"):
+    if stage in ("abl_beacon", "abl_W"):
         return abl_jobs(stage)
+    if stage not in ("main", "sens_epochs"):
+        return ext_jobs(stage)
     J = []
     for ds, fold in SPECS:
         for s in SENSORS:
@@ -88,11 +174,13 @@ def jobs_for(stage):
                         rid = f"{ds}_{fold}_{s}_{c}_{det}_s{seed}_{tag}"
                         args = [ds, fold, s, ctx, det, "--seed", str(seed), "--mode", "full", "--tag", tag] + extra
                         J.append(dict(id=rid, args=args, heavy=(ds == "cic2018" and ctx == "flow"), stage=stage,
-                                      est=est_min(ds, fold, ctx, det, mult)))
+                                      est=est_min(ds, fold, ctx, det, mult), after=set()))
     return J
 
 
 def done(rid):
+    if (OUT / "post_done" / rid).exists():
+        return True
     d = ROOT / "results/runs" / rid
     try:
         rep = json.loads((d / "report.json").read_text())
@@ -107,6 +195,9 @@ def done(rid):
 class Runner:
     def __init__(self, jobs, workers):
         self.pending = list(jobs)
+        self.left = {}
+        for j in jobs:
+            self.left[j["stage"]] = self.left.get(j["stage"], 0) + 1
         self.lock = threading.Lock()
         self.heavy_busy = False
         self.procs = set()
@@ -128,6 +219,8 @@ class Runner:
             for i, j in enumerate(self.pending):
                 if j["heavy"] and self.heavy_busy:
                     continue
+                if any(self.left.get(st, 0) > 0 for st in j.get("after", ())):
+                    continue  # bağımlı olduğu aşama(lar) bitmedi
                 if j["heavy"]:
                     self.heavy_busy = True
                 return self.pending.pop(i), 0
@@ -139,7 +232,7 @@ class Runner:
             if j is None:
                 if left == 0:
                     return
-                time.sleep(20)  # sadece ağır işler kaldı ve biri çalışıyor
+                time.sleep(20)  # kalan işler ağır iş ya da bağımlılık bekliyor
                 continue
             t0 = time.time()
             self.log(f"START {j['id']}")
@@ -147,8 +240,8 @@ class Runner:
             rc = -1
             try:
                 with open(OUT / "logs" / f"{j['id']}.log", "w") as lf:
-                    p = subprocess.Popen([PY, "-I", "scripts/train_detect.py"] + j["args"], cwd=REPO, stdout=lf,
-                                         stderr=subprocess.STDOUT, start_new_session=True)
+                    cmd = j["cmd"] if "cmd" in j else [PY, "-I", "scripts/train_detect.py"] + j["args"]
+                    p = subprocess.Popen(cmd, cwd=REPO, stdout=lf, stderr=subprocess.STDOUT, start_new_session=True)
                     with self.lock:
                         self.procs.add(p)
                     rc = p.wait()
@@ -157,9 +250,13 @@ class Runner:
             except Exception as e:  # noqa: BLE001 — bir işin hatası kuyruğu durdurmasın
                 self.log(f"İSTİSNA {j['id']}: {e!r}")
             finally:
-                if j["heavy"]:
-                    with self.lock:
+                with self.lock:
+                    if j["heavy"]:
                         self.heavy_busy = False
+                    self.left[j["stage"]] -= 1
+            if "cmd" in j and rc == 0 and not self.stop:
+                (OUT / "post_done").mkdir(parents=True, exist_ok=True)
+                (OUT / "post_done" / j["id"]).write_text(time.strftime("%Y-%m-%d %H:%M:%S"))
             dur = (time.time() - t0) / 60
             if self.stop:
                 self.log(f"DURDU {j['id']} (rc={rc}, {dur:.1f} dk)")
@@ -183,7 +280,7 @@ class Runner:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--stages", default="main,sens_epochs,abl_beacon,abl_W")
+    ap.add_argument("--stages", default="main,sens_epochs,abl_beacon,abl_W,prep,lodo,xcal,xai,abl_dport,sens_guard,abl_L,post")
     ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--require-enabled", action="store_true", help="systemd: ENABLED dosyası yoksa çık")
@@ -193,8 +290,16 @@ def main():
         print("ENABLED yok; çıkılıyor.")
         return 0
     jobs = []
-    for st in a.stages.split(","):
+    stages = a.stages.split(",")
+    post = jobs_for("post") if "post" in stages else []
+    seen = set()
+    for st in [x for x in stages if x != "post"]:
         jobs += sorted(jobs_for(st), key=lambda j: -j["est"])
+        seen.add(st)
+        # değerlendirme işleri bağlı oldukları aşamanın hemen arkasına (sonuçlar kuyruk bitmeden çıksın)
+        ready = [j for j in post if j["after"] <= seen and j not in jobs]
+        jobs += ready
+    jobs += [j for j in post if j not in jobs]
     todo = [j for j in jobs if not done(j["id"])]
     tot = sum(j["est"] for j in todo)
     print(f"iş: {len(jobs)} toplam, {len(jobs) - len(todo)} tamam, {len(todo)} kalan; "
