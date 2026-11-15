@@ -116,11 +116,16 @@ def tests(E, boot):
     for s in ("zeek", "nfstream"):
         fam.append(("AS2", f"LSTM − DenseAE | {s} pencere", (s, "window", "lstm"), (s, "window", "ae"), None))
     rows = []
+    have = set(map(tuple, E[["sensor", "context", "det"]].drop_duplicates().to_numpy()))
     for i, (f, name, A, B, flt) in enumerate(fam):
+        if A not in have or B not in have:  # alt küme analizleri (ör. yalnız akış koşuları)
+            continue
         r = paired(E, A, B, flt, boot, seed=1000 + i)
         r.pop("common")
         rows.append(dict(family=f, test=name, **r))
     R = pd.DataFrame(rows)
+    if R.empty:
+        return R, fam
     R["p_holm"] = np.nan
     for f, g in R.groupby("family"):
         R.loc[g.index, "p_holm"] = holm(g["p"].to_numpy())
@@ -130,7 +135,10 @@ def tests(E, boot):
 def loco(E, fam, boot):
     rows = []
     camps = sorted(E["campaign"].unique())
+    have = set(map(tuple, E[["sensor", "context", "det"]].drop_duplicates().to_numpy()))
     for f, name, A, B, flt in fam:
+        if A not in have or B not in have:
+            continue
         full = paired(E, A, B, flt, boot=200)
         for c in camps:
             Ec = E[E["campaign"] != c]
@@ -190,6 +198,9 @@ def main():
     n_ep = E.groupby("ds")["ep_id"].nunique().to_dict()
     print(f"Epizod: {n_ep}; kampanya: {E['campaign'].nunique()}; yapılandırma: {E.groupby(['sensor','context','det']).ngroups}")
     R, fam = tests(E, a.boot)
+    if R.empty:
+        R = pd.DataFrame(columns=["family", "test", "n_ep", "rmst60_A", "rmst60_B", "diff_min", "ci_lo", "ci_hi", "p", "p_holm",
+                                  "det_A", "det_B", "cliffs"])
     R.to_csv(od / f"primary_tests{a.suffix}.csv", index=False)
     C = config_table(E, S)
     C.to_csv(od / f"config_table{a.suffix}.csv", index=False)

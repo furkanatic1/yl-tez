@@ -22,6 +22,7 @@ import sys
 
 import numpy as np
 import pandas as pd
+import pyarrow.parquet as pq
 
 ROOT = pathlib.Path(os.environ.get("YL_DATA", "/data"))
 REPO = pathlib.Path(__file__).resolve().parents[1]
@@ -84,14 +85,29 @@ def ep_metrics(tt):
                 within={str(h): detection_rate_within(ttd, det, h) for h in HORIZONS})
 
 
-def evaluate(run_dir, arms, n_chance=200, thr_file=None, out="eval"):
+def nodelay_times(sc, cfg):
+    """Dışa verme gecikmesi ablasyonu (plan §3, K35): akış örneğinin alarm anı = son paket (m_t_last). Öznitelikler
+    gecikmeden bağımsız olduğu için yeniden eğitim gerekmez (yalnız akış bağlamı)."""
+    d = "cic-ids2017" if cfg["ds"] == "cic2017" else "cse-cic-ids2018"
+    t = sc["t"].to_numpy(float).copy()
+    for day, g in sc.groupby("day"):
+        f = pq.read_table(ROOT / f"features/flow/{d}/{cfg['sensor']}/{day}.parquet", columns=["m_t_last"]).to_pandas()
+        t[g.index] = f["m_t_last"].to_numpy(float)[g["row"].to_numpy()]
+    return t
+
+
+def evaluate(run_dir, arms, n_chance=200, thr_file=None, out="eval", delta=900, nodelay=False):
     cfg = json.loads((run_dir / "config.json").read_text())
     rep = json.loads((run_dir / "report.json").read_text())
     if thr_file:  # K55: düzeltilmiş doğrulama süresiyle yeniden kalibre edilmiş eşikler (recalibrate.py)
         rep["thresholds"] = json.loads((run_dir / thr_file).read_text())["thresholds"]
     sc = pd.read_parquet(run_dir / "scores_test.parquet").reset_index(drop=True)
+    if nodelay:
+        if cfg["context"] != "flow":
+            raise ValueError("--nodelay yalnız akış bağlamında (pencere için öznitelikler yeniden üretilmeli)")
+        sc["t"] = nodelay_times(sc, cfg)
     sc = sc[np.isfinite(sc["score"])].reset_index(drop=True)
-    eps = episodes_with_hosts(cfg["ds"], TEST_DAYS[(cfg["ds"], cfg["fold"])])
+    eps = episodes_with_hosts(cfg["ds"], TEST_DAYS[(cfg["ds"], cfg["fold"])], delta=delta)
     # K17r: "attempted = saldırı" kolunda epizodlar attempted akışlar dahil yeniden tanımlanır (ilk denemede başlar)
     eps_att = episodes_with_hosts(cfg["ds"], TEST_DAYS[(cfg["ds"], cfg["fold"])], attempted=True) \
         if "att_attack" in arms and (ROOT / f"labels/episodes/episodes_{cfg['ds']}_d900_att.parquet").exists() else None
@@ -158,6 +174,8 @@ def main():
     ap.add_argument("--skip-done", action="store_true", help="eval/<run_id>.json varsa yeniden hesaplama (devam etme)")
     ap.add_argument("--thr-file", default=None, help="koşu dizinindeki eşik dosyası (ör. recal.json); yoksa report.json")
     ap.add_argument("--out", default="eval", help="çıktı dizini (/data/results/<out>)")
+    ap.add_argument("--delta", type=int, default=900, help="epizod boşluğu Δ (duyarlılık 5: 300 / 1800)")
+    ap.add_argument("--nodelay", action="store_true", help="dışa verme gecikmesi kapalı (yalnız akış koşuları)")
     a = ap.parse_args()
     arms = a.arms.split(",")
     od = ROOT / "results" / a.out
@@ -174,7 +192,7 @@ def main():
                 r = json.loads(js.read_text())
                 tag = "ATLA"
             else:
-                r = evaluate(rd, arms, a.n_chance, a.thr_file, a.out)
+                r = evaluate(rd, arms, a.n_chance, a.thr_file, a.out, a.delta, a.nodelay)
                 tag = "OK  "
             rows += summary_rows(r)
             print(f"{tag} [{k}/{len(runs)}] {rd.name} ({time.time() - t0:.0f} sn)", flush=True)
