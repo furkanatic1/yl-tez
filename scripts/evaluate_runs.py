@@ -92,14 +92,20 @@ def evaluate(run_dir, arms, n_chance=200, thr_file=None, out="eval"):
     sc = pd.read_parquet(run_dir / "scores_test.parquet").reset_index(drop=True)
     sc = sc[np.isfinite(sc["score"])].reset_index(drop=True)
     eps = episodes_with_hosts(cfg["ds"], TEST_DAYS[(cfg["ds"], cfg["fold"])])
+    # K17r: "attempted = saldırı" kolunda epizodlar attempted akışlar dahil yeniden tanımlanır (ilk denemede başlar)
+    eps_att = episodes_with_hosts(cfg["ds"], TEST_DAYS[(cfg["ds"], cfg["fold"])], attempted=True) \
+        if "att_attack" in arms and (ROOT / f"labels/episodes/episodes_{cfg['ds']}_d900_att.parquet").exists() else None
     hours = test_hours(sc)
     res = dict(run_id=rep["run_id"], ds=cfg["ds"], fold=cfg["fold"], sensor=cfg["sensor"], context=cfg["context"], det=cfg["det"],
                seed=cfg["seed"], W=cfg.get("W"), test_hours=hours, n_episodes=int(len(eps)), arms={})
     ttd_rows = []
     bounds = {d: (float(g.min()), float(g.max())) for d, g in sc.groupby("day")["t"]}
     res["chance"] = {b: chance_detection(alarm_hits(sc, thr), eps, bounds, horizons=(900, 3600), n=n_chance, seed=cfg["seed"])
-                     for b, thr in rep["thresholds"].items()} if len(eps) else {}
+                     for b, thr in rep["thresholds"].items()} if len(eps) and n_chance > 0 else {}
+    eps_main = eps
     for arm in arms:
+        eps = eps_att if (arm == "att_attack" and eps_att is not None) else eps_main
+        res.setdefault("episodes_by_arm", {})[arm] = int(len(eps))
         s2 = sc.copy()
         s2["cls"] = arm_classes(sc, cfg, arm)
         ra = dict(instance=instance_metrics(s2["score"].to_numpy(), s2["cls"].to_numpy(), rep["thresholds"]), budgets={})
@@ -121,7 +127,8 @@ def evaluate(run_dir, arms, n_chance=200, thr_file=None, out="eval"):
     od.mkdir(parents=True, exist_ok=True)
     (od / f"{rep['run_id']}.json").write_text(json.dumps(res, indent=1, ensure_ascii=False))
     if ttd_rows:
-        T = pd.concat(ttd_rows, ignore_index=True).merge(eps[["ep_id", "group", "subject", "day", "n_hosts"]], on="ep_id", how="left")
+        E_all = pd.concat([x for x in (eps_main, eps_att) if x is not None]).drop_duplicates("ep_id")
+        T = pd.concat(ttd_rows, ignore_index=True).merge(E_all[["ep_id", "group", "subject", "day", "n_hosts"]], on="ep_id", how="left")
         T.to_parquet(od / f"ttd_{rep['run_id']}.parquet", index=False)
     return res
 

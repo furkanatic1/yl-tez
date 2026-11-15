@@ -17,7 +17,9 @@ Tanım
   /data/labels/episodes/episodes_<veri seti>_d<Δ>.parquet   (Δ başına)
   /data/labels/episodes/report_<veri seti>.json              (Δ adaylarına göre epizod sayıları, boşluk yüzdelikleri,
                                                                 özne ve karşı taraf IP'leri -> K23r)
-Kullanım: uv run python -I scripts/episodes.py [--deltas 60,300,900,1800,3600]
+K17r duyarlılığı ("attempted = saldırı; epizod ilk denemede başlar"): --with-attempted ile attempted akışlar da epizoda
+katılır ve episodes_<veri seti>_d<Δ>_att.parquet yazılır (ana dosyalara dokunulmaz).
+Kullanım: uv run python -I scripts/episodes.py [--deltas 60,300,900,1800,3600] [--with-attempted]
 """
 import argparse
 import ipaddress
@@ -103,6 +105,7 @@ def build(a, delta):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--deltas", default="60,300,900,1800,3600")
+    ap.add_argument("--with-attempted", action="store_true")
     a = ap.parse_args()
     deltas = [int(x) for x in a.deltas.split(",")]
     OUT.mkdir(parents=True, exist_ok=True)
@@ -122,6 +125,14 @@ def main():
                 subjects=sorted(e["subject"].unique().tolist()),
                 top_counterparts=e["counterpart"].value_counts().head(5).to_dict(),
                 attackers=sorted({ip for ip in pd.concat([e["src_ip"], e["dst_ip"]]).unique() if is_attacker(ip)}))
+        if a.with_attempted:
+            for dl in deltas:
+                ep = build(d, dl)
+                ep.insert(0, "dataset", ds)
+                ep.insert(1, "delta_s", dl)
+                ep.to_parquet(OUT / f"episodes_{ds}_d{dl}_att.parquet", index=False)
+                print(f"== {ds} (attempted dahil) Δ={dl}s epizod={len(ep)} {ep.groupby('group').size().to_dict()}")
+            continue
         for dl in deltas:
             ep = build(real, dl)
             ep.insert(0, "dataset", ds)

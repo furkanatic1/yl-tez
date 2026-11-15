@@ -22,8 +22,10 @@ def day_key(ds, day):
     return day.split("-")[0].lower() if ds == "cic2017" else day
 
 
-def episodes_with_hosts(ds: str, days: list[str], delta: int = 900) -> pd.DataFrame:
-    e = pd.read_parquet(ROOT / "labels/episodes" / f"episodes_{ds}_d{delta}.parquet")
+def episodes_with_hosts(ds: str, days: list[str], delta: int = 900, attempted: bool = False) -> pd.DataFrame:
+    """attempted=True: K17r duyarlılığı (attempted akışlar saldırı; episodes_<ds>_d<Δ>_att.parquet)."""
+    e = pd.read_parquet(ROOT / "labels/episodes" / f"episodes_{ds}_d{delta}{'_att' if attempted else ''}.parquet")
+    att_cls = ["attack", "attempted"] if attempted else ["attack"]
     d = "cic-ids2017" if ds == "cic2017" else "cse-cic-ids2018"
     out = []
     for day in days:
@@ -32,7 +34,7 @@ def episodes_with_hosts(ds: str, days: list[str], delta: int = 900) -> pd.DataFr
             continue
         f = pq.read_table(ROOT / f"features/flow/{d}/zeek/{day}.parquet",
                           columns=["m_kind", "m_cls", "m_a", "m_b", "m_t_start", "m_t_last"]).to_pandas()
-        f = f[(f["m_kind"] == "final") & (f["m_cls"] == "attack")]
+        f = f[(f["m_kind"] == "final") & f["m_cls"].isin(att_cls)]
         for r in ed.itertuples():
             m = f[((f["m_a"] == r.subject) | (f["m_b"] == r.subject)) & (f["m_t_start"] >= r.start - 1) & (f["m_t_start"] <= r.end + 1)]
             other = np.where(m["m_a"] == r.subject, m["m_b"], m["m_a"])
