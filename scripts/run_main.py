@@ -134,10 +134,21 @@ def ext_jobs(stage):
     elif stage == "post":                  # değerlendirmeler (kendi aşamaları bitince; şans kontrolü yalnız LODO'da)
         ev = lambda pat, out, *x: py("evaluate_runs.py", pat, "--arms", "main", "--out", out, "--summary", "summary_all.csv",  # noqa: E731
                                      "--skip-done", *x)
+        ev4 = lambda pat, out, *x: py("evaluate_runs.py", pat, "--out", out, "--summary", "summary_all.csv",  # noqa: E731
+                                      "--skip-done", *x)  # dört etiket kolu
         J += [cjob("post_h100", [py("recalibrate.py", "*_main", "--per100", "5", "--skip-done"),
                                  ev("*_main", "eval2_h100", "--thr-file", "recal_h100.json", "--n-chance", "0"),
                                  py("stats_main.py", "--eval-dir", "eval2_h100", "--out", "stats2_h100")], "post", est=90),
               cjob("post_verify", [py("verify_evaluator.py", "--pattern", "*_s11_main")], "post", est=60, heavy=False),
+              # K59: ana değerlendirmenin düzeltilmiş test süresiyle yenilenmesi (eval3, stats3, explore3; AS3, hafıza payı)
+              cjob("post_eval3", [ev4("*_main", "eval3", "--thr-file", "recal.json", "--n-chance", "200"),
+                                  py("stats_main.py", "--eval-dir", "eval3", "--out", "stats3"),
+                                  py("diag_results.py", "--eval-dir", "eval3", "--out", "stats3"),
+                                  py("tail_sens.py"),
+                                  py("as3_eval.py"),
+                                  py("explore_runs.py", "*_main", "--thr-file", "recal.json", "--out", "explore3",
+                                     "--summary", "explore_all.csv", "--skip-done"),
+                                  py("explore_summary.py", "explore3")], "post", est=600),
               cjob("post_lodo", [ev("cic2018_lodo_*_lodo", "eval_lodo", "--n-chance", "200")], "post", after=("lodo",), est=60),
               cjob("post_xcal", [ev("cic2018_xcal_*_xcal", "eval_xcal_val", "--n-chance", "0"),
                                  ev("cic2018_xcal_*_xcal", "eval_xcal_cal", "--n-chance", "0", "--thr-file", "cal.json")],

@@ -4,7 +4,7 @@ saldırı bittikten sonraki ~60 dk'da da alarm üretilebiliyor; bu alarmlar epiz
 penceresinde olmasından kaynaklanır. Burada yanlış alarm sayımı iki şekilde yapılır: tail = 0 (ana) ve tail = 3600 sn
 (pencere bağlamı; akışta 0). TTD değişmez. Eşikler: recal.json (K55).
 Kullanım: .venv/bin/python -u -I scripts/tail_sens.py ['*_main']
-Çıktı: /data/results/stats2/tail_sens.csv + ekrana kat × yapılandırma tablosu.
+Çıktı: /data/results/stats3/tail_sens.csv (K59 sonrası) + ekrana kat × yapılandırma tablosu.
 """
 import glob
 import json
@@ -50,7 +50,7 @@ def main():
                          fa=f0 / hours, fa_tail=f1 / hours, tail_share=(f0 - f1) / f0 if f0 else 0.0))
         print(f"[{k}/{len(runs)}] {rd.name} FA {f0 / hours:.1f} -> {f1 / hours:.1f}/sa", flush=True)
     d = pd.DataFrame(rows)
-    od = ROOT / "results/stats2"
+    od = ROOT / "results/stats3"
     od.mkdir(parents=True, exist_ok=True)
     d.to_csv(od / "tail_sens.csv", index=False)
     pd.set_option("display.width", 200)
