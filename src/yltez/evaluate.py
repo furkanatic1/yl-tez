@@ -97,17 +97,18 @@ def calibrate_threshold(val: pd.DataFrame, budget: float, hours: float, refracto
     return float(cand[lo])
 
 
-def host_windows(episodes: pd.DataFrame, grace: float = GRACE, mode: str = "contact") -> pd.DataFrame:
-    """Epizod başına doğru alarm alanı: (ep_id, host, lo, hi, t0)."""
+def host_windows(episodes: pd.DataFrame, grace: float = GRACE, mode: str = "contact", tail: float = 0.0) -> pd.DataFrame:
+    """Epizod başına doğru alarm alanı: (ep_id, host, lo, hi, t0). tail: alanın sonuna eklenen bağlam hafızası payı (K56;
+    sadece yanlış alarm sınıflamasında kullanılır, TTD'de asla)."""
     rows = []
     use_contacts = mode == "contact" and "contacts" in episodes.columns
     for e in episodes.itertuples():
         if use_contacts:
             for h, (a, b) in e.contacts.items():
-                rows.append((e.ep_id, h, max(float(a), e.t0), float(b) + grace, e.t0))
+                rows.append((e.ep_id, h, max(float(a), e.t0), float(b) + grace + tail, e.t0))
         else:
             for h in e.hosts:
-                rows.append((e.ep_id, h, e.t0, e.t_end + grace, e.t0))
+                rows.append((e.ep_id, h, e.t0, e.t_end + grace + tail, e.t0))
     return pd.DataFrame(rows, columns=["ep_id", "host", "lo", "hi", "t0"])
 
 
@@ -131,12 +132,13 @@ def ttd_table(episodes: pd.DataFrame, hits: pd.DataFrame, grace: float = GRACE, 
     return out[["ep_id", "detected", "ttd", "span"]].reset_index(drop=True)
 
 
-def classify_events(events: pd.DataFrame, episodes: pd.DataFrame, grace: float = GRACE, mode: str = "contact") -> pd.Series:
+def classify_events(events: pd.DataFrame, episodes: pd.DataFrame, grace: float = GRACE, mode: str = "contact",
+                    tail: float = 0.0) -> pd.Series:
     """true (saldırı örneği ya da doğru alarm alanında) | ignore (ignore sınıfı örnek) | false."""
     out = np.full(len(events), "false", dtype=object)
     out[events["cls"].isin(IGNORE).to_numpy()] = "ignore"
     out[(events["cls"] == "attack").to_numpy()] = "true"
-    m = _matches(events.reset_index(drop=True), host_windows(episodes, grace, mode))
+    m = _matches(events.reset_index(drop=True), host_windows(episodes, grace, mode, tail))
     out[m["_row"].to_numpy(dtype=int)] = "true"
     return pd.Series(out, index=events.index)
 

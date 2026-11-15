@@ -123,3 +123,12 @@ def test_val_hours_counts_blocks_not_epoch_bins():
     assert val_hours(w, "window", 300) == pytest.approx(2 * 1500 / 3600)
     two_days = pd.concat([v, v.assign(day="e")])
     assert val_hours(two_days, "flow") == pytest.approx(2.0)
+
+
+def test_tail_only_affects_false_alarm_classification():
+    """K56: bağlam hafızası payı epizod sonrası alarmı 'true' yapar ama TTD'yi değiştirmez."""
+    eps = pd.DataFrame([dict(ep_id=1, t0=0, t_end=1000, hosts={"S"})])
+    ev = pd.DataFrame([dict(host="S", t=1000 + GRACE + 1800, idx=0, cls="benign")])
+    assert list(classify_events(ev, eps)) == ["false"]
+    assert list(classify_events(ev, eps, tail=3600)) == ["true"]
+    assert not ttd_table(eps, ev).iloc[0]["detected"]
