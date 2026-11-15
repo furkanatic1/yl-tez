@@ -79,7 +79,15 @@ def instance_metrics(score, cls, thr):
 
 
 def test_hours(sc):
-    return float(sc.groupby("day")["t"].agg(lambda t: (t.max() - t.min()) / 3600.0).sum())
+    """Test gözlem süresi (saat) = gün başına örnek bulunan farklı dakika sayısı / 60 (K59).
+    Eski hesap (gün başına max − min) tek tük aykırı zaman damgalı akışlara duyarlıydı (2018 Cuma akışlarında bir gün
+    önceye düşen kayıtlar süreyi ~24 sa şişiriyordu -> yanlış alarm/saat olduğundan düşük)."""
+    return float(sum(np.unique(np.floor(g.to_numpy(float) / 60.0)).size for _, g in sc.groupby("day")["t"]) / 60.0)
+
+
+def day_bounds(sc, q=0.001):
+    """Şans kontrolü için gün sınırları: %0,1–%99,9 yüzdelikleri (aykırı zaman damgalarına dayanıklı, K59)."""
+    return {d: (float(g.quantile(q)), float(g.quantile(1 - q))) for d, g in sc.groupby("day")["t"]}
 
 
 def ep_metrics(tt):
@@ -120,7 +128,7 @@ def evaluate(run_dir, arms, n_chance=200, thr_file=None, out="eval", delta=900, 
     res = dict(run_id=rep["run_id"], ds=cfg["ds"], fold=cfg["fold"], sensor=cfg["sensor"], context=cfg["context"], det=cfg["det"],
                seed=cfg["seed"], W=cfg.get("W"), test_hours=hours, n_episodes=int(len(eps)), arms={})
     ttd_rows = []
-    bounds = {d: (float(g.min()), float(g.max())) for d, g in sc.groupby("day")["t"]}
+    bounds = day_bounds(sc)
     res["chance"] = {b: chance_detection(alarm_hits(sc, thr), eps, bounds, horizons=(900, 3600), n=n_chance, seed=cfg["seed"])
                      for b, thr in rep["thresholds"].items()} if len(eps) and n_chance > 0 else {}
     eps_main = eps

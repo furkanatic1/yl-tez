@@ -306,7 +306,7 @@ def main():
           f"tahmini {tot / 60:.0f} sa iş / {a.workers} işçi ≈ {tot / 60 / a.workers:.0f} sa (kaba)")
     if a.dry_run:
         for j in todo[:8]:
-            print(f"  {j['est']:>5.0f} dk {'AĞIR' if j['heavy'] else '    '} {j['id']}  {' '.join(j['args'])}")
+            print(f"  {j['est']:>5.0f} dk {'AĞIR' if j['heavy'] else '    '} {j['id']}  {' '.join(j.get('args', ['(komut işi)']))}")
         print("  ...")
         return 0
     lockf = open(OUT / "run_main.lock", "w")

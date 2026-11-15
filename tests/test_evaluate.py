@@ -132,3 +132,13 @@ def test_tail_only_affects_false_alarm_classification():
     assert list(classify_events(ev, eps)) == ["false"]
     assert list(classify_events(ev, eps, tail=3600)) == ["true"]
     assert not ttd_table(eps, ev).iloc[0]["detected"]
+
+
+def test_test_hours_robust_to_outlier_timestamps():
+    """K59: tek bir aykırı (bir gün önceki) zaman damgası test süresini şişirmemeli."""
+    import sys, pathlib
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "scripts"))
+    from evaluate_runs import test_hours
+    t = np.arange(100000.0, 100000.0 + 2 * 3600, 5.0)
+    sc = pd.DataFrame({"day": "d", "t": np.r_[t, 100000.0 - 86400]})
+    assert test_hours(sc) == pytest.approx(2.0 + 1 / 60, abs=0.02)
