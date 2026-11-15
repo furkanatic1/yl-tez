@@ -46,7 +46,30 @@ def est_min(ds, fold, ctx, det, mult=1.0):
     return m * mult
 
 
+def abl_jobs(stage):
+    """Ablasyonlar (plan §3; tohumlar ana matrisle aynı, ECOD tek koşu). Eşikler düzeltilmiş val_hours'la (K55) üretilir."""
+    J = []
+    for ds, fold in SPECS:
+        for s in SENSORS:
+            if stage == "abl_beacon":      # pencere W=300, IF + Dense AE; beacon yok / naif
+                specs = [(det, b, 300) for det in ("if", "ae") for b in ("none", "naive")]
+            elif stage == "abl_W":         # W ∈ {60, 900}; IF, ECOD, Dense AE
+                specs = [(det, "ext", W) for det in ("if", "ecod", "ae") for W in (60, 900)]
+            else:
+                raise SystemExit(f"bilinmeyen aşama: {stage}")
+            for det, beacon, W in specs:
+                for seed in (SEEDS if det in ("if", "ae") else (11,)):
+                    rid = f"{ds}_{fold}_{s}_W{W}_{det}_s{seed}" + (f"_b{beacon}" if beacon != "ext" else "") + "_abl"
+                    args = [ds, fold, s, "window", det, "--W", str(W), "--beacon", beacon, "--seed", str(seed),
+                            "--mode", "full", "--tag", "abl"]
+                    J.append(dict(id=rid, args=args, heavy=False, stage=stage,
+                                  est=est_min(ds, fold, "window", det) * (2.0 if W == 60 else 1.0)))
+    return J
+
+
 def jobs_for(stage):
+    if stage.startswith("abl_"):
+        return abl_jobs(stage)
     J = []
     for ds, fold in SPECS:
         for s in SENSORS:
@@ -160,7 +183,7 @@ class Runner:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--stages", default="main,sens_epochs")
+    ap.add_argument("--stages", default="main,sens_epochs,abl_beacon,abl_W")
     ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--require-enabled", action="store_true", help="systemd: ENABLED dosyası yoksa çık")
