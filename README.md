@@ -1,0 +1,66 @@
+# Time-aware, explainable unsupervised detection of stealthy network attacks
+
+Code for the M.Sc. thesis / journal article *(working title)* on how the **sensor view** (Zeek vs. NFStream),
+the **context** (single flow vs. host time window) and the **detector** (Isolation Forest, ECOD, Dense AE,
+LSTM-AE, max-|z| reference) affect **time-to-detect** of stealthy attacks at a fixed false-alarm budget,
+and whether the resulting alarms can be explained. Anomaly detection is studied as a **complement** to
+signature-based IDS (alarms without a signature name), not as a replacement.
+
+The pre-registered analysis plan (frozen as git tag `analysis-plan-v1`, 8 Nov 2026) and its deviation log are in
+[`docs/ANALYSIS_PLAN.md`](docs/ANALYSIS_PLAN.md). All decisions referenced as `K<n>` are listed there or in the
+project status file.
+
+## Data (not redistributed)
+
+| Dataset | Raw source | Labels used |
+|---|---|---|
+| CIC-IDS-2017 (Mon–Fri) | UNB/CIC PCAPs | CNS2022 corrected flow labels (Distrinet); original CIC labels for AS3 |
+| CSE-CIC-IDS2018 (Wed 28-02, Thu 01-03, Fri 02-03) | AWS open data PCAPs (per-machine captures) | CNS2022 corrected flow labels |
+
+`scripts/make_manifest.py` writes `docs/DATA_MANIFEST.md` (file list + published hashes). Datasets must be
+obtained from the original providers under their terms.
+
+## Environment
+
+* Ubuntu 24.04; Python environment managed by `uv` (`pyproject.toml`, `uv.lock`); CPU-only PyTorch.
+* Sensors in pinned containers with networking disabled: Zeek 9.0.0 (`scripts/run_zeek.sh`, image digest pinned;
+  `configs/zeek/yltez.zeek` + `third_party/zeek-long-connections` for 5-min long-connection snapshots) and
+  NFStream 6.6.0 (`docker/nfstream`, `scripts/run_nfstream.sh`).
+* CPUs without AVX: `MKL_ENABLE_INSTRUCTIONS=SSE4_2` is set by `train_detect.py` (K51).
+* Data root `YL_DATA` (default `/data`). Run all Python with `-I`.
+
+## Pipeline
+
+| Step | Script(s) | Output |
+|---|---|---|
+| Sensor processing | `process_2017.sh`, `process_2018.sh` (+ `fix_2018_pcaps.py`, `pcap_repair.py`, `pcap_trim_truncated.py`, `merge_2018.py`, `dedup_2018.py`) | per-day Zeek logs / NFStream flows |
+| Labels | `labels_to_parquet.py`, `transfer_labels.py`, `finalize_labels.py`, `episodes.py` | flow labels, attack episodes |
+| Features | `flow_features.py`, `window_features.py` (W ∈ {60, 300, 900} s), `beacon_features.py`, `qc_features.py` | `features/{flow,window,beacon}` |
+| Splits | `make_splits.py` | interleaved train/val blocks, attack-host exclusion, guard intervals |
+| Train + score | `train_detect.py` (one run), `run_main.py` (resumable queue; `ops/systemd/yl-main.service`) | `results/runs/<run_id>/` |
+| Evaluation | `evaluate_runs.py` (`recalibrate.py` for thresholds, K55) | TTD per episode, FA/hour, chance control |
+| Statistics | `stats_main.py` (primary tests, Holm, LOCO), `diag_results.py`, `explore_runs.py`/`explore_summary.py` (host permutation, oracle equal-FA) | `results/stats*/` |
+| Sensitivities / ablations | `compare_ext.py`, `abl_compare.py`, `as3_eval.py`, `tail_sens.py`, `cost_table.py` | `results/stats_*` |
+| Explainability (AS5) | `train_detect.py --xai`, `xai_summary.py` (stability), `xai_faith_summary.py` (deletion test), `xai_case.py` (case tables) | `results/xai/` |
+| Figures | `make_figures.py --lang en` | `results/figures/` |
+
+Key metrics: time-to-detect per episode (undetected = ∞), RMST₆₀, detection within 1/5/15/60 min, false-alarm
+events per hour at a validation-calibrated budget of B alarm events/hour/network (B = 5 primary; 300 s refractory).
+
+## Reproducing the main results
+
+```bash
+uv sync
+.venv/bin/python -I scripts/run_main.py --dry-run           # job list (174 main runs + sensitivities)
+.venv/bin/python -I scripts/run_main.py --stages main,post   # resumable; or via the systemd unit
+.venv/bin/python -I scripts/recalibrate.py '*_main'
+.venv/bin/python -I scripts/evaluate_runs.py '*_main' --thr-file recal.json --out eval3 --summary summary_all.csv
+.venv/bin/python -I scripts/stats_main.py --eval-dir eval3 --out stats3
+.venv/bin/python -m pytest -q tests
+```
+
+## Security notes
+
+Sensors run with `--network none`, read-only inputs and no file extraction; the training service runs under
+systemd with `IPAddressDeny=any`, `MemoryMax` and read-only system paths. Downloaded data are treated as untrusted
+(no code is executed from data directories). No credentials are stored in this repository.
