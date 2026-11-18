@@ -97,31 +97,33 @@ def fig2(t):
         a.grid(axis="x", alpha=.3)
     ax[0].set_yticks(np.arange(len(G)), G["cfg"], fontsize=8)
     ax[0].invert_yaxis()
-    ax[0].legend(fontsize=8, loc="lower right")
+    h, lab = ax[0].get_legend_handles_labels()
+    fig.legend(h, lab, fontsize=8, loc="lower center", ncol=2, bbox_to_anchor=(0.55, -0.04), frameon=False)
     return fig
 
 
 def fig3(t):
     D = pd.read_csv(ROOT / "results/stats_ext/xcal.csv")
-    fig, ax = plt.subplots(figsize=(7, 5.5))
-    for r in D.itertuples():
-        m = "o" if r.context == "window" else "s"
-        ax.annotate("", xy=(r.fa_cal, r.rmst60_cal), xytext=(r.fa_val, r.rmst60_val),
-                    arrowprops=dict(arrowstyle="->", color=COL[r.det], lw=1.2, alpha=.8))
-        ax.scatter(r.fa_val, r.rmst60_val, marker=m, facecolors="none", edgecolors=COL[r.det], s=40)
-        ax.scatter(r.fa_cal, r.rmst60_cal, marker=m, color=COL[r.det], s=40)
-    ax.axvline(5, color="k", ls="--", lw=.8)
-    ax.text(5.2, 2, t["tgt"], fontsize=8)
-    for d in DETS:
-        ax.scatter([], [], color=COL[d], label=DN[d])
-    ax.scatter([], [], marker="o", facecolors="none", edgecolors="k", label=t["val"])
-    ax.scatter([], [], marker="o", color="k", label=t["calp"])
-    ax.scatter([], [], marker="s", color="w", edgecolors="k", label=t["flow"])
-    ax.set_xlabel(t["fa"])
-    ax.set_ylabel(t["rm"])
-    ax.set_ylim(0, 62)
-    ax.legend(fontsize=8, loc="lower right", ncol=2)
-    ax.grid(alpha=.3)
+    D["o"] = D["context"].map({"flow": 0, "window": 1}) * 10 + D["sensor"].map({"zeek": 0, "nfstream": 5}) + D["det"].map({d: k for k, d in enumerate(DETS)})
+    D = D.sort_values("o").reset_index(drop=True)
+    lab = D["sensor"].map(SN) + " " + D["context"].map({"flow": t["flow"], "window": t["window"].split(" ")[0]}) + " " + D["det"].map(DN)
+    y = np.arange(len(D))
+    fig, ax = plt.subplots(1, 2, figsize=(10, 6), sharey=True)
+    for a, (v, c, xl) in zip(ax, (("fa_val", "fa_cal", t["fa"]), ("rmst60_val", "rmst60_cal", t["rm"]))):
+        for k, r in D.iterrows():
+            a.annotate("", xy=(r[c], k), xytext=(r[v], k), arrowprops=dict(arrowstyle="->", color=COL[r.det], lw=1.3))
+        a.scatter(D[v], y, facecolors="none", edgecolors=[COL[d] for d in D["det"]], s=36, label=t["val"], zorder=3)
+        a.scatter(D[c], y, color=[COL[d] for d in D["det"]], s=36, label=t["calp"], zorder=3)
+        a.axhline((D["context"] == "flow").sum() - .5, color="k", lw=.6)
+        a.set_xlabel(xl)
+        a.grid(axis="x", alpha=.3)
+    ax[0].axvline(5, color="k", ls="--", lw=.8)
+    ax[0].text(5.3, len(D) - .6, t["tgt"], fontsize=8)
+    ax[1].set_xlim(0, 62)
+    ax[0].set_yticks(y, lab, fontsize=8)
+    ax[0].invert_yaxis()
+    h, l2 = ax[0].get_legend_handles_labels()
+    fig.legend(h, l2, fontsize=8, loc="lower center", ncol=2, bbox_to_anchor=(0.55, -0.04), frameon=False)
     return fig
 
 
@@ -136,11 +138,12 @@ def fig4(t):
         for s, d in rows:
             g = A[(A["sensor"] == s) & (A["det"] == d) & (A["ablasyon"] == (key or "beacon yok"))]
             v.append(float(g["bot18_det_ref" if key is None else "bot18_det_abl"].iloc[0]) if len(g) else np.nan)
-        ax[0].bar(x + (k - 1) * .27, v, .27, color=col, label=lab)
+        b = ax[0].bar(x + (k - 1) * .27, v, .27, color=col, label=lab)
+        ax[0].bar_label(b, labels=[f"{z:.1f}" if np.isfinite(z) else "" for z in v], fontsize=7, padding=1)
     ax[0].set_xticks(x, [f"{SN[s]}\n{DN[d]}" for s, d in rows], fontsize=8)
-    ax[0].set_ylim(0, 1.05)
+    ax[0].set_ylim(0, 1.12)
     ax[0].set_title(t["bot"], fontsize=10)
-    ax[0].legend(fontsize=8)
+    ax[0].legend(fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.14), ncol=3, frameon=False)
     g = F[(F["kat"] == "fold2") & (F["kume"] == "alarm") & (F["family"] == "beacon") & F["cfg"].str.contains("wind")].copy()
     g["s"], g["d"] = g["cfg"].str[:2].map({"ze": "zeek", "nf": "nfstream"}), g["cfg"].str.split("|").str[2]
     g = g.sort_values(["s", "imp"], ascending=[False, False])

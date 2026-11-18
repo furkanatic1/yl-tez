@@ -10,6 +10,9 @@ Her koşu × bütçe × etiket kolu için:
   örnek : recall@bütçe, PR-AUC, ROC-AUC (ignore sınıfları hariç)
 Etiket kolları (§10): main (inferred saldırı pozitif, attempted ignore) | noinf (inferred saldırı ignore)
                       | att_benign (attempted benign) | att_attack (attempted saldırı)
+                      | nofix (duyarlılık 3: 2018 onarılmış PCAP kayıtları dışlanır; pencere: içinde böyle akış olan pencereler)
+                      | noign (duyarlılık 8: çoğunluğu attempted/R3/R4 akışlarından oluşan saldırısız pencereler dışlanır)
+                      "Dışlanan" örnek değerlendirmeden tamamen çıkar (alarm, TTD, örnek metrikleri; FA/saat paydası kalan süre).
 Kullanım: uv run python -I scripts/evaluate_runs.py [run_id_desen] [--arms main,noinf,att_benign,att_attack]
 Çıktı: /data/results/eval/<run_id>.json, /data/results/eval/ttd_<run_id>.parquet, /data/results/eval/summary.csv
 """
@@ -65,6 +68,68 @@ def arm_classes(sc, cfg, arm):
             sub[(sub == "attack") & (ni == 0)] = "uncertain"
             cls[g.index] = sub
     return cls
+
+
+DROP_ARMS = ("nofix", "noign")
+
+
+def fixed_files(ds, sensor, day):
+    """K31: onarılmış/kırpılmış PCAP (makine kaydı) adları; ara birleşik sensör çıktısındaki fix_status'tan."""
+    if ds != "cic2018":
+        return set()
+    p = ROOT / (f"interim/zeek/cse-cic-ids2018/{day}/parquet/conn.parquet" if sensor == "zeek"
+                else f"interim/nfstream/cse-cic-ids2018/{day}.parquet")
+    t = pq.read_table(p, columns=["src_file", "fix_status"]).to_pandas()
+    return set(t.loc[t["fix_status"].fillna("") != "", "src_file"].unique())
+
+
+def windows_touching(w_host, w_end, W, f_host, f_bucket):
+    """Pencere (host, (m_end − W, m_end]) içinde işaretli akış (host, dakika kovası b; m_end = b·60) var mı."""
+    out = np.zeros(len(w_host), dtype=bool)
+    fb = pd.DataFrame({"h": f_host, "b": f_bucket}).drop_duplicates()
+    by = {h: np.sort(g["b"].to_numpy()) for h, g in fb.groupby("h")}
+    e = (np.asarray(w_end, float) / 60.0).round().astype(np.int64)
+    k = int(round(W / 60.0))
+    wh = pd.Series(np.asarray(w_host, dtype=object))
+    for h, idx in wh.groupby(wh).groups.items():
+        b = by.get(h)
+        if b is None:
+            continue
+        idx = np.asarray(idx)
+        out[idx] = np.searchsorted(b, e[idx], side="right") - np.searchsorted(b, e[idx] - k, side="right") > 0
+    return out
+
+
+def drop_mask(sc, cfg, arm):
+    """DROP_ARMS: dışlanacak test örnekleri (True = dışla)."""
+    d = "cic-ids2017" if cfg["ds"] == "cic2017" else "cse-cic-ids2018"
+    drop = np.zeros(len(sc), dtype=bool)
+    for day, g in sc.groupby("day"):
+        rows = g["row"].to_numpy()
+        if cfg["context"] == "flow":
+            if arm == "nofix":
+                fx = fixed_files(cfg["ds"], cfg["sensor"], day)
+                if fx:
+                    f = pq.read_table(ROOT / f"features/flow/{d}/{cfg['sensor']}/{day}.parquet", columns=["m_src_file"]).to_pandas()
+                    drop[g.index] = f["m_src_file"].isin(fx).to_numpy()[rows]
+            continue
+        w = pq.read_table(ROOT / f"features/window/{d}/{cfg['sensor']}/{day}_W{cfg['W']}.parquet",
+                          columns=["m_host", "m_end", "m_flows", "m_attack_n", "m_ignore_n"]).to_pandas()
+        w = w.sort_values(["m_host", "m_end"], kind="mergesort").reset_index(drop=True)  # train_detect.load_day sırası
+        if arm == "noign":
+            m = (w["m_attack_n"].to_numpy() == 0) & (w["m_ignore_n"].to_numpy() > 0.5 * w["m_flows"].to_numpy())
+        else:
+            fx = fixed_files(cfg["ds"], cfg["sensor"], day)
+            if not fx:
+                continue
+            f = pq.read_table(ROOT / f"features/flow/{d}/{cfg['sensor']}/{day}.parquet",
+                              columns=["m_kind", "m_keep", "m_cls", "m_t_export", "m_a", "m_b", "m_src_file"]).to_pandas()
+            f = f[(f["m_kind"] == "final") & f["m_keep"] & (f["m_cls"] != "excluded_file") & f["m_src_file"].isin(fx)]
+            b = np.ceil(f["m_t_export"].to_numpy(float) / 60.0).astype(np.int64)
+            m = windows_touching(w["m_host"].to_numpy(), w["m_end"].to_numpy(), float(cfg["W"]),
+                                 np.r_[f["m_a"].to_numpy(), f["m_b"].to_numpy()], np.r_[b, b])
+        drop[g.index] = m[rows]
+    return drop
 
 
 def instance_metrics(score, cls, thr):
@@ -136,7 +201,15 @@ def evaluate(run_dir, arms, n_chance=200, thr_file=None, out="eval", delta=900, 
         eps = eps_att if (arm == "att_attack" and eps_att is not None) else eps_main
         res.setdefault("episodes_by_arm", {})[arm] = int(len(eps))
         s2 = sc.copy()
-        s2["cls"] = arm_classes(sc, cfg, arm)
+        h_arm = hours
+        if arm in DROP_ARMS:  # duyarlılık 3 / 8: örnekler tamamen dışlanır, FA paydası kalan gözlem süresi
+            dm = drop_mask(sc, cfg, arm)
+            res.setdefault("dropped_share", {})[arm] = float(dm.mean())
+            s2 = s2[~dm]
+            h_arm = test_hours(s2)
+            s2["cls"] = arm_classes(sc, cfg, "main")[~dm]
+        else:
+            s2["cls"] = arm_classes(sc, cfg, arm)
         ra = dict(instance=instance_metrics(s2["score"].to_numpy(), s2["cls"].to_numpy(), rep["thresholds"]), budgets={})
         for b, thr in rep["thresholds"].items():
             ev = alarm_events(s2, thr, cfg["refractory"])
@@ -146,7 +219,7 @@ def evaluate(run_dir, arms, n_chance=200, thr_file=None, out="eval", delta=900, 
                         "oper": ttd_table(eps, ev),                    # operasyonel: bekleme sonrası ilk alarm olayı
                         "wide": ttd_table(eps, hits, mode="wide")}     # duyarlılık: geniş host kümesi
             ra["budgets"][b] = dict(events=int(len(ev)), true=int((kinds == "true").sum()), ignore=int((kinds == "ignore").sum()),
-                                    false=int((kinds == "false").sum()), fa_per_hour=float((kinds == "false").sum() / hours),
+                                    false=int((kinds == "false").sum()), fa_per_hour=float((kinds == "false").sum() / h_arm),
                                     **ep_metrics(variants["first"]),
                                     variants={k: ep_metrics(v) for k, v in variants.items() if k != "first"})
             for k, v in variants.items():
