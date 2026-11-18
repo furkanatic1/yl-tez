@@ -72,7 +72,7 @@ def compare(name, V, v_dir, R, r_dir, budget, boot, level_col):
                 B.setdefault(e, []).append(tb[e])
             F_a.append(r.fa_per_hour)
             F_b.append(ref["fa_per_hour"])
-            meta = m if meta is None else meta
+            meta = m if meta is None else pd.concat([meta, m[~m.index.isin(meta.index)]])  # epizod bilgisi bütün koşulardan
         if not A:
             continue
         eps = sorted(A)
