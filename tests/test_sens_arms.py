@@ -46,3 +46,13 @@ def test_drop_mask_window_and_flow(tmp_path):
     assert er.drop_mask(sc, cfg, "nofix").tolist() == [False, False, True, False]  # (b,6300) kova 101–105
     scf = pd.DataFrame({"day": day, "row": [1, 0], "t": 0.0})
     assert er.drop_mask(scf, dict(cfg, context="flow"), "nofix").tolist() == [False, True]
+
+
+def test_drop_mask_nosnap(tmp_path):
+    er = _mod(tmp_path)
+    day, d = "Thursday-WorkingHours", "cic-ids2017"
+    fdir = tmp_path / f"features/flow/{d}/zeek"
+    fdir.mkdir(parents=True)
+    pd.DataFrame({"m_kind": ["final", "snapshot", "final"]}).to_parquet(fdir / f"{day}.parquet")
+    sc = pd.DataFrame({"day": day, "row": [2, 1, 0], "t": 0.0})
+    assert er.drop_mask(sc, dict(ds="cic2017", sensor="zeek", context="flow", W=300), "nosnap").tolist() == [False, True, False]

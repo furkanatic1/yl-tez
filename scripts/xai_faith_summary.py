@@ -5,7 +5,7 @@
   win_k     : top_k < rnd_k olan örnek oranı (0,5 = açıklama rastgeleden iyi değil; 1 = her örnekte daha iyi)
   flip_top_k: alarm kümesinde top_k silinince skorun B=5 eşiğinin altına düştüğü oran ("alarmı açıklayan k öznitelik")
   flip_rnd_k: aynı, rastgele k (çekiliş ortalaması)
-Kümeler: alarm (B=5 eşiğini aşan en yüksek 1000) ve saldırı (sabit 1000 saldırı örneği).
+Kümeler: alarm (B=5 eşiğini aşan en yüksek 1000; ayrıca saldırı örneği olan / olmayan alarmlar, K63) ve saldırı (sabit 1000 saldırı örneği).
 Kullanım: .venv/bin/python -I scripts/xai_faith_summary.py   Çıktı: /data/results/xai/xai_faith.csv
 """
 import glob
@@ -28,7 +28,9 @@ def main():
         x = pd.read_parquet(p)
         if "fd_s0" not in x:
             continue
-        for kume, m in (("alarm", x["set"].str.contains("alarm")), ("saldırı", x["set"].str.contains("attack"))):
+        al, at = x["set"].str.contains("alarm"), x["cls"].eq("attack")
+        for kume, m in (("alarm", al), ("alarm·saldırı (TP)", al & at), ("alarm·diğer (FP/ignore)", al & ~at),
+                        ("saldırı", x["set"].str.contains("attack"))):
             g = x[m]
             if not len(g):
                 continue
@@ -37,7 +39,7 @@ def main():
                 if f"fd_top{k}" not in g:
                     continue
                 r[f"win{k}"] = float((g[f"fd_top{k}"] < g[f"fd_rnd{k}"]).mean())
-                if kume == "alarm":
+                if kume.startswith("alarm"):
                     r[f"flip_top{k}"] = float((g[f"fd_top{k}"] < g["thr5"]).mean())
                     r[f"flip_rnd{k}"] = float(g[f"fd_rndflip{k}"].mean())
             rows.append(r)

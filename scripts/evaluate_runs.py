@@ -12,6 +12,7 @@ Etiket kolları (§10): main (inferred saldırı pozitif, attempted ignore) | no
                       | att_benign (attempted benign) | att_attack (attempted saldırı)
                       | nofix (duyarlılık 3: 2018 onarılmış PCAP kayıtları dışlanır; pencere: içinde böyle akış olan pencereler)
                       | noign (duyarlılık 8: çoğunluğu attempted/R3/R4 akışlarından oluşan saldırısız pencereler dışlanır)
+                      | nosnap (K63, keşifsel: Zeek conn_long ara kayıtları dışlanır; yalnız akış, NFStream'de ara kayıt yok)
                       "Dışlanan" örnek değerlendirmeden tamamen çıkar (alarm, TTD, örnek metrikleri; FA/saat paydası kalan süre).
 Kullanım: uv run python -I scripts/evaluate_runs.py [run_id_desen] [--arms main,noinf,att_benign,att_attack]
 Çıktı: /data/results/eval/<run_id>.json, /data/results/eval/ttd_<run_id>.parquet, /data/results/eval/summary.csv
@@ -70,7 +71,7 @@ def arm_classes(sc, cfg, arm):
     return cls
 
 
-DROP_ARMS = ("nofix", "noign")
+DROP_ARMS = ("nofix", "noign", "nosnap")
 
 
 def fixed_files(ds, sensor, day):
@@ -107,6 +108,9 @@ def drop_mask(sc, cfg, arm):
     for day, g in sc.groupby("day"):
         rows = g["row"].to_numpy()
         if cfg["context"] == "flow":
+            if arm == "nosnap":
+                f = pq.read_table(ROOT / f"features/flow/{d}/{cfg['sensor']}/{day}.parquet", columns=["m_kind"]).to_pandas()
+                drop[g.index] = (f["m_kind"] == "snapshot").to_numpy()[rows]
             if arm == "nofix":
                 fx = fixed_files(cfg["ds"], cfg["sensor"], day)
                 if fx:
@@ -116,6 +120,8 @@ def drop_mask(sc, cfg, arm):
         w = pq.read_table(ROOT / f"features/window/{d}/{cfg['sensor']}/{day}_W{cfg['W']}.parquet",
                           columns=["m_host", "m_end", "m_flows", "m_attack_n", "m_ignore_n"]).to_pandas()
         w = w.sort_values(["m_host", "m_end"], kind="mergesort").reset_index(drop=True)  # train_detect.load_day sırası
+        if arm == "nosnap":
+            continue
         if arm == "noign":
             m = (w["m_attack_n"].to_numpy() == 0) & (w["m_ignore_n"].to_numpy() > 0.5 * w["m_flows"].to_numpy())
         else:

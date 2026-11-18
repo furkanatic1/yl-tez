@@ -73,8 +73,12 @@ def cliffs_delta(a, b):
     return float((gt - lt) / (len(a) * len(b)))
 
 
+CLUSTER = "episode"  # K63: "campaign" -> kampanya küme bootstrap'i (aynı kampanyanın epizodları birlikte örneklenir)
+
+
 def paired(E, A, B, eps_filter=None, boot=10000, seed=0):
-    """A, B: (sensor, context, det) üçlüleri. Eşleştirilmiş RMST₆₀ farkı (A − B) + bootstrap GA ve p."""
+    """A, B: (sensor, context, det) üçlüleri. Eşleştirilmiş RMST₆₀ farkı (A − B) + bootstrap GA ve p.
+    CLUSTER == "campaign": birim kampanya (ör. 2018 Bot'un 10 kurbanı tek küme); fark = örneklenen epizodların ortalaması."""
     ka = E.set_index(["sensor", "context", "det"]).loc[A].set_index("ep_id")
     kb = E.set_index(["sensor", "context", "det"]).loc[B].set_index("ep_id")
     common = ka.index.intersection(kb.index)
@@ -84,8 +88,14 @@ def paired(E, A, B, eps_filter=None, boot=10000, seed=0):
     b = kb.loc[common, "ttd"].to_numpy(float)
     d = np.minimum(a, TAU60) - np.minimum(b, TAU60)
     rng = np.random.default_rng(seed)
-    idx = rng.integers(0, len(d), size=(boot, len(d)))
-    bd = d[idx].mean(1)
+    if CLUSTER == "campaign":
+        cl = pd.factorize(ka.loc[common, "campaign"].to_numpy())[0]
+        sums, cnt = np.bincount(cl, weights=d), np.bincount(cl).astype(float)
+        idx = rng.integers(0, len(sums), size=(boot, len(sums)))
+        bd = sums[idx].sum(1) / cnt[idx].sum(1)
+    else:
+        idx = rng.integers(0, len(d), size=(boot, len(d)))
+        bd = d[idx].mean(1)
     p = float(min(1.0, 2 * min((bd <= 0).mean(), (bd >= 0).mean())))
     det_a, det_b = np.isfinite(a).mean(), np.isfinite(b).mean()
     return dict(n_ep=int(len(d)), rmst60_A=rmst(a, TAU60) / 60, rmst60_B=rmst(b, TAU60) / 60, diff_min=float(d.mean() / 60),
@@ -185,7 +195,13 @@ def main():
     ap.add_argument("--variant", default="first", help="first (ana) | oracle (keşifsel: --ttd-dir explore --ttd-prefix ttdx_)")
     ap.add_argument("--suffix", default="", help="çıktı dosya son eki (ör. _oracle)")
     ap.add_argument("--allow-incomplete", action="store_true")
+    ap.add_argument("--cluster", default="episode", choices=["episode", "campaign"],
+                    help="bootstrap birimi (K63 duyarlılığı: campaign = kampanya küme bootstrap'i)")
     a = ap.parse_args()
+    global CLUSTER
+    CLUSTER = a.cluster
+    if CLUSTER != "episode":
+        print(f"*** Bootstrap birimi: {CLUSTER} (K63 duyarlılığı) ***")
     od = ROOT / "results" / a.out
     od.mkdir(parents=True, exist_ok=True)
     main_analysis = a.variant == "first"
