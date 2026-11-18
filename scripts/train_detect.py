@@ -34,6 +34,7 @@ sys.path.insert(0, str(REPO / "src"))
 from yltez.prep import Prep  # noqa: E402
 from yltez import detectors  # noqa: E402
 from yltez.evaluate import alarm_events, calibrate_threshold, val_hours  # noqa: E402
+from yltez.xai_faith import deletion_test  # noqa: E402
 
 NETS = {"cic2017": ipaddress.ip_network("192.168.10.0/24"), "cic2018": ipaddress.ip_network("172.31.64.0/18")}
 FOLDS = {("cic2017", "f17"): (["Monday-WorkingHours"], ["Tuesday-WorkingHours", "Wednesday-workingHours",
@@ -137,7 +138,7 @@ def tie_eps(scores):
 XAI_TOP, XAI_ATT = 1000, 1000
 
 
-def write_xai(a, det, prep, tm, Xt, thr, od, st=None):
+def write_xai(a, det, prep, tm, Xt, thr, od, st=None, base=None):
     """AS5 (K57): açıklanan örnekler = B=5 eşiğini aşan en yüksek skorlu XAI_TOP test örneği ∪ sabit tohumla (0) seçilen
     XAI_ATT saldırı örneği (tohumlar arası aynı örnekler -> kararlılık). Çıktı: xai.parquet (meta + öznitelik başına katkı)."""
     s = tm["score"].to_numpy(float)
@@ -151,10 +152,14 @@ def write_xai(a, det, prep, tm, Xt, thr, od, st=None):
     if not len(idx):
         return
     t0 = time.time()
-    E = det.explain(build_seq(Xt, idx, st, a.L) if st is not None else Xt[idx])
+    Xe = build_seq(Xt, idx, st, a.L) if st is not None else Xt[idx]
+    E = det.explain(Xe)
     names = list(prep.columns_)
     out = tm.iloc[idx][["day", "row", "t", "h1", "cls", "score"]].reset_index(drop=True)
     out["set"] = np.where(np.isin(idx, top), "alarm", "") + np.where(np.isin(idx, att), "+attack", "")
+    if base is not None:  # K61: açıklama sadakati (silme testi; eğitim medyanına çekme, rastgele k ile kıyas)
+        F = deletion_test(det.score, Xe, E, base, thr=float(thr["5.0"]))
+        out = out.assign(thr5=float(thr["5.0"]), **{f"fd_{k}": v for k, v in F.items()})
     out = pd.concat([out, pd.DataFrame(E.astype(np.float32), columns=[f"x__{n}" for n in names])], axis=1)
     out.to_parquet(od / "xai.parquet", index=False)
     print(f"xai: {len(idx)} örnek, {E.shape[1]} öznitelik, {time.time() - t0:.1f} sn", file=sys.stderr, flush=True)
@@ -247,6 +252,10 @@ def main():
                torch_version=(sys.modules["torch"].__version__ if "torch" in sys.modules else None),
                val_loss_history=[round(v, 6) for v in getattr(det, "history", [])] or None, tie_eps=eps,
                val_score_q=dict(zip(["p50", "p99", "p999"], [float(np.quantile(s_val, q)) for q in (0.5, 0.99, 0.999)])))
+    xai_base = None
+    if a.xai:  # K61: silme testi taban değeri = eğitim satırlarının medyanı (dönüştürülmüş uzay; en çok 100 bin satır)
+        bi = np.random.default_rng(a.seed + 4000).choice(tr_idx, min(len(tr_idx), 100000), replace=False)
+        xai_base = np.nanmedian(X[np.sort(bi)], axis=0)
     if a.mode == "full":
         # bellek: eğitim/doğrulama tablolarını test yüklenmeden önce bırak (2018 akış tepe RSS ~40 GB)
         del feats, X, meta, mv
@@ -292,7 +301,7 @@ def main():
         tm["score"] = sc + eps * np.random.default_rng(a.seed + 2000).random(len(sc))
         tm.drop(columns=["split"]).to_parquet(od / "scores_test.parquet", index=False)
         if a.xai:
-            write_xai(a, det, prep, tm, Xt, thr, od, st if a.det == "lstm" else None)
+            write_xai(a, det, prep, tm, Xt, thr, od, st if a.det == "lstm" else None, base=xai_base)
         rep["test_n"] = int(len(tm))
         rep["t_test_s"] = round(time.time() - t3, 1)
         rep["peak_rss_mb_total"] = round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024)

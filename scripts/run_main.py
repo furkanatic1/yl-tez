@@ -112,6 +112,12 @@ def ext_jobs(stage):
                     for det in dets:
                         for seed in ((11, 23, 37) if det in ("if", "ae", "lstm") else (11,)):
                             J.append(tjob(ds, fold, s, ctx, det, seed, "xai", stage, extra=("--xai",), mult=1.1))
+    elif stage == "xai_faith":             # K61: açıklama sadakati (silme testi), tohum 11, bütün yapılandırmalar
+        for ds, fold in SPECS:
+            for s in SENSORS:
+                for ctx, dets in (("flow", ("if", "ecod", "ae", "maxz")), ("window", ("if", "ecod", "ae", "lstm", "maxz"))):
+                    for det in dets:
+                        J.append(tjob(ds, fold, s, ctx, det, 11, "xaif", stage, extra=("--xai",), mult=1.15))
     elif stage == "abl_dport":             # plan §3: hedef port kategorik öznitelik (akış, IF + Dense AE)
         for ds, fold in SPECS:
             for s in SENSORS:
@@ -156,7 +162,9 @@ def ext_jobs(stage):
               cjob("post_xai", [py("xai_summary.py")], "post", after=("xai",), est=10, heavy=False),
               cjob("post_dport", [ev("*_flow_*_dport", "eval_dport", "--n-chance", "0")], "post", after=("abl_dport",), est=60),
               cjob("post_guard", [ev("cic2018_fold*_g*_guard", "eval_guard", "--n-chance", "0")], "post", after=("sens_guard",), est=60),
-              cjob("post_L", [ev("*_W300L[15]0_lstm_*_abl", "eval_L", "--n-chance", "0")], "post", after=("abl_L",), est=30)]
+              cjob("post_L", [ev("*_W300L[15]0_lstm_*_abl", "eval_L", "--n-chance", "0"),
+                              py("compare_ext.py", "--only", "L")], "post", after=("abl_L",), est=30),
+              cjob("post_xaif", [py("xai_faith_summary.py")], "post", after=("xai_faith",), est=5, heavy=False)]
     else:
         raise SystemExit(f"bilinmeyen aşama: {stage}")
     return J
@@ -291,7 +299,7 @@ class Runner:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--stages", default="main,sens_epochs,abl_beacon,abl_W,prep,lodo,xcal,xai,abl_dport,sens_guard,abl_L,post")
+    ap.add_argument("--stages", default="main,sens_epochs,abl_beacon,abl_W,prep,lodo,xcal,xai,abl_dport,sens_guard,abl_L,xai_faith,post")
     ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--require-enabled", action="store_true", help="systemd: ENABLED dosyası yoksa çık")
