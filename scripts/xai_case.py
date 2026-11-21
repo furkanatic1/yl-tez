@@ -69,8 +69,10 @@ def main():
         if base in feats.columns and pd.api.types.is_numeric_dtype(feats[base]):
             col = feats[base].astype(float)
             v = float(col.iloc[int(r["row"])])
-            pct = float((col < v).mean() * 100) if np.isfinite(v) else np.nan
-            print(f"| {name} | {share[j]:.2f} | {v:.4g} | {pct:.1f} | {float(col.median()):.4g} |")
+            ok = col.dropna()  # yüzdelik ve medyan yalnız tanımlı değerlerde (ör. beacon öznitelikleri çoğu pencerede boş)
+            pct = float((ok < v).mean() * 100 + (ok == v).mean() * 50) if np.isfinite(v) and len(ok) else np.nan
+            nan = f" (boş %{col.isna().mean() * 100:.0f})" if col.isna().any() else ""
+            print(f"| {name} | {share[j]:.2f} | {v:.4g} | {pct:.1f}{nan} | {float(ok.median()) if len(ok) else float('nan'):.4g} |")
         else:
             print(f"| {name} | {share[j]:.2f} | (dönüştürülmüş/kategorik) | | |")
 
