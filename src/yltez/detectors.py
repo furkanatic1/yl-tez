@@ -270,8 +270,14 @@ class LSTMAE(DenseAE):
         return np.concatenate(out) if out else np.array([])
 
 
+class SeqDenseAE(DenseAE):
+    """K65 B8: son L pencere düzleştirilerek (N, L·d) yoğun otomatik kodlayıcıya verilir; mimari ve eğitim DenseAE ile aynı.
+    LSTM-AE ile aynı geçmişi görür ama tekrarlayan yapı yoktur (mimari ↔ geçmiş uzunluğu ayrıştırması)."""
+    name = "aeseq"
+
+
 def make(name: str, seed: int, epochs: int = 50, patience: int = 5):
-    cls = {"if": IFDetector, "ecod": ECODDetector, "ae": DenseAE, "lstm": LSTMAE, "maxz": MaxZDetector}[name]
-    if name in ("ae", "lstm"):
+    cls = {"if": IFDetector, "ecod": ECODDetector, "ae": DenseAE, "lstm": LSTMAE, "maxz": MaxZDetector, "aeseq": SeqDenseAE}[name]
+    if name in ("ae", "lstm", "aeseq"):
         return cls(seed, epochs=epochs, patience=patience)
     return cls(seed)

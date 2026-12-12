@@ -6,6 +6,14 @@ Kullanım:
   uv run python -I scripts/train_detect.py <cic2017|cic2018> <fold> <zeek|nfstream> <flow|window> <if|ecod|ae|lstm|maxz>
          [--W 300] [--L 30] [--seed 11] [--beacon ext|none|naive|both] [--mode pilot|full] [--tag ...]
 Katlar: cic2017 -> f17; cic2018 -> fold1 | fold2.
+K65 (keşifsel, sapma kaydı 2026-12-12):
+  --common            pencere bağlamında sensöre özgü DNS/TLS sütunları atılır (B9; iki sensörde adça ortak 23 öznitelik kalır;
+                      bayt sayıları ve servis etiketleri sensöre göre farklı tanımlıdır, makale §4)
+  --test-variants a=kök,b=kök  aynı model ek test kökleriyle skorlanır (B6 C2 inceltme); her biri <run_id>__<ad> dizinine
+  dedektör aeseq      son L pencere düzleştirilerek yoğun otomatik kodlayıcıya verilir (B8)
+  dedektör rule_*     kural tabanlı güvenlik göstergeleri, ham öznitelikten skor (B10): rule_fail, rule_fanout, rule_beacon,
+                      rule_period (--beacon both gerekir)
+  kat <kat>_nx        etiket destekli dışlama olmadan bölmeler (B7; make_splits --no-exclusion --suffix _nx)
 Çıktı: /data/results/runs/<run_id>/ {config.json, report.json, scores_val.parquet, [scores_test.parquet]}
 """
 import os
@@ -50,10 +58,30 @@ CAL_DAYS = {("cic2018", "xcal"): ["Thursday-01-03-2018"]}
 
 def base_fold(fold):
     """Güvenlik payı duyarlılığı katları (ör. fold1_g30) ana katın günlerini kullanır; bölmeler kendi dizininde."""
-    return fold.split("_g")[0]
+    return fold.split("_g")[0].split("_nx")[0]
 BUDGETS = (1.0, 5.0, 20.0)
 REFRACTORY = 300.0
 TRAIN_CAP = 1_000_000
+SEQ_DETS = ("lstm", "aeseq")
+RULES = ("rule_fail", "rule_fanout", "rule_beacon", "rule_period")
+SENSOR_SPECIFIC = ("w_dns_q", "w_dns_nx_ratio", "w_dns_qent_mean", "w_tls_n", "w_tls_nosni_ratio")  # B9 (K65)
+
+
+def rule_score(F, name):
+    """B10 (K65): kural tabanlı güvenlik göstergeleri; ham (dönüştürülmemiş) pencere özniteliklerinden skor."""
+    need = {"rule_fail": ("w_out_n", "w_out_noreply_ratio"), "rule_fanout": ("w_out_distinct_dst", "w_out_distinct_dport"),
+            "rule_beacon": ("b_ext_n_persist_rare", "b_ext_persist"), "rule_period": ("b_best_score", "b_n_periodic")}[name]
+    miss = [c for c in need if c not in F.columns]
+    if miss:
+        raise SystemExit(f"HATA: {name} için sütun yok: {miss} (rule_period için --beacon both)")
+    g = {c: pd.to_numeric(F[c], errors="coerce").fillna(0.0).to_numpy(float) for c in need}
+    if name == "rule_fail":      # 5 dk'daki yanıtsız giden bağlantı sayısı (tarama göstergesi)
+        return g["w_out_n"] * g["w_out_noreply_ratio"]
+    if name == "rule_fanout":    # yatay / dikey yayılma: farklı hedef ya da farklı hedef port sayısının büyüğü
+        return np.maximum(g["w_out_distinct_dst"], g["w_out_distinct_dport"])
+    if name == "rule_beacon":    # kalıcı ve nadir dış hedef sayısı (eşitlikte en kalıcı çiftin kalıcılığı)
+        return g["b_ext_n_persist_rare"] + 0.01 * g["b_ext_persist"]
+    return g["b_best_score"] + 1e-3 * g["b_n_periodic"]  # rule_period: klasik IAT periyodikliği
 
 
 def dsdir(ds):
@@ -71,9 +99,11 @@ def internal_map(ips, net):
     return m
 
 
-def load_day(a, day):
+def load_day(a, day, root=None):
+    """root verilirse (K65 B6 test varyantı) pencere ve beacon öznitelikleri o kökten okunur, bütün satırlar 'test'."""
     d = dsdir(a.ds)
     sp_dir = ROOT / f"splits/{a.ds}/{a.fold}/{a.sensor}"
+    froot = pathlib.Path(root) if root is not None else ROOT
     if a.context == "flow":
         df = pq.read_table(ROOT / f"features/flow/{d}/{a.sensor}/{day}.parquet").to_pandas()
         sp = pd.read_parquet(sp_dir / f"{day}_flow.parquet")
@@ -89,10 +119,13 @@ def load_day(a, day):
         if getattr(a, "dport", False):  # hedef port ablasyonu (plan §3): kategorik öznitelik olarak (top-20 + diğer)
             feats["c_dport"] = df["m_dport"].astype(str).to_numpy()
         return meta.reset_index(drop=True), feats
-    w = pq.read_table(ROOT / f"features/window/{d}/{a.sensor}/{day}_W{a.W}.parquet").to_pandas()
-    sp = pd.read_parquet(sp_dir / f"{day}_W{a.W}.parquet")
-    w["split"] = sp["split"].to_numpy()
-    bp = ROOT / f"features/beacon/{d}/{a.sensor}/{day}.parquet"
+    w = pq.read_table(froot / f"features/window/{d}/{a.sensor}/{day}_W{a.W}.parquet").to_pandas()
+    if root is None:
+        sp = pd.read_parquet(sp_dir / f"{day}_W{a.W}.parquet")
+        w["split"] = sp["split"].to_numpy()
+    else:
+        w["split"] = "test"
+    bp = froot / f"features/beacon/{d}/{a.sensor}/{day}.parquet"
     if a.beacon != "none" and bp.exists():
         b = pd.read_parquet(bp)
         keep = {"ext": [c for c in b.columns if c.startswith("b_ext_")],
@@ -107,6 +140,8 @@ def load_day(a, day):
                          "h2": None, "cls": np.where(w["m_attack_n"] > 0, "attack", "benign"), "split": w["split"].to_numpy(),
                          "attack_n": w["m_attack_n"].to_numpy()})
     feats = w[[c for c in w.columns if c.startswith(("w_", "b_"))]]
+    if getattr(a, "common", False):  # B9 (K65): yalnız iki sensörde aynı tanımlı öznitelikler
+        feats = feats.drop(columns=[c for c in SENSOR_SPECIFIC if c in feats.columns])
     return meta, feats
 
 
@@ -187,14 +222,22 @@ def main():
     ap.add_argument("--patience", type=int, default=5)
     ap.add_argument("--dport", action="store_true", help="hedef port ablasyonu (yalnız akış)")
     ap.add_argument("--xai", action="store_true", help="AS5: test alarmları + örneklem için öznitelik katkıları (xai.parquet)")
+    ap.add_argument("--common", action="store_true", help="K65 B9: sensöre özgü DNS/TLS pencere sütunları atılır")
+    ap.add_argument("--test-variants", default="", help="K65 B6: ad=kök[,ad=kök] ek test kökleri (yalnız pencere)")
     a = ap.parse_args()
+    is_rule = a.det in RULES
+    is_seq = a.det in SEQ_DETS
+    if (is_rule or a.common or a.test_variants) and a.context != "window":
+        sys.exit("HATA: --common, --test-variants ve rule_* yalnız pencere bağlamında.")
+    if a.xai and (is_rule or a.det == "aeseq"):
+        sys.exit("HATA: --xai rule_* ve aeseq için tanımlı değil.")
     if a.mode == "full" and not plan_frozen():
         sys.exit("HATA: test skorlaması için analiz planı dondurulmalı (git tag analysis-plan-v1).")
-    if a.det == "lstm" and a.context != "window":
-        sys.exit("HATA: LSTM-AE sadece pencere bağlamında (K5).")
+    if is_seq and a.context != "window":
+        sys.exit("HATA: LSTM-AE / aeseq sadece pencere bağlamında (K5).")
     trainval, test = FOLDS[(a.ds, base_fold(a.fold))]
     cal_days = CAL_DAYS.get((a.ds, base_fold(a.fold)), [])
-    ctx = "flow" if a.context == "flow" else f"W{a.W}" + (f"L{a.L}" if a.det == "lstm" else "")
+    ctx = "flow" if a.context == "flow" else f"W{a.W}" + (f"L{a.L}" if is_seq else "")
     run_id = f"{a.ds}_{a.fold}_{a.sensor}_{ctx}_{a.det}_s{a.seed}" + (f"_b{a.beacon}" if a.context == "window" and a.beacon != "ext" else "") + (f"_{a.tag}" if a.tag else "")
     od = ROOT / "results/runs" / run_id
     od.mkdir(parents=True, exist_ok=True)
@@ -211,20 +254,26 @@ def main():
     prep = Prep().fit(feats.iloc[tr_idx])
     X = prep.transform(feats).to_numpy(dtype=np.float32)
     t_load = time.time() - t0
-    det = detectors.make(a.det, a.seed, epochs=a.epochs, patience=a.patience)
+    det = None if is_rule else detectors.make(a.det, a.seed, epochs=a.epochs, patience=a.patience)
     va_idx = np.flatnonzero(va)
     t1 = time.time()
-    if a.det == "lstm":
+    flat = (lambda Z: Z.reshape(len(Z), -1)) if a.det == "aeseq" else (lambda Z: Z)  # B8: sekansı düzleştir
+    if is_rule:  # B10: eğitim yok; skor ham öznitelikten
+        s_all = rule_score(feats, a.det)
+        t_fit = 0.0
+        t2 = time.time()
+        s_val = s_all[va_idx]
+    elif is_seq:
         start = seq_index(meta, a.L)
         # K47: eğitim sekansının BÜTÜN geçmişi train bölmesinde olmalı (val/purged/excluded/saldırı penceresi girmez)
         not_tr = np.r_[0, np.cumsum(~meta["split"].eq("train").to_numpy())]
         s0 = start[tr_idx]
         tr_idx = tr_idx[(s0 >= 0) & (not_tr[tr_idx + 1] - not_tr[np.maximum(s0, 0)] == 0)]
         va_idx = va_idx[start[va_idx] >= 0]
-        det.fit(build_seq(X, tr_idx, start, a.L), build_seq(X, va_idx, start, a.L))
+        det.fit(flat(build_seq(X, tr_idx, start, a.L)), flat(build_seq(X, va_idx, start, a.L)))
         t_fit = time.time() - t1
         t2 = time.time()
-        s_val = det.score(build_seq(X, va_idx, start, a.L))
+        s_val = det.score(flat(build_seq(X, va_idx, start, a.L)))
     else:
         det.fit(X[tr_idx], X[va_idx])
         t_fit = time.time() - t1
@@ -267,10 +316,12 @@ def main():
             cf = pd.concat([p[1] for p in cp], ignore_index=True)
             Xc = prep.transform(cf).to_numpy(dtype=np.float32)
             ci = np.flatnonzero(cm["split"].eq("cal").to_numpy())
-            if a.det == "lstm":
+            if is_rule:
+                s_cal = rule_score(cf, a.det)[ci]
+            elif is_seq:
                 stc = seq_index(cm, a.L)
                 ci = ci[stc[ci] >= 0]
-                s_cal = np.concatenate([det.score(build_seq(Xc, ci[i:i + 50000], stc, a.L)) for i in range(0, len(ci), 50000)]) \
+                s_cal = np.concatenate([det.score(flat(build_seq(Xc, ci[i:i + 50000], stc, a.L))) for i in range(0, len(ci), 50000)]) \
                     if len(ci) else np.array([])
             else:
                 s_cal = det.score(Xc[ci])
@@ -285,20 +336,28 @@ def main():
             del cp, cm, cf, Xc, mc
             gc.collect()
         t3 = time.time()
-        tp = [load_day(a, d) for d in test]
-        tm = pd.concat([p[0] for p in tp], ignore_index=True)
-        tf = pd.concat([p[1] for p in tp], ignore_index=True)
-        Xt = prep.transform(tf).to_numpy(dtype=np.float32)
-        if a.det == "lstm":
-            st = seq_index(tm, a.L)
-            ok = np.flatnonzero(st >= 0)
-            sc = np.full(len(tm), np.nan)
-            for i in range(0, len(ok), 50000):
-                ch = ok[i:i + 50000]
-                sc[ch] = det.score(build_seq(Xt, ch, st, a.L))
-        else:
-            sc = det.score(Xt)
-        tm["score"] = sc + eps * np.random.default_rng(a.seed + 2000).random(len(sc))
+
+        def score_test(days, root=None):
+            tp = [load_day(a, d, root) for d in days]
+            m_ = pd.concat([p[0] for p in tp], ignore_index=True)
+            f_ = pd.concat([p[1] for p in tp], ignore_index=True)
+            X_ = None if is_rule else prep.transform(f_).to_numpy(dtype=np.float32)
+            st_ = None
+            if is_rule:
+                s_ = rule_score(f_, a.det)
+            elif is_seq:
+                st_ = seq_index(m_, a.L)
+                ok_ = np.flatnonzero(st_ >= 0)
+                s_ = np.full(len(m_), np.nan)
+                for i in range(0, len(ok_), 50000):
+                    ch = ok_[i:i + 50000]
+                    s_[ch] = det.score(flat(build_seq(X_, ch, st_, a.L)))
+            else:
+                s_ = det.score(X_)
+            m_["score"] = s_ + eps * np.random.default_rng(a.seed + 2000).random(len(s_))
+            return m_, X_, st_
+
+        tm, Xt, st = score_test(test)
         tm.drop(columns=["split"]).to_parquet(od / "scores_test.parquet", index=False)
         if a.xai:
             write_xai(a, det, prep, tm, Xt, thr, od, st if a.det == "lstm" else None, base=xai_base)
@@ -306,6 +365,21 @@ def main():
         rep["t_test_s"] = round(time.time() - t3, 1)
         rep["peak_rss_mb_total"] = round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024)
     cfg = dict(vars(a), budgets=BUDGETS, refractory=REFRACTORY, train_cap=TRAIN_CAP, prep=dict(top_k=prep.top_k, nan_max=prep.nan_max, clip=prep.clip))
+    if a.mode == "full" and a.test_variants:  # K65 B6: aynı model, ek test kökleri -> kardeş koşu dizinleri
+        del Xt
+        for spec in [x for x in a.test_variants.split(",") if x]:
+            name, root = spec.split("=", 1)
+            tv = time.time()
+            vm, _, _ = score_test(test, root)
+            vid = f"{run_id}__{name}"
+            vd = ROOT / "results/runs" / vid
+            vd.mkdir(parents=True, exist_ok=True)
+            vm.drop(columns=["split"]).to_parquet(vd / "scores_test.parquet", index=False)
+            (vd / "config.json").write_text(json.dumps(dict(cfg, test_variant=name, test_root=root, parent_run=run_id), indent=1))
+            (vd / "report.json").write_text(json.dumps(dict(rep, run_id=vid, parent_run=run_id, test_variant=name, test_root=root,
+                                                            test_n=int(len(vm)), t_test_s=round(time.time() - tv, 1)),
+                                                       indent=1, ensure_ascii=False))
+            print(f"varyant {name}: {len(vm)} test örneği -> {vd}", file=sys.stderr, flush=True)
     (od / "config.json").write_text(json.dumps(cfg, indent=1))
     (od / "report.json").write_text(json.dumps(rep, indent=1, ensure_ascii=False))
     print(json.dumps({k: rep[k] for k in ("run_id", "train_n", "val_n", "d_features", "val_hours", "val_events_per_hour",

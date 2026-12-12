@@ -16,7 +16,10 @@ Train/val örneği olabilmek için: benign sınıf (akış) | m_attack_n == 0 ve
   - saldırgan/C2 IP'leri (K23r listesi) ile yapılan akışlar dışarıda,
   - o gün saldırı akışlarının iç uçları, epizod aralıkları ± GUARD sn boyunca dışarıda (varsayılan 3600).
 Not: beacon geçmişi (3600 sn) bloklar arasında örtüşebilir (ham trafik geçmişi; etiket sızıntısı değil; K40 sınırlılığı).
-Kullanım: uv run python -I scripts/make_splits.py <cic2017|cic2018> [--guard 3600]
+K65 B7 (keşifsel): --no-exclusion -> etiket destekli hiçbir dışlama yapılmaz (saldırı/ignore sınıfları, ele geçirilmiş
+host'lar, saldırgan IP'leri ve saldırı aralıkları eğitime girer); yalnız tekilleştirme (m_keep) ve pencerede ısınma
+dakikaları (m_warmup; etiketle ilgisiz) dışarıda kalır. Etiketsiz bir üretim ortamındaki "kirli" eğitimin yaklaşığı.
+Kullanım: uv run python -I scripts/make_splits.py <cic2017|cic2018> [--guard 3600] [--no-exclusion --suffix _nx]
 """
 import argparse
 import glob
@@ -113,6 +116,7 @@ def main():
     ap.add_argument("--guard", type=float, default=3600.0)
     ap.add_argument("--folds", default=None, help="virgüllü kat listesi (varsayılan: hepsi)")
     ap.add_argument("--suffix", default="", help="kat dizini son eki (ör. _g30: güvenlik payı duyarlılığı)")
+    ap.add_argument("--no-exclusion", action="store_true", help="K65 B7: etiket destekli dışlama yok (kirli eğitim)")
     a = ap.parse_args()
     d = dsdir(a.ds)
     rep = {}
@@ -138,6 +142,8 @@ def main():
                 checks = [("not_benign", ~fl["m_cls"].eq("benign").to_numpy()), ("dedup_drop", ~fl["m_keep"].to_numpy()),
                           ("attacker_ip", ends_bad_att.to_numpy()), ("compromised_host", ends_comp.to_numpy()),
                           ("attack_guard", ends_inv)]
+                if a.no_exclusion:  # K65 B7: yalnız tekilleştirme
+                    checks = [("dedup_drop", ~fl["m_keep"].to_numpy())]
                 for name, m in checks:
                     bad[(bad == "") & m] = name
                 ok = bad == ""
@@ -157,13 +163,15 @@ def main():
                     wchecks = [("attack_window", (w["m_attack_n"] > 0).to_numpy()), ("warmup", w["m_warmup"].to_numpy()),
                                ("compromised_host", w["m_host"].isin(comp).to_numpy()),
                                ("attack_guard", w["m_host"].isin(involved).to_numpy() & in_intervals(tw, intervals))]
+                    if a.no_exclusion:  # K65 B7: yalnız ısınma dakikaları (etiketle ilgisiz)
+                        wchecks = [("warmup", w["m_warmup"].to_numpy())]
                     for name, m in wchecks:
                         badw[(badw == "") & m] = name
                     spw, rsw = assign(tw, badw == "", role, lo_t, badw, W=float(W))
                     pd.DataFrame({"row": np.arange(len(w)), "split": spw, "reason": rsw}).to_parquet(od / f"{day}_W{W}.parquet", index=False)
                     rep[f"{fold_dir}/{sensor}/{day}/W{W}"] = pd.Series(spw).value_counts().to_dict()
     sd = ROOT / f"splits/{a.ds}"
-    meta = dict(ds=a.ds, guard=a.guard, block_s=BLOCK, val_every=VAL_EVERY, attackers=sorted(ATTACKERS[a.ds]),
+    meta = dict(ds=a.ds, guard=a.guard, no_exclusion=bool(a.no_exclusion), block_s=BLOCK, val_every=VAL_EVERY, attackers=sorted(ATTACKERS[a.ds]),
                 context={day: dict(compromised=sorted(c), involved=len(i), intervals=len(iv)) for day, (c, i, iv) in ctx.items()},
                 counts=rep)
     tag = (a.folds or "all").replace(",", "+") + a.suffix

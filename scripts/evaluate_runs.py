@@ -42,6 +42,7 @@ TEST_DAYS[("cic2018", "xcal")] = ["Friday-02-03-2018"]
 for _b in ("fold1", "fold2"):  # güvenlik payı duyarlılığı katları (fold1_g0 ...) ana katın test günlerini kullanır
     for _g in ("_g0", "_g30", "_g120"):
         TEST_DAYS[("cic2018", _b + _g)] = TEST_DAYS[("cic2018", _b)]
+    TEST_DAYS[("cic2018", _b + "_nx")] = TEST_DAYS[("cic2018", _b)]  # K65 B7: etiket destekli dışlamasız eğitim
 HORIZONS = (60, 300, 900, 3600)
 
 

@@ -69,7 +69,7 @@ def abl_jobs(stage):
 
 def tjob(ds, fold, s, ctx, det, seed, tag, stage, extra=(), W=300, L=30, beacon="ext", mult=1.0, after=()):
     """Bir train_detect.py --mode full işi; run_id train_detect'teki tanımla aynı."""
-    c = "flow" if ctx == "flow" else f"W{W}" + (f"L{L}" if det == "lstm" else "")
+    c = "flow" if ctx == "flow" else f"W{W}" + (f"L{L}" if det in ("lstm", "aeseq") else "")
     rid = f"{ds}_{fold}_{s}_{c}_{det}_s{seed}" + (f"_b{beacon}" if ctx == "window" and beacon != "ext" else "") + f"_{tag}"
     args = [ds, fold, s, ctx, det, "--W", str(W), "--L", str(L), "--beacon", beacon, "--seed", str(seed), "--mode", "full",
             "--tag", tag] + list(extra)
