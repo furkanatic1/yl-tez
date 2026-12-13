@@ -34,6 +34,7 @@ from yltez.episodes_hosts import episodes_with_hosts  # noqa: E402
 from evaluate_runs import TEST_DAYS, test_hours  # noqa: E402
 
 TOPK = 300_000
+FA_KINDS = ("false",)  # K65 R2: --fa-incl-ignore -> ("false", "ignore")
 WARM = 3600.0
 
 
@@ -61,7 +62,7 @@ def oracle_threshold(sub, eps, hours, budget, refractory):
 
     def fa(i):
         _, k = false_events(sub, cand[i], eps, refractory)
-        return (k == "false").sum() / hours
+        return np.isin(k, FA_KINDS).sum() / hours
     if fa(hi) > budget:
         return float(np.nextafter(cand[hi], np.inf)), True
     if fa(lo) <= budget:
@@ -135,7 +136,7 @@ def explore(rd, budget, n_perm, thr_file=None, out_dir="explore"):
                seed=cfg["seed"], budget=budget, test_hours=hours, n_hosts=len(population), n_episodes=int(len(eps)))
     # ---- (a) yanlış alarm ayrıştırması (kalibre eşik)
     ev, kinds = false_events(sub, thr, eps, refr)
-    f = ev[kinds == "false"].copy()
+    f = ev[np.isin(kinds, FA_KINDS)].copy()
     fa = dict(events=int(len(ev)), true=int((kinds == "true").sum()), ignore=int((kinds == "ignore").sum()), false=int(len(f)),
               fa_per_hour=float(len(f) / hours))
     if len(f):
@@ -181,7 +182,7 @@ def explore(rd, budget, n_perm, thr_file=None, out_dir="explore"):
     evo, ko = false_events(sub, thr_o, eps, refr)
     hits_o = alarm_hits(sub, thr_o)
     tto = ttd_table(eps, hits_o)
-    out["oracle"] = dict(threshold=thr_o, exact=bool(exact), fa_per_hour=float((ko == "false").sum() / hours),
+    out["oracle"] = dict(threshold=thr_o, exact=bool(exact), fa_per_hour=float(np.isin(ko, FA_KINDS).sum() / hours),
                          det_rate=float(tto["detected"].mean()) if len(tto) else None,
                          rmst60_min=rmst60(tto["ttd"].to_numpy(float)) / 60 if len(tto) else None)
     out["perm_oracle"] = host_perm(hits_o, eps, population, n_perm, cfg["seed"] + 1) if len(eps) else None
@@ -212,7 +213,12 @@ def main():
     ap.add_argument("--skip-done", action="store_true")
     ap.add_argument("--thr-file", default=None)
     ap.add_argument("--out", default="explore")
+    ap.add_argument("--fa-incl-ignore", action="store_true",
+                    help="K65 R2: yoksay sınıfındaki kayıtlara düşen alarmlar da yanlış alarm sayılır (bağlamlar arası tutarlı kapsam)")
     a = ap.parse_args()
+    global FA_KINDS
+    if a.fa_incl_ignore:
+        FA_KINDS = ("false", "ignore")
     od = ROOT / "results" / a.out
     od.mkdir(parents=True, exist_ok=True)
     runs = [pathlib.Path(p) for p in sorted(glob.glob(str(ROOT / "results/runs" / a.pattern)))]

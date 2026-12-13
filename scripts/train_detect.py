@@ -14,6 +14,8 @@ K65 (keşifsel, sapma kaydı 2026-12-12):
   dedektör rule_*     kural tabanlı güvenlik göstergeleri, ham öznitelikten skor (B10): rule_fail, rule_fanout, rule_beacon,
                       rule_period (--beacon both gerekir)
   kat <kat>_nx        etiket destekli dışlama olmadan bölmeler (B7; make_splits --no-exclusion --suffix _nx)
+  --last-step         (V23) sekans dedektörlerinde ikinci skorlama: yalnız son pencerenin hatası; <run_id>__last
+  dedektör dsvdd      (V24) Deep SVDD
 Çıktı: /data/results/runs/<run_id>/ {config.json, report.json, scores_val.parquet, [scores_test.parquet]}
 """
 import os
@@ -224,13 +226,16 @@ def main():
     ap.add_argument("--xai", action="store_true", help="AS5: test alarmları + örneklem için öznitelik katkıları (xai.parquet)")
     ap.add_argument("--common", action="store_true", help="K65 B9: sensöre özgü DNS/TLS pencere sütunları atılır")
     ap.add_argument("--test-variants", default="", help="K65 B6: ad=kök[,ad=kök] ek test kökleri (yalnız pencere)")
+    ap.add_argument("--last-step", action="store_true", help="K65 V23: sekans dedektöründe son pencere skoruyla kardeş koşu")
     a = ap.parse_args()
     is_rule = a.det in RULES
     is_seq = a.det in SEQ_DETS
     if (is_rule or a.common or a.test_variants) and a.context != "window":
         sys.exit("HATA: --common, --test-variants ve rule_* yalnız pencere bağlamında.")
-    if a.xai and (is_rule or a.det == "aeseq"):
-        sys.exit("HATA: --xai rule_* ve aeseq için tanımlı değil.")
+    if a.xai and (is_rule or a.det in ("aeseq", "dsvdd")):
+        sys.exit("HATA: --xai rule_*, aeseq ve dsvdd için tanımlı değil.")
+    if a.last_step and not is_seq:
+        sys.exit("HATA: --last-step yalnız sekans dedektörlerinde (lstm, aeseq).")
     if a.mode == "full" and not plan_frozen():
         sys.exit("HATA: test skorlaması için analiz planı dondurulmalı (git tag analysis-plan-v1).")
     if is_seq and a.context != "window":
@@ -274,6 +279,8 @@ def main():
         t_fit = time.time() - t1
         t2 = time.time()
         s_val = det.score(flat(build_seq(X, va_idx, start, a.L)))
+        if a.last_step:  # K65 V23: aynı model, yalnız son pencerenin hatası
+            s_val_last = det.score_last(flat(build_seq(X, va_idx, start, a.L)), a.L)
     else:
         det.fit(X[tr_idx], X[va_idx])
         t_fit = time.time() - t1
@@ -291,6 +298,12 @@ def main():
         thr[str(B)] = th
         ev_rate[str(B)] = len(alarm_events(mv, th, REFRACTORY)) / hours
     mv.drop(columns=[c for c in ("split",) if c in mv]).to_parquet(od / "scores_val.parquet", index=False)
+    if a.last_step:  # K65 V23: son pencere skoruyla eşikler doğrulamada yeniden kalibre edilir
+        eps_last = tie_eps(s_val_last)
+        mv_last = meta.iloc[va_idx].copy()
+        mv_last["score"] = s_val_last + eps_last * np.random.default_rng(a.seed + 1000).random(len(s_val_last))
+        thr_last = {str(B): calibrate_threshold(mv_last, budget=B, hours=hours, refractory=REFRACTORY) for B in BUDGETS}
+        ev_last = {B: len(alarm_events(mv_last, th, REFRACTORY)) / hours for B, th in thr_last.items()}
     rep = dict(run_id=run_id, mode=a.mode, train_n=int(len(tr_idx)), val_n=int(len(va_idx)), d_features=int(X.shape[1]),
                dropped_cols=prep.dropped, presence_cols=prep.presence, val_hours=hours, thresholds=thr,
                val_events_per_hour=ev_rate, t_load_s=round(t_load, 1), t_fit_s=round(t_fit, 1), t_score_val_s=round(t_score, 1),
@@ -359,12 +372,31 @@ def main():
 
         tm, Xt, st = score_test(test)
         tm.drop(columns=["split"]).to_parquet(od / "scores_test.parquet", index=False)
+        if a.last_step:  # K65 V23: test günlerinde son pencere skoru
+            ok_ = np.flatnonzero(st >= 0)
+            sl_ = np.full(len(tm), np.nan)
+            for i in range(0, len(ok_), 50000):
+                ch = ok_[i:i + 50000]
+                sl_[ch] = det.score_last(flat(build_seq(Xt, ch, st, a.L)), a.L)
+            tm_last = tm.copy()
+            tm_last["score"] = sl_ + eps_last * np.random.default_rng(a.seed + 2000).random(len(sl_))
         if a.xai:
             write_xai(a, det, prep, tm, Xt, thr, od, st if a.det == "lstm" else None, base=xai_base)
         rep["test_n"] = int(len(tm))
         rep["t_test_s"] = round(time.time() - t3, 1)
         rep["peak_rss_mb_total"] = round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024)
     cfg = dict(vars(a), budgets=BUDGETS, refractory=REFRACTORY, train_cap=TRAIN_CAP, prep=dict(top_k=prep.top_k, nan_max=prep.nan_max, clip=prep.clip))
+    if a.mode == "full" and a.last_step:  # K65 V23: kardeş koşu dizini <run_id>__last
+        vid = f"{run_id}__last"
+        vd = ROOT / "results/runs" / vid
+        vd.mkdir(parents=True, exist_ok=True)
+        mv_last.drop(columns=[c for c in ("split",) if c in mv_last]).to_parquet(vd / "scores_val.parquet", index=False)
+        tm_last.drop(columns=["split"]).to_parquet(vd / "scores_test.parquet", index=False)
+        (vd / "config.json").write_text(json.dumps(dict(cfg, scoring="last_step", parent_run=run_id), indent=1))
+        (vd / "report.json").write_text(json.dumps(dict(rep, run_id=vid, parent_run=run_id, scoring="last_step", thresholds=thr_last,
+                                                        val_events_per_hour=ev_last, tie_eps=eps_last, test_n=int(len(tm_last))),
+                                                   indent=1, ensure_ascii=False))
+        print(f"son pencere skoru: {len(tm_last)} test örneği -> {vd}", file=sys.stderr, flush=True)
     if a.mode == "full" and a.test_variants:  # K65 B6: aynı model, ek test kökleri -> kardeş koşu dizinleri
         del Xt
         for spec in [x for x in a.test_variants.split(",") if x]:

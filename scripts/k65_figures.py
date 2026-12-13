@@ -17,7 +17,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
 
-DN = {"if": "IF", "ecod": "ECOD", "ae": "Dense AE", "lstm": "LSTM-AE", "maxz": "maxz"}
+DNL = {"tr": {"if": "IF", "ecod": "ECOD", "ae": "AE (yoğun)", "lstm": "LSTM-AE", "maxz": "max-|z|"},
+       "en": {"if": "IF", "ecod": "ECOD", "ae": "Dense AE", "lstm": "LSTM-AE", "maxz": "max-|z|"}}
 COL = {"if": "#1f77b4", "ecod": "#2ca02c", "ae": "#d62728", "lstm": "#9467bd", "maxz": "#7f7f7f"}
 MK = {"flow": "o", "window": "s"}
 T = {"tr": dict(fa="Testte gerçekleşen yanlış alarm / saat (kalibre eşik)", rm="RMST₆₀ (dk; küçük = hızlı)",
@@ -83,6 +84,7 @@ def main():
     for x in ax:
         x.set_ylim(15, 60)
         x.grid(alpha=.25, lw=.5)
+    DN = DNL[a.lang]
     hd = [Line2D([], [], ls="", marker="s", ms=7, mfc=COL[d], mec=COL[d], label=DN[d]) for d in DN]
     hd += [Line2D([], [], ls="", marker=MK[cx], ms=7, mfc="#999999", mec="#999999", label=t[cx]) for cx in MK]
     hd += [Line2D([], [], ls="", marker="o", ms=7, mfc="#555555", mec="#555555", label=t["zeek"]),

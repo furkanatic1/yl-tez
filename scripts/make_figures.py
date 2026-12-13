@@ -22,7 +22,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 ROOT = pathlib.Path(os.environ.get("YL_DATA", "/data"))
 OD = ROOT / "results/figures"
 DETS = ["if", "ecod", "ae", "lstm", "maxz"]
-DN = {"if": "IF", "ecod": "ECOD", "ae": "Dense AE", "lstm": "LSTM-AE", "maxz": "maxz"}
+DN = {"if": "IF", "ecod": "ECOD", "ae": "Dense AE", "lstm": "LSTM-AE", "maxz": "max-|z|"}  # metinle aynı ad (K65 R1)
 COL = {"if": "#1f77b4", "ecod": "#2ca02c", "ae": "#d62728", "lstm": "#9467bd", "maxz": "#7f7f7f"}
 SN = {"zeek": "Zeek", "nfstream": "NFStream"}
 T = {"tr": dict(flow="akış", window="pencere (W=300 s)", ttd="Tespit süresi (dk)", det="Tespit edilen epizod oranı",

@@ -188,6 +188,19 @@ class DenseAE:
                 out.append(((self.net(b) - b) ** 2).mean(1).numpy())
         return np.concatenate(out) if out else np.array([])
 
+    def score_last(self, X, L):
+        """K65 V23: düzleştirilmiş sekans girdisinde (N, L*d) yalnız son pencerenin ortalama kare hatası."""
+        torch = self.torch
+        self.net.eval()
+        X = torch.as_tensor(np.asarray(X, dtype=np.float32))
+        out = []
+        with torch.no_grad():
+            for i in range(0, len(X), 65536):
+                b = X[i:i + 65536]
+                e = (self.net(b) - b) ** 2
+                out.append(e.reshape(len(b), L, -1)[:, -1, :].mean(1).numpy())
+        return np.concatenate(out) if out else np.array([])
+
     def explain(self, X):
         """AS5: öznitelik başına kare yeniden yapılandırma hatası (LSTM'de zaman üzerinden ortalama)."""
         torch = self.torch
@@ -269,6 +282,82 @@ class LSTMAE(DenseAE):
                 out.append(((self.net(b) - b) ** 2).mean((1, 2)).numpy())
         return np.concatenate(out) if out else np.array([])
 
+    def score_last(self, X, L=None):
+        """K65 V23: (N, L, d) sekansta yalnız son adımın ortalama kare yeniden yapılandırma hatası."""
+        torch = self.torch
+        self.net.eval()
+        X = torch.as_tensor(np.asarray(X, dtype=np.float32))
+        out = []
+        with torch.no_grad():
+            for i in range(0, len(X), 8192):
+                b = X[i:i + 8192]
+                out.append(((self.net(b) - b) ** 2)[:, -1, :].mean(1).numpy())
+        return np.concatenate(out) if out else np.array([])
+
+
+class DeepSVDD(DenseAE):
+    """K65 V24: Deep SVDD (Ruff vd., ICML 2018), tek sınıf hedefi. Ağ sapmasız (hiperküre çöküşünü önlemek için),
+    merkez c ilk ileri geçişin ortalaması (|c_j| < 0,1 ise +-0,1); skor = ||phi(x) - c||^2. Eğitim bütçesi ve erken
+    durdurma DenseAE ile aynı (K50); doğrulama ölçütü ortalama uzaklık."""
+    name = "dsvdd"
+
+    def _net(self, d):
+        nn = self.torch.nn
+        return nn.Sequential(nn.Linear(d, 64, bias=False), nn.LeakyReLU(), nn.Linear(64, 32, bias=False), nn.LeakyReLU(),
+                             nn.Linear(32, 16, bias=False))
+
+    def fit(self, X, Xval):
+        torch = self.torch = _torch_setup(self.seed)
+        X = torch.as_tensor(np.asarray(X, dtype=np.float32))
+        V = torch.as_tensor(np.asarray(Xval, dtype=np.float32))
+        self.net = self._net(X.shape[1])
+        self.net.eval()
+        with torch.no_grad():
+            n0 = min(len(X), 200000)
+            c = torch.cat([self.net(X[i:min(i + 65536, n0)]) for i in range(0, n0, 65536)]).mean(0)
+            small = c.abs() < 0.1
+            c[small & (c < 0)] = -0.1
+            c[small & (c >= 0)] = 0.1
+        self.c = c
+        opt = torch.optim.Adam(self.net.parameters(), lr=self.lr, weight_decay=self.wd)
+        g = torch.Generator().manual_seed(self.seed)
+        best, bad, self.history = np.inf, 0, []
+        max_ep, pat = self._budget(len(X))
+        for ep in range(max_ep):
+            self.net.train()
+            perm = torch.randperm(len(X), generator=g)
+            for i in range(0, len(X), self.batch):
+                b = X[perm[i:i + self.batch]]
+                opt.zero_grad()
+                loss = ((self.net(b) - self.c) ** 2).sum(1).mean()
+                loss.backward()
+                opt.step()
+            v = float(self.score(V).mean())
+            self.history.append(v)
+            _log(f"[{self.name}] epoch {ep + 1}/{max_ep} val_dist={v:.6f} ({time.strftime('%H:%M:%S')})")
+            if v < best - 1e-9:
+                best, bad = v, 0
+                self.best_state = {k: t_.clone() for k, t_ in self.net.state_dict().items()}
+            else:
+                bad += 1
+                if bad >= pat:
+                    break
+        if not hasattr(self, "best_state"):
+            raise RuntimeError(f"doğrulama uzaklığı hiç iyileşmedi / NaN: ilk değerler {self.history[:3]}")
+        self.net.load_state_dict(self.best_state)
+        self.epochs_run = len(self.history)
+        return self
+
+    def score(self, X):
+        torch = self.torch
+        self.net.eval()
+        X = torch.as_tensor(np.asarray(X, dtype=np.float32))
+        out = []
+        with torch.no_grad():
+            for i in range(0, len(X), 65536):
+                out.append(((self.net(X[i:i + 65536]) - self.c) ** 2).sum(1).numpy())
+        return np.concatenate(out) if out else np.array([])
+
 
 class SeqDenseAE(DenseAE):
     """K65 B8: son L pencere düzleştirilerek (N, L·d) yoğun otomatik kodlayıcıya verilir; mimari ve eğitim DenseAE ile aynı.
@@ -277,7 +366,10 @@ class SeqDenseAE(DenseAE):
 
 
 def make(name: str, seed: int, epochs: int = 50, patience: int = 5):
-    cls = {"if": IFDetector, "ecod": ECODDetector, "ae": DenseAE, "lstm": LSTMAE, "maxz": MaxZDetector, "aeseq": SeqDenseAE}[name]
+    cls = {"if": IFDetector, "ecod": ECODDetector, "ae": DenseAE, "lstm": LSTMAE, "maxz": MaxZDetector, "aeseq": SeqDenseAE,
+           "dsvdd": DeepSVDD}[name]
+    if name == "dsvdd":  # K65 V24: Ruff vd. önerisine yakın öğrenme oranı ve ağırlık sönümü
+        return cls(seed, epochs=epochs, patience=patience, lr=1e-4, wd=1e-6)
     if name in ("ae", "lstm", "aeseq"):
         return cls(seed, epochs=epochs, patience=patience)
     return cls(seed)

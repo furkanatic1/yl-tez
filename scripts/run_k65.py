@@ -26,7 +26,8 @@ rm.OUT = rm.ROOT / "results/k65q"
 THIN = str(rm.ROOT / "k65/thin")  # YL_DATA köküne göre (varsayılan /data/k65/thin)
 VARIANTS = ("k0", "k60", "k300", "k900", "j300")
 SEEDS3 = (11, 23, 37)
-DEFAULT = "k65_rule,k65_thinprep,k65_thinfeat,k65_thin,k65_cf,k65_nxprep,k65_nx,k65_seq,post"
+DEFAULT = ("k65_rule,k65_thinprep,k65_thinfeat,k65_thin,k65_cf,k65_nxprep,k65_nx,k65_seq,"
+           "k65_r2incl,k65_r2,k65_figs,k65_last,k65_dsvdd,post")  # R2 + ESWA paketi (13 Ara) sona eklendi
 
 
 def jobs(stage):
@@ -79,6 +80,28 @@ def jobs(stage):
                     for seed in SEEDS3:
                         J.append(T(ds, fold, s, "window", "aeseq", seed, "k65seq", stage, L=L,
                                    mult={10: 0.7, 30: 1.5}[L] * (3.0 if ds == "cic2018" else 1.0)))
+    elif stage == "k65_r2incl":   # R2 V19: akışta yoksay sınıfı dahil yanlış alarmla kâhin eşik (explore3_incl)
+        J.append(rm.cjob("k65_r2_incl", [rm.py("explore_runs.py", "*_flow_*_main", "--thr-file", "recal.json", "--out", "explore3_incl",
+                                              "--summary", "explore_incl.csv", "--n-perm", "20", "--skip-done", "--fa-incl-ignore")],
+                         stage, est=120))
+    elif stage == "k65_r2":       # R2 V19–V21 özetleri
+        J.append(rm.cjob("k65_r2", [rm.py("k65_r2.py")], stage, after=("k65_r2incl",), est=20, heavy=False))
+    elif stage == "k65_figs":     # şekil 1–4 metinle aynı etiketlerle (max-|z|)
+        J.append(rm.cjob("k65_figs", [rm.py("make_figures.py", "--lang", "tr"), rm.py("make_figures.py", "--lang", "en")], stage,
+                         est=10, heavy=False))
+    elif stage == "k65_last":     # V23: son pencere skoru (aynı model, kardeş koşu __last); L=30; LSTM tohum 11, aeseq 11/23/37
+        for ds, fold in rm.SPECS:
+            for s in rm.SENSORS:
+                for det, seeds in (("lstm", (11,)), ("aeseq", SEEDS3)):
+                    for seed in seeds:
+                        J.append(T(ds, fold, s, "window", det, seed, "k65last", stage, extra=("--last-step",), L=30,
+                                   mult=1.1 if det == "lstm" else 1.5 * (3.0 if ds == "cic2018" else 1.0)))
+    elif stage == "k65_dsvdd":    # V24: Deep SVDD, iki bağlam, tohum 11/23/37
+        for ds, fold in rm.SPECS:
+            for s in rm.SENSORS:
+                for ctx in ("flow", "window"):
+                    for seed in SEEDS3:
+                        J.append(T(ds, fold, s, ctx, "dsvdd", seed, "k65dsvdd", stage, mult=4.0 if ctx == "flow" else 2.0))
     elif stage == "post":
         ev = lambda pat, out, summ, *x: rm.py("evaluate_runs.py", pat, "--arms", "main", "--out", out, "--summary", summ,  # noqa: E731
                                               "--skip-done", *x)
@@ -95,8 +118,15 @@ def jobs(stage):
                                       ex("*_k65nx", "explore_k65", "explore_nx.csv")], P, after=("k65_nx",), est=60),
               rm.cjob("k65_post_seq", [ev("*_k65seq", "eval_k65", "summary_seq.csv", "--n-chance", "200")], P,
                       after=("k65_seq",), est=40),
-              rm.cjob("k65_compare", [rm.py("k65_compare.py")], "k65_final",
-                      after=("k65_rule", "k65_thin", "k65_cf", "k65_nx", "k65_seq", P), est=10, heavy=False)]
+              rm.cjob("k65_post_last", [ev("*_k65last__last", "eval_k65", "summary_last.csv", "--n-chance", "200"),
+                                        ex("*_k65last__last", "explore_k65", "explore_last.csv"),
+                                        ex("*_W300L30_aeseq_*_k65seq", "explore_k65", "explore_seq.csv")], P, after=("k65_last",),
+                      est=60),
+              rm.cjob("k65_post_dsvdd", [ev("*_k65dsvdd", "eval_k65", "summary_dsvdd.csv", "--n-chance", "200"),
+                                         ex("*_k65dsvdd", "explore_k65", "explore_dsvdd.csv")], P, after=("k65_dsvdd",), est=90),
+              rm.cjob("k65_compare_r2", [rm.py("k65_compare.py")], "k65_final",
+                      after=("k65_rule", "k65_thin", "k65_cf", "k65_nx", "k65_seq", "k65_last", "k65_dsvdd", P), est=10,
+                      heavy=False)]
     else:
         raise SystemExit(f"bilinmeyen aşama: {stage}")
     return J
@@ -113,10 +143,10 @@ def main():
     # Bir eğitim aşamasında eksik/hatalı koşu varsa o aşamanın değerlendirme işaretini ve karşılaştırmayı geçersiz kıl:
     # yeniden başlatmada eksikler tamamlanınca değerlendirme ve k65_compare yeniden çalışır.
     post_of = {"k65_rule": "k65_post_rule", "k65_thin": "k65_post_thin", "k65_cf": "k65_post_cf", "k65_nx": "k65_post_nx",
-               "k65_seq": "k65_post_seq"}
+               "k65_seq": "k65_post_seq", "k65_last": "k65_post_last", "k65_dsvdd": "k65_post_dsvdd"}
     for st, pj in post_of.items():
         if st in stages and any(not rm.done(j["id"]) for j in jobs(st)):
-            for m in (pj, "k65_compare"):
+            for m in (pj, "k65_compare_r2"):
                 f = rm.OUT / "post_done" / m
                 if f.exists() and not a.dry_run:
                     f.unlink()

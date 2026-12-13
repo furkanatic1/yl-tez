@@ -300,10 +300,83 @@ def sec_seq(R, boot_n):
     show("B8 sekans girdili Dense AE (aeseq) ↔ referanslar; tohumlar 11, 23, 37; havuz", pd.DataFrame(rows), "faz2_seq.csv")
 
 
+def pair_row(label, a, b, boot_n, seed, extra=None):
+    cm = a.index.intersection(b.index)
+    if not len(cm):
+        return None
+    d_, lo, hi, p = boot(np.minimum(a[cm].to_numpy(), TAU) - np.minimum(b[cm].to_numpy(), TAU), boot_n, seed)
+    r = dict(karsilastirma=label, n_ep=len(cm), det_a=float(np.isfinite(a[cm]).mean()), det_b=float(np.isfinite(b[cm]).mean()),
+             rmst60_a=rmst(a[cm]), rmst60_b=rmst(b[cm]), fark_dk=d_, ci_lo=lo, ci_hi=hi, p=p)
+    r.update(extra or {})
+    return r
+
+
+def sec_last(R, boot_n):
+    """V23: son pencere skoru (__last) ↔ aynı modelin sekans ortalaması skoru ve tek pencereli Dense AE (tohum 11/23/37)."""
+    S = summ("eval_k65", r"_k65last__last$")
+    if S.empty:
+        return show("V23 son pencere skoru", None, "r2_last.csv")
+    SEQ = summ("eval_k65", r"_aeseq_.*_k65seq$")
+    rows = []
+    for (s, d), g in S.groupby(["sensor", "det"]):
+        a, _ = ep_median("eval_k65", g["run_id"])
+        ax, _ = ep_median_x("explore_k65", g["run_id"])
+        fa = float(g["fa_per_hour"].mean())
+        if d == "lstm":
+            mean_ids, mean_dir = R[(R["sensor"] == s) & (R["det"] == "lstm") & R["seed"].isin(g["seed"])]["run_id"], "eval3"
+        else:
+            mean_ids = SEQ[(SEQ["sensor"] == s) & SEQ["run_id"].str.contains("_W300L30_") & SEQ["seed"].isin(g["seed"])]["run_id"]
+            mean_dir = "eval_k65"
+        ae_ids = R[(R["sensor"] == s) & (R["context"] == "window") & (R["det"] == "ae") & R["seed"].isin(g["seed"])]["run_id"]
+        refs = [(f"{d} son pencere − {d} sekans ortalaması", mean_dir, mean_ids), (f"{d} son pencere − Dense AE", "eval3", ae_ids)]
+        for name, ed, ids in refs:
+            b, _ = ep_median(ed, ids)
+            r = pair_row(name, a, b, boot_n, 21, dict(sensor=s, olcut="kalibre", fa_a=fa))
+            if r:
+                rows.append(r)
+            bx, _ = ep_median_x("explore3" if ed == "eval3" else "explore_k65", ids)
+            r = pair_row(name, ax, bx, boot_n, 22, dict(sensor=s, olcut="eşit FA"))
+            if r:
+                rows.append(r)
+    show("V23 son pencere skoru ↔ sekans ortalaması ve Dense AE (havuz; LSTM tohum 11, aeseq 11/23/37; referanslar aynı tohumlar)", pd.DataFrame(rows), "r2_last.csv")
+
+
+def sec_dsvdd(R, boot_n):
+    """V24: Deep SVDD ↔ Dense AE ve ECOD (aynı bağlam, aynı tohumlar)."""
+    S = summ("eval_k65", r"_dsvdd_.*_k65dsvdd$")
+    if S.empty:
+        return show("V24 Deep SVDD", None, "r2_dsvdd.csv")
+    E = explore_tab("explore_dsvdd.csv")
+    rows, cfg = [], []
+    for (s, c), g in S.groupby(["sensor", "context"]):
+        a, M = ep_median("eval_k65", g["run_id"])
+        ax, _ = ep_median_x("explore_k65", g["run_id"])
+        m17, _ = ep_median("eval_k65", g.loc[g["fold"] == "f17", "run_id"])
+        fri = (M.reindex(a.index)["day"] == FRI).to_numpy()
+        ob, pm, pp = perm_fri(E, set(g["run_id"]))
+        cfg.append(dict(sensor=s, context=c, det_havuz=float(np.isfinite(a).mean()), rmst60=rmst(a), fa=float(g["fa_per_hour"].mean()),
+                        det17=float(np.isfinite(m17).mean()) if len(m17) else np.nan,
+                        sans17=float(g.loc[g["fold"] == "f17", "chance_det_rate"].mean()),
+                        bot18=float(np.isfinite(a[fri]).mean()) if fri.any() else np.nan, perm18_p=pp,
+                        det_kahin=float(np.isfinite(ax).mean()) if len(ax) else np.nan, rmst60_kahin=rmst(ax) if len(ax) else np.nan))
+        for ref in ("ae", "ecod"):
+            ids = R[(R["sensor"] == s) & (R["context"] == c) & (R["det"] == ref) & R["seed"].isin(g["seed"].unique() if ref == "ae" else [11])]["run_id"]
+            b, _ = ep_median("eval3", ids)
+            r = pair_row(f"Deep SVDD − {ref}", a, b, boot_n, 31, dict(sensor=s, context=c, olcut="kalibre"))
+            if r:
+                rows.append(r)
+            bx, _ = ep_median_x("explore3", ids)
+            r = pair_row(f"Deep SVDD − {ref}", ax, bx, boot_n, 32, dict(sensor=s, context=c, olcut="eşit FA"))
+            if r:
+                rows.append(r)
+    show("V24 Deep SVDD yapılandırmaları (havuz; tohum 11, 23, 37)", pd.DataFrame(cfg), "r2_dsvdd_cfg.csv")
+    show("V24 Deep SVDD ↔ Dense AE ve ECOD", pd.DataFrame(rows), "r2_dsvdd.csv")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--boot", type=int, default=10000)
-    ap.add_argument("--only", default="rule,thin,cf,nx,seq")
+    ap.add_argument("--only", default="rule,thin,cf,nx,seq,last,dsvdd")
     a = ap.parse_args()
     (ROOT / "results/k65").mkdir(parents=True, exist_ok=True)
     pd.set_option("display.width", 250)
@@ -322,6 +395,10 @@ def main():
         sec_nx(R, a.boot)
     if "seq" in only:
         sec_seq(R, a.boot)
+    if "last" in only:
+        sec_last(R, a.boot)
+    if "dsvdd" in only:
+        sec_dsvdd(R, a.boot)
     print(f"\nDosyalar: {ROOT / 'results/k65'}")
 
 
