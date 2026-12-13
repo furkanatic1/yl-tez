@@ -60,6 +60,33 @@ def ep_median(eval_dir, rids):
     return D.median(axis=1, skipna=True), M
 
 
+def ep_median_x(explore_dir, rids):
+    """Kâhin eşik (eşit FA = B) TTD'leri: explore_runs çıktısı ttdx_<run>.parquet; dosyası olmayan koşu atlanır."""
+    cols, meta = [], []
+    for r in rids:
+        p = ROOT / "results" / explore_dir / f"ttdx_{r}.parquet"
+        if not p.exists():
+            continue
+        t = pd.read_parquet(p)
+        cols.append(pd.Series(np.where(t["detected"].astype(bool), t["ttd"].astype(float), np.inf), index=t["ep_id"].to_numpy(),
+                              name=r))
+        meta.append(t.drop_duplicates("ep_id").set_index("ep_id")[["group", "day"]])
+    if not cols:
+        return pd.Series(dtype=float), pd.DataFrame(columns=["group", "day"])
+    M = pd.concat(meta)
+    return pd.concat(cols, axis=1).median(axis=1, skipna=True), M[~M.index.duplicated()]
+
+
+def oracle_cols(explore_dir, rids):
+    """Kâhin eşikte havuz tespiti ve 2018 Cuma bot tespiti / RMST₆₀ (eşit alarm maliyeti)."""
+    m, M = ep_median_x(explore_dir, rids)
+    if not len(m):
+        return dict(det_havuz_kahin=np.nan, bot18_kahin=np.nan, rmst60_bot18_kahin=np.nan)
+    fri = (M.reindex(m.index)["day"] == FRI).to_numpy()
+    return dict(det_havuz_kahin=float(np.isfinite(m).mean()), bot18_kahin=float(np.isfinite(m[fri]).mean()) if fri.any() else np.nan,
+                rmst60_bot18_kahin=rmst(m[fri]) if fri.any() else np.nan)
+
+
 def rmst(x):
     return float(np.minimum(np.asarray(x, float), TAU).mean() / 60) if len(x) else np.nan
 
@@ -125,8 +152,37 @@ def sec_rule(R):
         rows.append(dict(sensor=s, det=d, n_ep=len(m), det_havuz=float(np.isfinite(m).mean()), rmst60=rmst(m),
                          fa=float(g["fa_per_hour"].mean()), det17=float(np.isfinite(m17).mean()) if len(m17) else np.nan,
                          sans17=float(g.loc[g["fold"] == "f17", "chance_det_rate"].mean()),
-                         bot18=float(np.isfinite(m[fri]).mean()) if fri.any() else np.nan, perm18_obs=ob, perm18_sans=pm, perm18_p=p))
-    show("B10 kural tabanlı referanslar (B=5; havuz 34 epizod)", pd.DataFrame(rows), "faz2_rule.csv")
+                         bot18=float(np.isfinite(m[fri]).mean()) if fri.any() else np.nan,
+                         rmst60_bot18=rmst(m[fri]) if fri.any() else np.nan, perm18_obs=ob, perm18_sans=pm, perm18_p=p,
+                         **oracle_cols("explore_k65", g["run_id"])))
+    show("B10 kural tabanlı referanslar (B=5; havuz 34 epizod; *_kahin: kâhin eşik, eşit FA)", pd.DataFrame(rows), "faz2_rule.csv")
+    # aynı ölçütlerle ana pencere dedektörleri (eval3; tohum medyanı) -> kural ↔ model doğrudan kıyas
+    ref = []
+    for (s, d), g in R[R["context"] == "window"].groupby(["sensor", "det"]):
+        m, M = ep_median("eval3", g["run_id"])
+        m17, _ = ep_median("eval3", g.loc[g["fold"] == "f17", "run_id"])
+        fri = (M.reindex(m.index)["day"] == FRI).to_numpy()
+        ref.append(dict(sensor=s, det=f"{d} (ana, pencere)", n_ep=len(m), det_havuz=float(np.isfinite(m).mean()), rmst60=rmst(m),
+                        fa=float(g["fa_per_hour"].mean()), det17=float(np.isfinite(m17).mean()) if len(m17) else np.nan,
+                        bot18=float(np.isfinite(m[fri]).mean()) if fri.any() else np.nan,
+                        rmst60_bot18=rmst(m[fri]) if fri.any() else np.nan, **oracle_cols("explore3", g["run_id"])))
+    show("B10 kıyas: ana pencere dedektörleri, aynı ölçütler (eval3 kalibre eşik; *_kahin: explore3 kâhin eşik, eşit FA)",
+         pd.DataFrame(ref), "faz2_rule_ref.csv")
+    # bot bazında eşleştirilmiş kıyas (kâhin eşik): model ↔ rule_beacon; tek kampanya -> betimsel (işaret sayımı + medyan fark)
+    pair = []
+    for s in sorted(S["sensor"].unique()):
+        a, Ma = ep_median_x("explore_k65", S[(S["sensor"] == s) & (S["det"] == "rule_beacon")]["run_id"])
+        bots = [e for e in a.index if Ma.loc[e, "day"] == FRI]
+        for d in ("maxz", "ae", "ecod", "if", "lstm"):
+            b, _ = ep_median_x("explore3", R[(R["sensor"] == s) & (R["context"] == "window") & (R["det"] == d)]["run_id"])
+            c = [e for e in bots if e in b.index]
+            if not c:
+                continue
+            x, y = np.minimum(b[c].to_numpy(), TAU), np.minimum(a[c].to_numpy(), TAU)
+            pair.append(dict(sensor=s, model=d, n_bot=len(c), model_once=int((x < y).sum()), kural_once=int((x > y).sum()),
+                             esit=int((x == y).sum()), medyan_fark_dk=float(np.median(x - y) / 60)))
+    show("B10 bot bazında: model − rule_beacon (kâhin eşik; TTD τ=60 dk'da kırpılmış; negatif = model önce)",
+         pd.DataFrame(pair), "faz2_rule_pair.csv")
 
 
 def sec_thin(R):
