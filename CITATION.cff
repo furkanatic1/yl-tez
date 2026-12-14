@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use this software or the derived labels, please cite the article and this release."
+title: "Timely detection of post-compromise network behaviour: code and derived data"
+type: software
+authors:
+  - family-names: "Atıcı"
+    given-names: "Furkan"
+    affiliation: "Department of Computer Engineering, Burdur Mehmet Akif Ersoy University"
+  - family-names: "Okatan"
+    given-names: "Ersan"
+    affiliation: "Department of Computer Engineering, Burdur Mehmet Akif Ersoy University"
+repository-code: "TO BE FILLED (public repository URL)"
+version: "1.0.0"
+date-released: "TO BE FILLED (YYYY-MM-DD)"
+keywords:
+  - network anomaly detection
+  - time to detection
+  - alert budget
+  - command and control
+  - unsupervised learning
+  - explainable AI
+preferred-citation:
+  type: article
+  title: "Timely detection of post-compromise network behaviour: an operational evaluation of unsupervised anomaly detection under a fixed alert budget"
+  authors:
+    - family-names: "Atıcı"
+      given-names: "Furkan"
+    - family-names: "Okatan"
+      given-names: "Ersan"
+  journal: "Expert Systems with Applications (submitted)"
+  year: 2027

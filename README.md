@@ -1,12 +1,15 @@
 # Time-aware, explainable unsupervised detection of stealthy network attacks
 
-Code for the M.Sc. thesis / journal article *(working title)* on how the **sensor view** (Zeek vs. NFStream),
+Code for the M.Sc. thesis and the journal article *Timely detection of post-compromise network behaviour: an
+operational evaluation of unsupervised anomaly detection under a fixed alert budget* (submitted to Expert Systems
+with Applications) on how the **sensor view** (Zeek vs. NFStream),
 the **context** (single flow vs. host time window) and the **detector** (Isolation Forest, ECOD, Dense AE,
 LSTM-AE, max-|z| reference) affect **time-to-detect** of stealthy attacks at a fixed false-alarm budget,
 and whether the resulting alarms can be explained. Anomaly detection is studied as a **complement** to
 signature-based IDS (alarms without a signature name), not as a replacement.
 
-The pre-registered analysis plan (frozen as git tag `analysis-plan-v1`, 8 Nov 2026) and its deviation log are in
+The pre-specified analysis plan (frozen as git tag `analysis-plan-v1`, 8 Nov 2026; not registered in an external
+registry, hence not called a preregistration) and its deviation log are in
 [`docs/ANALYSIS_PLAN.md`](docs/ANALYSIS_PLAN.md). All decisions referenced as `K<n>` are listed there or in the
 project status file.
 
@@ -16,6 +19,7 @@ project status file.
 |---|---|---|
 | CIC-IDS-2017 (Mon–Fri) | UNB/CIC PCAPs | CNS2022 corrected flow labels (Distrinet); original CIC labels for AS3 |
 | CSE-CIC-IDS2018 (Wed 28-02, Thu 01-03, Fri 02-03) | AWS open data PCAPs (per-machine captures) | CNS2022 corrected flow labels |
+| CTU-13 scenario 9 (external validation, exploratory) | Stratosphere Lab: distributed Bro logs (`conn`, `dns`, `ssl`) and bidirectional flow labels; no malware binaries | infection times from the scenario README (`scripts/ctu13_prepare.py`) |
 
 `scripts/make_manifest.py` writes `docs/DATA_MANIFEST.md` (file list + published hashes). Datasets must be
 obtained from the original providers under their terms.
@@ -58,6 +62,31 @@ uv sync
 .venv/bin/python -I scripts/stats_main.py --eval-dir eval3 --out stats3
 .venv/bin/python -m pytest -q tests
 ```
+
+## Reproducing the exploratory analyses of the article
+
+All exploratory analyses are logged in the deviation log (`docs/ANALYSIS_PLAN.md` §12) and use the same budget,
+threshold rule and metrics as the main experiment.
+
+```bash
+# phase 1-2 and peer-review package (oracle tests, thinning, rules, sequence-input AE, common features,
+# uncleaned training, last-window score, Deep SVDD, consistent FA scope, AMOC)
+.venv/bin/python -u -I scripts/run_k65.py --dry-run
+.venv/bin/python -u -I scripts/run_k65.py --workers 2
+# CTU-13 scenario 9 external validation (data under $YL_DATA/raw/ctu13/s09/)
+bash scripts/run_ctu13.sh s09 all
+.venv/bin/python -u -I scripts/ctu13_diag.py s09
+# host-relative score (B11): CTU-13 + CIC window runs, evaluation and paired comparison
+.venv/bin/python -u -I scripts/run_k65.py --stages k65_hrel,k65_hrel_post,k65_hrel_cmp --workers 2
+```
+
+Outputs: `results/k65q/` (queue log), `results/eval_k65`, `results/explore_k65`, `results/ctu13/`,
+`results/b11/`. Synthetic end-to-end test generators (no real data) are kept outside the repository.
+
+## Citation
+
+See `CITATION.cff`. The archived release (code, derived labels, episode manifests, run configurations and summary
+tables) will receive a Zenodo DOI at submission.
 
 ## Security notes
 
