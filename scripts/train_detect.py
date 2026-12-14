@@ -16,6 +16,8 @@ K65 (keşifsel, sapma kaydı 2026-12-12):
   kat <kat>_nx        etiket destekli dışlama olmadan bölmeler (B7; make_splits --no-exclusion --suffix _nx)
   --last-step         (V23) sekans dedektörlerinde ikinci skorlama: yalnız son pencerenin hatası; <run_id>__last
   dedektör dsvdd      (V24) Deep SVDD
+  --host-rel          (K69 B11, keşifsel) host-göreli skor: taban = host'un eğitim skorlarının medyanı / MAD'ı;
+                      eşikler doğrulamada yeniden ayarlanır; <run_id>__hrel (yalnız pencere, sekans dışı dedektörler)
 Çıktı: /data/results/runs/<run_id>/ {config.json, report.json, scores_val.parquet, [scores_test.parquet]}
 """
 import os
@@ -176,6 +178,34 @@ def tie_eps(scores):
     return 1e-9 * rng_ if rng_ > 0 else 1e-9
 
 
+HREL_MIN = 10  # K69 B11: host tabanı için en az eğitim satırı (altı havuzlanmış taban)
+
+
+def host_rel_fit(h, s):
+    """B11: host başına taban (medyan, 1,4826·MAD) EĞİTİM skorlarından; < HREL_MIN satırlı host'lar havuzlanmış taban;
+    delta = uygun host'ların pozitif MAD'larının medyanı (boşta host'larda sıfıra bölmeyi önler)."""
+    d = pd.DataFrame({"h": np.asarray(h, dtype=object), "s": np.asarray(s, dtype=float)})
+    d = d[np.isfinite(d["s"].to_numpy())]
+    med = d.groupby("h")["s"].median()
+    mad = (d["s"] - d["h"].map(med)).abs().groupby(d["h"]).median() * 1.4826
+    n = d.groupby("h").size()
+    ok = n[n >= HREL_MIN].index
+    pos = mad.reindex(ok)
+    pos = pos[pos > 0]
+    gmed = float(d["s"].median())
+    gmad = float((d["s"] - gmed).abs().median() * 1.4826)
+    delta = float(pos.median()) if len(pos) else (gmad if gmad > 0 else 1e-12)
+    return dict(med=med.reindex(ok).to_dict(), mad=mad.reindex(ok).to_dict(), gmed=gmed, gmad=gmad, delta=delta,
+                n_hosts=int(len(ok)), n_pooled=int(len(n) - len(ok)))
+
+
+def host_rel_apply(b, h, s):
+    hs = pd.Series(np.asarray(h, dtype=object))
+    med = hs.map(b["med"]).fillna(b["gmed"]).to_numpy(float)
+    mad = hs.map(b["mad"]).fillna(b["gmad"]).to_numpy(float)
+    return (np.asarray(s, dtype=float) - med) / (mad + b["delta"])
+
+
 XAI_TOP, XAI_ATT = 1000, 1000
 
 
@@ -231,6 +261,7 @@ def main():
     ap.add_argument("--common", action="store_true", help="K65 B9: sensöre özgü DNS/TLS pencere sütunları atılır")
     ap.add_argument("--test-variants", default="", help="K65 B6: ad=kök[,ad=kök] ek test kökleri (yalnız pencere)")
     ap.add_argument("--last-step", action="store_true", help="K65 V23: sekans dedektöründe son pencere skoruyla kardeş koşu")
+    ap.add_argument("--host-rel", action="store_true", help="K69 B11: host-göreli skorla kardeş koşu <run_id>__hrel")
     a = ap.parse_args()
     is_rule = a.det in RULES
     is_seq = a.det in SEQ_DETS
@@ -240,6 +271,8 @@ def main():
         sys.exit("HATA: --xai ctu13 için kapalı (test satırları süzülüyor; indeks hizası).")
     if a.xai and (is_rule or a.det in ("aeseq", "dsvdd")):
         sys.exit("HATA: --xai rule_*, aeseq ve dsvdd için tanımlı değil.")
+    if a.host_rel and (a.context != "window" or is_seq):
+        sys.exit("HATA: --host-rel yalnız pencere bağlamında ve sekans dışı dedektörlerde.")
     if a.last_step and not is_seq:
         sys.exit("HATA: --last-step yalnız sekans dedektörlerinde (lstm, aeseq).")
     if a.mode == "full" and not plan_frozen():
@@ -293,6 +326,12 @@ def main():
         t2 = time.time()
         s_val = det.score(X[va_idx])
     t_score = time.time() - t2
+    hrel = None
+    if a.host_rel:  # K69 B11: taban yalnız eğitim satırlarının ham skorlarından (doğrulama ve test girmez)
+        s_tr = s_all[tr_idx] if is_rule else np.concatenate(
+            [det.score(X[tr_idx[i:i + 200000]]) for i in range(0, len(tr_idx), 200000)])
+        hrel = host_rel_fit(meta["h1"].to_numpy()[tr_idx], s_tr)
+        del s_tr
     eps = tie_eps(s_val)
     s_val = s_val + eps * np.random.default_rng(a.seed + 1000).random(len(s_val))
     mv = meta.iloc[va_idx].copy()
@@ -310,6 +349,13 @@ def main():
         mv_last["score"] = s_val_last + eps_last * np.random.default_rng(a.seed + 1000).random(len(s_val_last))
         thr_last = {str(B): calibrate_threshold(mv_last, budget=B, hours=hours, refractory=REFRACTORY) for B in BUDGETS}
         ev_last = {B: len(alarm_events(mv_last, th, REFRACTORY)) / hours for B, th in thr_last.items()}
+    if hrel is not None:  # K69 B11: host-göreli skorla eşikler doğrulamada yeniden ayarlanır
+        r_val = host_rel_apply(hrel, mv["h1"].to_numpy(), mv["score"].to_numpy(float))
+        eps_rel = tie_eps(r_val)
+        mv_rel = mv.copy()
+        mv_rel["score"] = r_val + eps_rel * np.random.default_rng(a.seed + 5000).random(len(r_val))
+        thr_rel = {str(B): calibrate_threshold(mv_rel, budget=B, hours=hours, refractory=REFRACTORY) for B in BUDGETS}
+        ev_rel = {B: len(alarm_events(mv_rel, th, REFRACTORY)) / hours for B, th in thr_rel.items()}
     rep = dict(run_id=run_id, mode=a.mode, train_n=int(len(tr_idx)), val_n=int(len(va_idx)), d_features=int(X.shape[1]),
                dropped_cols=prep.dropped, presence_cols=prep.presence, val_hours=hours, thresholds=thr,
                val_events_per_hour=ev_rate, t_load_s=round(t_load, 1), t_fit_s=round(t_fit, 1), t_score_val_s=round(t_score, 1),
@@ -389,6 +435,10 @@ def main():
                 sl_[ch] = det.score_last(flat(build_seq(Xt, ch, st, a.L)), a.L)
             tm_last = tm.copy()
             tm_last["score"] = sl_ + eps_last * np.random.default_rng(a.seed + 2000).random(len(sl_))
+        if hrel is not None:  # K69 B11: test skorları aynı tabanla
+            tm_rel = tm.copy()
+            r_t = host_rel_apply(hrel, tm["h1"].to_numpy(), tm["score"].to_numpy(float))
+            tm_rel["score"] = r_t + eps_rel * np.random.default_rng(a.seed + 6000).random(len(r_t))
         if a.xai:
             write_xai(a, det, prep, tm, Xt, thr, od, st if a.det == "lstm" else None, base=xai_base)
         rep["test_n"] = int(keep_t.sum())
@@ -407,6 +457,20 @@ def main():
                                                         val_score_q=dict(zip(["p50", "p99", "p999"], [float(np.quantile(mv_last["score"], q)) for q in (0.5, 0.99, 0.999)]))),
                                                    indent=1, ensure_ascii=False))
         print(f"son pencere skoru: {len(tm_last)} test örneği -> {vd}", file=sys.stderr, flush=True)
+    if a.mode == "full" and hrel is not None:  # K69 B11: kardeş koşu dizini <run_id>__hrel
+        vid = f"{run_id}__hrel"
+        vd = ROOT / "results/runs" / vid
+        vd.mkdir(parents=True, exist_ok=True)
+        mv_rel.drop(columns=[c for c in ("split",) if c in mv_rel]).to_parquet(vd / "scores_val.parquet", index=False)
+        tm_rel.loc[keep_t].drop(columns=["split"]).to_parquet(vd / "scores_test.parquet", index=False)
+        hsum = {k: v for k, v in hrel.items() if k not in ("med", "mad")}
+        (vd / "config.json").write_text(json.dumps(dict(cfg, scoring="host_relative", parent_run=run_id), indent=1))
+        (vd / "report.json").write_text(json.dumps(dict(rep, run_id=vid, parent_run=run_id, scoring="host_relative", host_rel=hsum,
+                                                        thresholds=thr_rel, val_events_per_hour=ev_rel, tie_eps=eps_rel,
+                                                        test_n=int(keep_t.sum()),
+                                                        val_score_q=dict(zip(["p50", "p99", "p999"], [float(np.quantile(mv_rel["score"], q)) for q in (0.5, 0.99, 0.999)]))),
+                                                   indent=1, ensure_ascii=False))
+        print(f"host-göreli skor: taban {hsum} -> {vd}", file=sys.stderr, flush=True)
     if a.mode == "full" and a.test_variants:  # K65 B6: aynı model, ek test kökleri -> kardeş koşu dizinleri
         del Xt
         for spec in [x for x in a.test_variants.split(",") if x]:

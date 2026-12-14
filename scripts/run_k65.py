@@ -13,6 +13,11 @@ Aşamalar (sırayla; değerlendirme işleri bağlı aşamanın arkasından):
   k65_nx        B7: pencere {IF×5, ECOD, AE×5, max-|z|} + akış {IF, ECOD, max-|z|, AE} (akışta tohum 11)
   k65_seq       B8 sekans girdili Dense AE: L ∈ {10, 30} × 3 kat × 2 sensör × tohum {11, 23, 37}
   post          değerlendirmeler (evaluate_runs, explore_runs) ve k65_compare.py
+  k65_hrel      K69 B11 host-göreli skor (keşifsel; varsayılan listede YOK): CTU-13 s09 + 3 kat × 2 sensör, pencere,
+                {IF, AE, Deep SVDD} × tohum {11, 23, 37} + {ECOD, max-|z|, rule_beacon} × 11; --host-rel, etiket k65hrel
+  k65_hrel_post evaluate_runs + explore_runs (ham ve __hrel) -> eval_b11 / explore_b11
+  k65_hrel_cmp  b11_compare.py + ctu13_report (ham, __hrel)
+  Çalıştırma: run_k65.py --stages k65_hrel,k65_hrel_post,k65_hrel_cmp
 Kullanım (tmux içinde):  .venv/bin/python -u -I scripts/run_k65.py [--stages ...] [--workers 2] [--dry-run]
 """
 import argparse
@@ -102,6 +107,26 @@ def jobs(stage):
                 for ctx in ("flow", "window"):
                     for seed in SEEDS3:
                         J.append(T(ds, fold, s, ctx, "dsvdd", seed, "k65dsvdd", stage, mult=4.0 if ctx == "flow" else 2.0))
+    elif stage == "k65_hrel":     # K69 B11: host-göreli skor (eğitim yeniden; ham skor + __hrel kardeş koşu)
+        B11 = (("if", SEEDS3), ("ae", SEEDS3), ("dsvdd", SEEDS3), ("ecod", (11,)), ("maxz", (11,)), ("rule_beacon", (11,)))
+        for ds, fold, sensors in [("ctu13", "s09", ("zeek",))] + [(d, f, rm.SENSORS) for d, f in rm.SPECS]:
+            for s in sensors:
+                for det, seeds in B11:
+                    for seed in seeds:
+                        J.append(T(ds, fold, s, "window", det, seed, "k65hrel", stage, extra=("--host-rel",),
+                                   mult=(2.0 if det == "dsvdd" else 1.2) * (0.3 if det.startswith("rule") else 1.0)))
+    elif stage == "k65_hrel_post":
+        ev = lambda pat, summ: rm.py("evaluate_runs.py", pat, "--arms", "main", "--out", "eval_b11", "--summary", summ,  # noqa: E731
+                                     "--skip-done", "--n-chance", "200")
+        ex = lambda pat, summ: rm.py("explore_runs.py", pat, "--out", "explore_b11", "--summary", summ, "--skip-done")  # noqa: E731
+        J += [rm.cjob("b11_eval", [ev("*_k65hrel", "summary_b11_raw.csv"), ev("*_k65hrel__hrel", "summary_b11_hrel.csv")],
+                      stage, after=("k65_hrel",), est=60),
+              rm.cjob("b11_explore", [ex("*_k65hrel", "explore_b11_raw.csv"), ex("*_k65hrel__hrel", "explore_b11_hrel.csv")],
+                      stage, after=("k65_hrel",), est=90)]
+    elif stage == "k65_hrel_cmp":
+        rep = lambda suf: rm.py("ctu13_report.py", "s09", "--suffix", suf, "--eval", "eval_b11", "--explore", "explore_b11")  # noqa: E731
+        J.append(rm.cjob("b11_compare", [rm.py("b11_compare.py"), rep("_k65hrel"), rep("_k65hrel__hrel")], stage,
+                         after=("k65_hrel", "k65_hrel_post"), est=10, heavy=False))
     elif stage == "post":
         ev = lambda pat, out, summ, *x: rm.py("evaluate_runs.py", pat, "--arms", "main", "--out", out, "--summary", summ,  # noqa: E731
                                               "--skip-done", *x)
@@ -151,6 +176,12 @@ def main():
                 if f.exists() and not a.dry_run:
                     f.unlink()
                     print(f"işaret silindi (eksik koşu var: {st}): {f.name}")
+    if "k65_hrel" in stages and any(not rm.done(j["id"]) for j in jobs("k65_hrel")):  # K69 B11: eksik koşu -> özetler yeniden
+        for m in ("b11_eval", "b11_explore", "b11_compare"):
+            f = rm.OUT / "post_done" / m
+            if f.exists() and not a.dry_run:
+                f.unlink()
+                print(f"işaret silindi (eksik B11 koşusu): {f.name}")
     post = jobs("post") if "post" in stages else []
     J, seen = [], set()
     for st in [x for x in stages if x != "post"]:

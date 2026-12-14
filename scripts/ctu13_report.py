@@ -9,14 +9,16 @@ permütasyonu, kâhin eşit FA) ve skorlar. Ek olarak yanlış alarmlar host tü
   bot_pre     : enfeksiyondan önceki bot VM'leri (temiz dönem; test kesiminden enfeksiyon anına kadar)
   background  : geri kalan iç host'lar (etiketsiz)
 host-saat = test penceresi sayısı / 60 (pencere adımı 60 sn). Bot başına TTD (kalibre B = 5) ayrıca yazılır.
-Kullanım: .venv/bin/python -I scripts/ctu13_report.py s09 [--budget 5] [--eval eval_ctu13] [--explore explore_ctu13]
-Çıktı: /data/results/ctu13/<gün>_runs.csv, <gün>_config.csv, <gün>_ttd_bot.csv, <gün>_fa_hosts.csv
+Kullanım: .venv/bin/python -I scripts/ctu13_report.py s09 [--budget 5] [--eval eval_ctu13] [--explore explore_ctu13] [--suffix _k65hrel__hrel]
+  --suffix: koşu adı son eki (varsayılan "": etiketsiz pilot koşuları; B11: _k65hrel ham, _k65hrel__hrel host-göreli)
+Çıktı: /data/results/ctu13/<gün><son ek>_runs.csv, _config.csv, _ttd_bot.csv, _fa_hosts.csv
 """
 import argparse
 import glob
 import json
 import os
 import pathlib
+import re
 import sys
 
 import numpy as np
@@ -54,12 +56,14 @@ def main():
     ap.add_argument("--budget", type=float, default=5.0)
     ap.add_argument("--eval", default="eval_ctu13")
     ap.add_argument("--explore", default="explore_ctu13")
+    ap.add_argument("--suffix", default="")
     a = ap.parse_args()
     meta = json.loads((ROOT / f"labels/ctu13/{a.day}_meta.json").read_text())
     bk = str(float(a.budget))
     eps = episodes_with_hosts("ctu13", [a.day])
     runs = [pathlib.Path(p) for p in sorted(glob.glob(str(ROOT / f"results/runs/ctu13_{a.day}_*")))]
-    runs = [r for r in runs if (r / "scores_test.parquet").exists() and "__" not in r.name]
+    pat = re.compile(rf"^ctu13_{re.escape(a.day)}_zeek_W300_.+_s\d+{re.escape(a.suffix)}$")
+    runs = [r for r in runs if (r / "scores_test.parquet").exists() and pat.match(r.name)]
     rows, ttd_rows, fa_rows = [], [], []
     for rd in runs:
         cfg = json.loads((rd / "config.json").read_text())
@@ -112,19 +116,20 @@ def main():
     R = pd.DataFrame(rows)
     od = ROOT / "results/ctu13"
     od.mkdir(parents=True, exist_ok=True)
-    R.to_csv(od / f"{a.day}_runs.csv", index=False)
-    pd.DataFrame(ttd_rows).to_csv(od / f"{a.day}_ttd_bot.csv", index=False)
-    pd.DataFrame(fa_rows).to_csv(od / f"{a.day}_fa_hosts.csv", index=False)
+    tag = f"{a.day}{a.suffix}"
+    R.to_csv(od / f"{tag}_runs.csv", index=False)
+    pd.DataFrame(ttd_rows).to_csv(od / f"{tag}_ttd_bot.csv", index=False)
+    pd.DataFrame(fa_rows).to_csv(od / f"{tag}_fa_hosts.csv", index=False)
     mean_cols = ["det_rate", "rmst60_min", "within15", "fa_h", "chance_det", "perm_det", "orc_det", "orc_rmst60_min", "orc_fa_h",
                  "pr_auc", "fa_normal", "fa_bot_pre", "fa_background", "fa_per_hh_normal", "fa_per_hh_background"]
     med_cols = ["p_det", "p_rmst", "orc_p_det", "orc_p_rmst"]
     key = ["sensor", "context", "det"]
     C = R.groupby(key)[mean_cols].mean().join(R.groupby(key)[med_cols].median()).join(R.groupby(key).size().rename("n_seeds"))
     C = C.reset_index()
-    C.to_csv(od / f"{a.day}_config.csv", index=False)
+    C.to_csv(od / f"{tag}_config.csv", index=False)
     pd.set_option("display.width", 250)
     pd.set_option("display.max_columns", 40)
-    print(f"== CTU-13 {a.day}: {len(eps)} epizod, B = {a.budget}/sa, test {R['test_hours'].iloc[0]} sa, "
+    print(f"== CTU-13 {a.day}{a.suffix}: {len(eps)} epizod, B = {a.budget}/sa, test {R['test_hours'].iloc[0]} sa, "
           f"doğrulama {R['val_hours'].iloc[0]} sa, host {R['n_hosts'].iloc[0]}")
     print("\n-- kalibre eşik (tohum ortalaması; p: medyan)")
     print(C[key + ["n_seeds", "det_rate", "within15", "rmst60_min", "fa_h", "chance_det", "perm_det", "p_det", "p_rmst",
