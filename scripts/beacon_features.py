@@ -35,7 +35,9 @@ import pandas as pd
 import pyarrow.parquet as pq
 
 ROOT = pathlib.Path(os.environ.get("YL_DATA", "/data"))
-NETS = {"cic2017": ipaddress.ip_network("192.168.10.0/24"), "cic2018": ipaddress.ip_network("172.31.64.0/18")}
+NETS = {"cic2017": ipaddress.ip_network("192.168.10.0/24"), "cic2018": ipaddress.ip_network("172.31.64.0/18"),
+        "ctu13": ipaddress.ip_network("147.32.0.0/16")}
+DSDIR = {"cic2017": "cic-ids2017", "cic2018": "cse-cic-ids2018", "ctu13": "ctu-13"}  # K69: CTU-13 dış doğrulama
 HIST, MAXEV, MINN, MINMED, KEEP, PERIODIC, HOLD = 3600.0, 64, 5, 10.0, 0.5, 0.8, 60
 
 
@@ -136,11 +138,11 @@ def persistence(x, inside):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("ds", choices=["cic2017", "cic2018"])
+    ap.add_argument("ds", choices=["cic2017", "cic2018", "ctu13"])
     ap.add_argument("sensor", choices=["zeek", "nfstream"])
     ap.add_argument("day")
     a = ap.parse_args()
-    d = "cic-ids2017" if a.ds == "cic2017" else "cse-cic-ids2018"
+    d = DSDIR[a.ds]
     p = ROOT / f"features/flow/{d}/{a.sensor}/{a.day}.parquet"
     x = pq.read_table(p, columns=["m_kind", "m_keep", "m_cls", "m_a", "m_b", "m_dport", "m_t_start", "m_t_export", "c_proto"]).to_pandas()
     x = x[(x["m_kind"] == "final") & x["m_keep"] & (x["m_cls"] != "excluded_file")]

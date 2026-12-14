@@ -46,7 +46,9 @@ from yltez import detectors  # noqa: E402
 from yltez.evaluate import alarm_events, calibrate_threshold, val_hours  # noqa: E402
 from yltez.xai_faith import deletion_test  # noqa: E402
 
-NETS = {"cic2017": ipaddress.ip_network("192.168.10.0/24"), "cic2018": ipaddress.ip_network("172.31.64.0/18")}
+NETS = {"cic2017": ipaddress.ip_network("192.168.10.0/24"), "cic2018": ipaddress.ip_network("172.31.64.0/18"),
+        "ctu13": ipaddress.ip_network("147.32.0.0/16")}
+DSDIR = {"cic2017": "cic-ids2017", "cic2018": "cse-cic-ids2018", "ctu13": "ctu-13"}  # K69: CTU-13 dış doğrulama
 FOLDS = {("cic2017", "f17"): (["Monday-WorkingHours"], ["Tuesday-WorkingHours", "Wednesday-workingHours",
                                                        "Thursday-WorkingHours", "Friday-WorkingHours"]),
          ("cic2018", "fold1"): (["Wednesday-28-02-2018"], ["Thursday-01-03-2018"]),
@@ -55,6 +57,8 @@ FOLDS = {("cic2017", "f17"): (["Monday-WorkingHours"], ["Tuesday-WorkingHours", 
          ("cic2018", "lodo"): (["Thursday-01-03-2018", "Friday-02-03-2018"], ["Wednesday-28-02-2018"]),
          # günler arası kalibrasyon (§11.7 A4): Wed ile eğit, eşik Thu benign'inde ayrıca ayarlanır (cal.json), Fri'de test
          ("cic2018", "xcal"): (["Wednesday-28-02-2018"], ["Friday-02-03-2018"])}
+# K69: CTU-13 Senaryo 9 — eğitim/doğrulama ve test aynı gün; zaman kesimi bölme dosyalarında (ctu13_splits.py)
+FOLDS[("ctu13", "s09")] = (["s09"], ["s09"])
 CAL_DAYS = {("cic2018", "xcal"): ["Thursday-01-03-2018"]}
 
 
@@ -87,7 +91,7 @@ def rule_score(F, name):
 
 
 def dsdir(ds):
-    return "cic-ids2017" if ds == "cic2017" else "cse-cic-ids2018"
+    return DSDIR[ds]
 
 
 def internal_map(ips, net):
@@ -232,6 +236,8 @@ def main():
     is_seq = a.det in SEQ_DETS
     if (is_rule or a.common or a.test_variants) and a.context != "window":
         sys.exit("HATA: --common, --test-variants ve rule_* yalnız pencere bağlamında.")
+    if a.xai and a.ds == "ctu13":
+        sys.exit("HATA: --xai ctu13 için kapalı (test satırları süzülüyor; indeks hizası).")
     if a.xai and (is_rule or a.det in ("aeseq", "dsvdd")):
         sys.exit("HATA: --xai rule_*, aeseq ve dsvdd için tanımlı değil.")
     if a.last_step and not is_seq:
@@ -371,7 +377,10 @@ def main():
             return m_, X_, st_
 
         tm, Xt, st = score_test(test)
-        tm.drop(columns=["split"]).to_parquet(od / "scores_test.parquet", index=False)
+        # K69: aynı günde eğitim + test (ctu13) -> yalnız test bölmesi kaydedilir; ana veri kümelerinde test günlerinin
+        # bütün satırları "test" (make_splits) olduğundan bu süzgeç onlarda etkisizdir. Sekans geçmişi süzgeçten önce kurulur.
+        keep_t = tm["split"].eq("test").to_numpy()
+        tm.loc[keep_t].drop(columns=["split"]).to_parquet(od / "scores_test.parquet", index=False)
         if a.last_step:  # K65 V23: test günlerinde son pencere skoru
             ok_ = np.flatnonzero(st >= 0)
             sl_ = np.full(len(tm), np.nan)
@@ -382,7 +391,7 @@ def main():
             tm_last["score"] = sl_ + eps_last * np.random.default_rng(a.seed + 2000).random(len(sl_))
         if a.xai:
             write_xai(a, det, prep, tm, Xt, thr, od, st if a.det == "lstm" else None, base=xai_base)
-        rep["test_n"] = int(len(tm))
+        rep["test_n"] = int(keep_t.sum())
         rep["t_test_s"] = round(time.time() - t3, 1)
         rep["peak_rss_mb_total"] = round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024)
     cfg = dict(vars(a), budgets=BUDGETS, refractory=REFRACTORY, train_cap=TRAIN_CAP, prep=dict(top_k=prep.top_k, nan_max=prep.nan_max, clip=prep.clip))
@@ -391,10 +400,10 @@ def main():
         vd = ROOT / "results/runs" / vid
         vd.mkdir(parents=True, exist_ok=True)
         mv_last.drop(columns=[c for c in ("split",) if c in mv_last]).to_parquet(vd / "scores_val.parquet", index=False)
-        tm_last.drop(columns=["split"]).to_parquet(vd / "scores_test.parquet", index=False)
+        tm_last.loc[keep_t].drop(columns=["split"]).to_parquet(vd / "scores_test.parquet", index=False)
         (vd / "config.json").write_text(json.dumps(dict(cfg, scoring="last_step", parent_run=run_id), indent=1))
         (vd / "report.json").write_text(json.dumps(dict(rep, run_id=vid, parent_run=run_id, scoring="last_step", thresholds=thr_last,
-                                                        val_events_per_hour=ev_last, tie_eps=eps_last, test_n=int(len(tm_last)),
+                                                        val_events_per_hour=ev_last, tie_eps=eps_last, test_n=int(keep_t.sum()),
                                                         val_score_q=dict(zip(["p50", "p99", "p999"], [float(np.quantile(mv_last["score"], q)) for q in (0.5, 0.99, 0.999)]))),
                                                    indent=1, ensure_ascii=False))
         print(f"son pencere skoru: {len(tm_last)} test örneği -> {vd}", file=sys.stderr, flush=True)

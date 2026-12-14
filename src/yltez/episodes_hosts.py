@@ -15,7 +15,9 @@ import pandas as pd
 import pyarrow.parquet as pq
 
 ROOT = pathlib.Path(os.environ.get("YL_DATA", "/data"))
-NETS = {"cic2017": ipaddress.ip_network("192.168.10.0/24"), "cic2018": ipaddress.ip_network("172.31.64.0/18")}
+NETS = {"cic2017": ipaddress.ip_network("192.168.10.0/24"), "cic2018": ipaddress.ip_network("172.31.64.0/18"),
+        "ctu13": ipaddress.ip_network("147.32.0.0/16")}
+DSDIR = {"cic2017": "cic-ids2017", "cic2018": "cse-cic-ids2018", "ctu13": "ctu-13"}  # K69: CTU-13 dış doğrulama
 
 
 def day_key(ds, day):
@@ -26,7 +28,7 @@ def episodes_with_hosts(ds: str, days: list[str], delta: int = 900, attempted: b
     """attempted=True: K17r duyarlılığı (attempted akışlar saldırı; episodes_<ds>_d<Δ>_att.parquet)."""
     e = pd.read_parquet(ROOT / "labels/episodes" / f"episodes_{ds}_d{delta}{'_att' if attempted else ''}.parquet")
     att_cls = ["attack", "attempted"] if attempted else ["attack"]
-    d = "cic-ids2017" if ds == "cic2017" else "cse-cic-ids2018"
+    d = DSDIR[ds]
     out = []
     for day in days:
         ed = e[e["day"] == day_key(ds, day)]

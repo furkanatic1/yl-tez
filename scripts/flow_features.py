@@ -51,8 +51,11 @@ def slen(s):
     return n.where(n > 0)
 
 
+DSDIR = {"cic2017": "cic-ids2017", "cic2018": "cse-cic-ids2018", "ctu13": "ctu-13"}  # K69: CTU-13 dış doğrulama
+
+
 def paths(ds):
-    return "cic-ids2017" if ds == "cic2017" else "cse-cic-ids2018"
+    return DSDIR[ds]
 
 
 def labels(ds, sensor, day, n):
@@ -205,7 +208,7 @@ def nfstream(ds, day, export_delay):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("ds", choices=["cic2017", "cic2018"])
+    ap.add_argument("ds", choices=["cic2017", "cic2018", "ctu13"])
     ap.add_argument("sensor", choices=["zeek", "nfstream"])
     ap.add_argument("day")
     ap.add_argument("--export-delay", choices=["on", "off"], default="on")

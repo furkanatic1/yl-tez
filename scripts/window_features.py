@@ -32,7 +32,9 @@ import pandas as pd
 import pyarrow.parquet as pq
 
 ROOT = pathlib.Path(os.environ.get("YL_DATA", "/data"))
-NETS = {"cic2017": ipaddress.ip_network("192.168.10.0/24"), "cic2018": ipaddress.ip_network("172.31.64.0/18")}
+NETS = {"cic2017": ipaddress.ip_network("192.168.10.0/24"), "cic2018": ipaddress.ip_network("172.31.64.0/18"),
+        "ctu13": ipaddress.ip_network("147.32.0.0/16")}
+DSDIR = {"cic2017": "cic-ids2017", "cic2018": "cse-cic-ids2018", "ctu13": "ctu-13"}  # K69: CTU-13 dış doğrulama
 IGNORE = {"attempted", "background", "unmatched", "uncertain"}
 NEW_HORIZON_MIN = 60
 
@@ -49,7 +51,7 @@ def internal_map(ips, net):
 
 
 def load(ds, sensor, day):
-    d = "cic-ids2017" if ds == "cic2017" else "cse-cic-ids2018"
+    d = DSDIR[ds]
     p = ROOT / f"features/flow/{d}/{sensor}/{day}.parquet"
     names = pq.read_schema(p).names
     base = ["m_kind", "m_t_export", "m_a", "m_b", "m_dport", "m_cls", "m_inferred", "m_keep", "f_noreply"]
@@ -155,23 +157,29 @@ def entropy_rows(C):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("ds", choices=["cic2017", "cic2018"])
+    ap.add_argument("ds", choices=["cic2017", "cic2018", "ctu13"])
     ap.add_argument("sensor", choices=["zeek", "nfstream"])
     ap.add_argument("day")
     ap.add_argument("--W", default="60,300,900")
+    ap.add_argument("--min-out", type=int, default=0,
+                    help="K69: yalnız gün içinde en az bu kadar akış BAŞLATAN iç host için pencere (0 = hepsi; ana protokol)")
     a = ap.parse_args()
     net = NETS[a.ds]
     x = load(a.ds, a.sensor, a.day)
     M, out, inn = per_minute(x, net)
     G = grid(M)
+    n_all = int(G.index.get_level_values("host").nunique())
+    if a.min_out > 0:  # K69 (CTU-13): varlık envanteri = akış başlatan iç IP; yalnız gelen taramayla görünen adresler dışarıda
+        act = out.groupby("host").size()
+        G = G[G.index.get_level_values("host").isin(act[act >= a.min_out].index)]
     gidx = G.index
     first_b = pd.Series(gidx.get_level_values("b"), index=gidx).groupby(level="host").transform("min")
     newm = new_dst_flags(out).reindex(gidx, fill_value=0.0)
-    d = "cic-ids2017" if a.ds == "cic2017" else "cse-cic-ids2018"
+    d = DSDIR[a.ds]
     od = ROOT / f"features/window/{d}/{a.sensor}"
     od.mkdir(parents=True, exist_ok=True)
     rep = dict(ds=a.ds, sensor=a.sensor, day=a.day, hosts=int(gidx.get_level_values("host").nunique()), rows=int(len(gidx)),
-               flows_used=int(len(x)), W={})
+               flows_used=int(len(x)), W={}, min_out=a.min_out, hosts_dropped=n_all - int(gidx.get_level_values("host").nunique()))
     svc_cols = [c for c in G.columns if c.startswith("svc_")]
     for W in [int(w) for w in a.W.split(",")]:
         k = W // 60

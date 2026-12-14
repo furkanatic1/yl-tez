@@ -43,6 +43,8 @@ for _b in ("fold1", "fold2"):  # güvenlik payı duyarlılığı katları (fold1
     for _g in ("_g0", "_g30", "_g120"):
         TEST_DAYS[("cic2018", _b + _g)] = TEST_DAYS[("cic2018", _b)]
     TEST_DAYS[("cic2018", _b + "_nx")] = TEST_DAYS[("cic2018", _b)]  # K65 B7: etiket destekli dışlamasız eğitim
+TEST_DAYS[("ctu13", "s09")] = ["s09"]  # K69: CTU-13 Senaryo 9; eğitim ve test aynı gün (zaman kesimi)
+DSDIR = {"cic2017": "cic-ids2017", "cic2018": "cse-cic-ids2018", "ctu13": "ctu-13"}  # K69: CTU-13 dış doğrulama
 HORIZONS = (60, 300, 900, 3600)
 
 
@@ -50,7 +52,7 @@ def arm_classes(sc, cfg, arm):
     """Etiket koluna göre örnek sınıfları (akış: m_inferred ve m_cls özellik dosyasından; pencere: m_attack_noninf_n)."""
     cls = sc["cls"].astype(object).to_numpy().copy()
     if cfg["context"] == "flow":
-        d = "cic-ids2017" if cfg["ds"] == "cic2017" else "cse-cic-ids2018"
+        d = DSDIR[cfg["ds"]]
         inf = np.zeros(len(sc), dtype=bool)
         for day, g in sc.groupby("day"):
             f = pd.read_parquet(ROOT / f"features/flow/{d}/{cfg['sensor']}/{day}.parquet", columns=["m_inferred"])
@@ -62,7 +64,7 @@ def arm_classes(sc, cfg, arm):
         if arm == "att_attack":
             cls[cls == "attempted"] = "attack"
     elif arm == "noinf":
-        d = "cic-ids2017" if cfg["ds"] == "cic2017" else "cse-cic-ids2018"
+        d = DSDIR[cfg["ds"]]
         for day, g in sc.groupby("day"):
             w = pd.read_parquet(ROOT / f"features/window/{d}/{cfg['sensor']}/{day}_W{cfg['W']}.parquet", columns=["m_attack_noninf_n"])
             ni = w["m_attack_noninf_n"].to_numpy()[g["row"].to_numpy()]
@@ -104,7 +106,7 @@ def windows_touching(w_host, w_end, W, f_host, f_bucket):
 
 def drop_mask(sc, cfg, arm):
     """DROP_ARMS: dışlanacak test örnekleri (True = dışla)."""
-    d = "cic-ids2017" if cfg["ds"] == "cic2017" else "cse-cic-ids2018"
+    d = DSDIR[cfg["ds"]]
     drop = np.zeros(len(sc), dtype=bool)
     for day, g in sc.groupby("day"):
         rows = g["row"].to_numpy()
@@ -173,7 +175,7 @@ def ep_metrics(tt):
 def nodelay_times(sc, cfg):
     """Dışa verme gecikmesi ablasyonu (plan §3, K35): akış örneğinin alarm anı = son paket (m_t_last). Öznitelikler
     gecikmeden bağımsız olduğu için yeniden eğitim gerekmez (yalnız akış bağlamı)."""
-    d = "cic-ids2017" if cfg["ds"] == "cic2017" else "cse-cic-ids2018"
+    d = DSDIR[cfg["ds"]]
     t = sc["t"].to_numpy(float).copy()
     for day, g in sc.groupby("day"):
         f = pq.read_table(ROOT / f"features/flow/{d}/{cfg['sensor']}/{day}.parquet", columns=["m_t_last"]).to_pandas()
