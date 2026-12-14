@@ -394,7 +394,8 @@ def main():
         tm_last.drop(columns=["split"]).to_parquet(vd / "scores_test.parquet", index=False)
         (vd / "config.json").write_text(json.dumps(dict(cfg, scoring="last_step", parent_run=run_id), indent=1))
         (vd / "report.json").write_text(json.dumps(dict(rep, run_id=vid, parent_run=run_id, scoring="last_step", thresholds=thr_last,
-                                                        val_events_per_hour=ev_last, tie_eps=eps_last, test_n=int(len(tm_last))),
+                                                        val_events_per_hour=ev_last, tie_eps=eps_last, test_n=int(len(tm_last)),
+                                                        val_score_q=dict(zip(["p50", "p99", "p999"], [float(np.quantile(mv_last["score"], q)) for q in (0.5, 0.99, 0.999)]))),
                                                    indent=1, ensure_ascii=False))
         print(f"son pencere skoru: {len(tm_last)} test örneği -> {vd}", file=sys.stderr, flush=True)
     if a.mode == "full" and a.test_variants:  # K65 B6: aynı model, ek test kökleri -> kardeş koşu dizinleri
