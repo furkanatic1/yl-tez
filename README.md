@@ -1,7 +1,7 @@
 # Time-aware, explainable unsupervised detection of stealthy network attacks
 
 Code for the M.Sc. thesis and the journal article *Timely detection of post-compromise network behaviour under a
-fixed alert budget: sensor, host-context and detector choices in unsupervised anomaly detection* (manuscript under review) on how the **sensor view** (Zeek vs. NFStream),
+fixed alert budget: sensor, host-context and detector choices in unsupervised anomaly detection* (journal manuscript) on how the **sensor view** (Zeek vs. NFStream),
 the **context** (single flow vs. host time window) and the **detector** (Isolation Forest, ECOD, Dense AE,
 LSTM-AE, max-|z| reference) affect **time-to-detect** of stealthy attacks at a fixed false-alarm budget,
 and whether the resulting alarms can be explained. Anomaly detection is studied as a **complement** to
@@ -52,28 +52,28 @@ events per hour at a validation-calibrated budget of B alarm events/hour/network
 
 ## Reproducing the main results
 
-Order matters: the post-processing stage evaluates with the recalibrated thresholds (`recal.json`, K55), so
-thresholds must be recalibrated after training and before evaluation.
-
 ```bash
 uv sync
-.venv/bin/python -I scripts/run_main.py --dry-run             # job list (174 main runs + sensitivities)
-.venv/bin/python -I scripts/run_main.py --stages main         # 1. training + scoring (resumable; or via the systemd unit)
-.venv/bin/python -I scripts/recalibrate.py '*_main'           # 2. thresholds from validation scores -> recal.json (K55)
-.venv/bin/python -I scripts/run_main.py --stages post         # 3. eval3, stats3, diagnostics, explore3 (+ sensitivities)
+.venv/bin/python -I scripts/run_main.py --dry-run   # job list and the post jobs that would be skipped
+.venv/bin/python -I scripts/run_main.py             # all default stages (resumable; or via the systemd unit)
 .venv/bin/python -m pytest -q tests
 ```
 
-Step 3 is equivalent to running, in this order: `evaluate_runs.py '*_main' --thr-file recal.json --out eval3`,
+The default stages are `main` (174 runs), the planned sensitivities and ablations (`sens_epochs`, `abl_beacon`,
+`abl_W`, `prep`, `lodo`, `xcal`, `xai`, `abl_dport`, `sens_guard`, `abl_L`, `xai_faith`) and `post`. Each post job
+runs only after its prerequisite stage and only if that stage is part of the selected stages; with
+`--stages main,post` the jobs of unselected stages are skipped and listed. `post_eval3` first recalibrates the
+thresholds from the stored validation scores (`recal.json`, K55) and then runs, in this order,
+`evaluate_runs.py '*_main' --thr-file recal.json --out eval3 --summary summary_all.csv --n-chance 200`,
 `stats_main.py --eval-dir eval3 --out stats3`, `diag_results.py`, `tail_sens.py`, `as3_eval.py` and
-`explore_runs.py '*_main' --thr-file recal.json --out explore3` (see the `post` stage in `scripts/run_main.py`).
-The queue does not start a job whose prerequisite stage has a failed job (logged as `BLOKE`), so analyses never run
-on incomplete results; check `results/main/run_main.log` for `HATA`/`BLOKE` lines.
+`explore_runs.py '*_main' --thr-file recal.json --out explore3` (see `scripts/run_main.py`). A job whose prerequisite
+stage has a failed job is not started (logged as `BLOKE`, transitively), so analyses never run on incomplete
+results; check `results/main/run_main.log` for `HATA`/`BLOKE` lines.
 
 ## Reproducing the exploratory analyses of the article
 
 All exploratory analyses are logged in the deviation log (`docs/ANALYSIS_PLAN.md` §12) and use the same budget,
-threshold rule and metrics as the main experiment. They require the main results (steps 1-3 above).
+threshold rule and metrics as the main experiment. They require the results of the default `run_main.py` stages (including `sens_epochs` and `abl_L`).
 
 ```bash
 # K65 phase 1: complementary summaries on existing scores (paired tests at the oracle threshold, x4 training
@@ -95,6 +95,8 @@ bash scripts/run_ctu13.sh s09 all
 .venv/bin/python -u -I scripts/ctu13_diag.py s09
 # host-relative score (B11): CTU-13 + CIC window runs, evaluation and paired comparison
 .venv/bin/python -u -I scripts/run_k65.py --stages k65_hrel,k65_hrel_post,k65_hrel_cmp --workers 2
+# LSTM warm-up / common-support check of the LSTM - dense AE comparison (K71)
+.venv/bin/python -u -I scripts/check_common_support.py
 # oracle-threshold diagnostic (non-monotone FA count; see deviation log)
 .venv/bin/python -u -I scripts/check_oracle.py 'cic*_main' --explore-dir explore3 --thr-file recal.json
 ```

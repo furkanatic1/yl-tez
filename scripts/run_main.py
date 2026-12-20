@@ -148,7 +148,8 @@ def ext_jobs(stage):
               cjob("post_verify", [py("verify_evaluator.py", "--pattern", "*_s11_main")], "post", after=("main",), est=60,
                    heavy=False),
               # K59: ana değerlendirmenin düzeltilmiş test süresiyle yenilenmesi (eval3, stats3, explore3; AS3, hafıza payı)
-              cjob("post_eval3", [ev4("*_main", "eval3", "--thr-file", "recal.json", "--n-chance", "200"),
+              cjob("post_eval3", [py("recalibrate.py", "*_main", "--skip-done"),             # K55 eşikleri (recal.json)
+                                  ev4("*_main", "eval3", "--thr-file", "recal.json", "--n-chance", "200"),
                                   py("stats_main.py", "--eval-dir", "eval3", "--out", "stats3"),
                                   py("diag_results.py", "--eval-dir", "eval3", "--out", "stats3"),
                                   py("tail_sens.py"),
@@ -238,12 +239,16 @@ class Runner:
     def take(self):
         blocked = []
         with self.lock:
-            for j in [x for x in self.pending if any(st in self.failed for st in x.get("after", ()))]:
-                self.pending.remove(j)                      # bağımlı olduğu aşamada HATA var -> iş çalıştırılmaz
-                self.left[j["stage"]] -= 1
-                self.failed.add(j["stage"])
-                self.n_err += 1
-                blocked.append(j)
+            changed = True
+            while changed:                                   # zincirleme: bloke edilen işin aşaması da "hatalı" sayılır
+                changed = False
+                for j in [x for x in self.pending if set(x.get("after", ())) & self.failed]:
+                    self.pending.remove(j)
+                    self.left[j["stage"]] -= 1
+                    self.failed.add(j["stage"])
+                    self.n_err += 1
+                    blocked.append((j, sorted(set(j["after"]) & self.failed)))
+                    changed = True
             res = None
             for i, j in enumerate(self.pending):
                 if j["heavy"] and self.heavy_busy:
@@ -256,8 +261,8 @@ class Runner:
                 break
             if res is None:
                 res = (None, len(self.pending))
-        for j in blocked:
-            self.log(f"BLOKE {j['id']} (bağımlı aşamada hata: {sorted(set(j['after']) & self.failed)})")
+        for j, why in blocked:
+            self.log(f"BLOKE {j['id']} (bağımlı aşamada hata: {why})")
         return res
 
     def worker(self):
@@ -283,25 +288,27 @@ class Runner:
                         self.procs.discard(p)
             except Exception as e:  # noqa: BLE001 — bir işin hatası kuyruğu durdurmasın
                 self.log(f"İSTİSNA {j['id']}: {e!r}")
-            finally:
-                with self.lock:
-                    if j["heavy"]:
-                        self.heavy_busy = False
-                    self.left[j["stage"]] -= 1
             if "cmd" in j and rc == 0 and not self.stop:
                 (OUT / "post_done").mkdir(parents=True, exist_ok=True)
                 (OUT / "post_done" / j["id"]).write_text(time.strftime("%Y-%m-%d %H:%M:%S"))
+            ok = rc == 0 and not self.stop and done(j["id"])
+            with self.lock:                                  # tamamlanma ve hata durumu AYNI kilit içinde güncellenir
+                if j["heavy"]:
+                    self.heavy_busy = False
+                if not ok and not self.stop:
+                    self.failed.add(j["stage"])             # bu aşamaya bağlı işler çalıştırılmaz (eksik sonuçla analiz olmasın)
+                self.left[j["stage"]] -= 1
+                if ok:
+                    self.n_ok += 1
+                elif not self.stop:
+                    self.n_err += 1
             dur = (time.time() - t0) / 60
             if self.stop:
                 self.log(f"DURDU {j['id']} (rc={rc}, {dur:.1f} dk)")
                 return
-            if rc == 0 and done(j["id"]):
-                self.n_ok += 1
+            if ok:
                 self.log(f"OK    {j['id']} ({dur:.1f} dk)")
             else:
-                self.n_err += 1
-                with self.lock:
-                    self.failed.add(j["stage"])             # bu aşamaya bağlı işler çalıştırılmaz (eksik sonuçla analiz olmasın)
                 self.log(f"HATA  {j['id']} (rc={rc}, {dur:.1f} dk) -> logs/{j['id']}.log")
 
     def terminate(self, *_):
@@ -335,7 +342,10 @@ def main():
         # değerlendirme işleri bağlı oldukları aşamanın hemen arkasına (sonuçlar kuyruk bitmeden çıksın)
         ready = [j for j in post if j["after"] <= seen and j not in jobs]
         jobs += ready
-    jobs += [j for j in post if j not in jobs]
+    skipped = [j for j in post if j not in jobs and not j["after"] <= set(stages)]
+    jobs += [j for j in post if j not in jobs and j not in skipped]
+    if skipped:
+        print("atlandı (ön koşul aşaması seçilmedi): " + ", ".join(f"{j['id']}<-{sorted(j['after'])}" for j in skipped))
     todo = [j for j in jobs if not done(j["id"])]
     tot = sum(j["est"] for j in todo)
     print(f"iş: {len(jobs)} toplam, {len(jobs) - len(todo)} tamam, {len(todo)} kalan; "
