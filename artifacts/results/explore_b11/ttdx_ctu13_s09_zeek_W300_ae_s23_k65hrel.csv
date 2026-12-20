@@ -1,0 +1,11 @@
+ep_id,detected,ttd,span,arm,budget,variant,group,subject,day,n_hosts
+s09|Botnet|147.32.84.165|1,False,inf,10403.902303934097,main,5.0,oracle,Botnet,147.32.84.165,s09,1
+s09|Botnet|147.32.84.191|1,True,4480.0,9173.849948883057,main,5.0,oracle,Botnet,147.32.84.191,s09,1
+s09|Botnet|147.32.84.192|1,False,inf,8859.903264045715,main,5.0,oracle,Botnet,147.32.84.192,s09,1
+s09|Botnet|147.32.84.193|1,True,3075.0,8561.993312835693,main,5.0,oracle,Botnet,147.32.84.193,s09,1
+s09|Botnet|147.32.84.204|1,False,inf,8442.418166160583,main,5.0,oracle,Botnet,147.32.84.204,s09,1
+s09|Botnet|147.32.84.205|1,True,8282.0,8403.672992944717,main,5.0,oracle,Botnet,147.32.84.205,s09,1
+s09|Botnet|147.32.84.206|1,False,inf,8248.219587087631,main,5.0,oracle,Botnet,147.32.84.206,s09,1
+s09|Botnet|147.32.84.207|1,False,inf,8126.8991549015045,main,5.0,oracle,Botnet,147.32.84.207,s09,1
+s09|Botnet|147.32.84.208|1,False,inf,8035.257641792297,main,5.0,oracle,Botnet,147.32.84.208,s09,1
+s09|Botnet|147.32.84.209|1,True,4506.0,7989.022936820984,main,5.0,oracle,Botnet,147.32.84.209,s09,1

@@ -144,8 +144,9 @@ def ext_jobs(stage):
                                       "--skip-done", *x)  # dört etiket kolu
         J += [cjob("post_h100", [py("recalibrate.py", "*_main", "--per100", "5", "--skip-done"),
                                  ev("*_main", "eval2_h100", "--thr-file", "recal_h100.json", "--n-chance", "0"),
-                                 py("stats_main.py", "--eval-dir", "eval2_h100", "--out", "stats2_h100")], "post", est=90),
-              cjob("post_verify", [py("verify_evaluator.py", "--pattern", "*_s11_main")], "post", est=60, heavy=False),
+                                 py("stats_main.py", "--eval-dir", "eval2_h100", "--out", "stats2_h100")], "post", after=("main",), est=90),
+              cjob("post_verify", [py("verify_evaluator.py", "--pattern", "*_s11_main")], "post", after=("main",), est=60,
+                   heavy=False),
               # K59: ana değerlendirmenin düzeltilmiş test süresiyle yenilenmesi (eval3, stats3, explore3; AS3, hafıza payı)
               cjob("post_eval3", [ev4("*_main", "eval3", "--thr-file", "recal.json", "--n-chance", "200"),
                                   py("stats_main.py", "--eval-dir", "eval3", "--out", "stats3"),
@@ -154,7 +155,7 @@ def ext_jobs(stage):
                                   py("as3_eval.py"),
                                   py("explore_runs.py", "*_main", "--thr-file", "recal.json", "--out", "explore3",
                                      "--summary", "explore_all.csv", "--skip-done"),
-                                  py("explore_summary.py", "explore3")], "post", est=600),
+                                  py("explore_summary.py", "explore3")], "post", after=("main",), est=600),
               cjob("post_lodo", [ev("cic2018_lodo_*_lodo", "eval_lodo", "--n-chance", "200")], "post", after=("lodo",), est=60),
               cjob("post_xcal", [ev("cic2018_xcal_*_xcal", "eval_xcal_val", "--n-chance", "0"),
                                  ev("cic2018_xcal_*_xcal", "eval_xcal_cal", "--n-chance", "0", "--thr-file", "cal.json")],
@@ -213,6 +214,7 @@ def done(rid):
 
 class Runner:
     def __init__(self, jobs, workers):
+        self.failed = set()
         self.pending = list(jobs)
         self.left = {}
         for j in jobs:
@@ -234,7 +236,15 @@ class Runner:
             pass
 
     def take(self):
+        blocked = []
         with self.lock:
+            for j in [x for x in self.pending if any(st in self.failed for st in x.get("after", ()))]:
+                self.pending.remove(j)                      # bağımlı olduğu aşamada HATA var -> iş çalıştırılmaz
+                self.left[j["stage"]] -= 1
+                self.failed.add(j["stage"])
+                self.n_err += 1
+                blocked.append(j)
+            res = None
             for i, j in enumerate(self.pending):
                 if j["heavy"] and self.heavy_busy:
                     continue
@@ -242,8 +252,13 @@ class Runner:
                     continue  # bağımlı olduğu aşama(lar) bitmedi
                 if j["heavy"]:
                     self.heavy_busy = True
-                return self.pending.pop(i), 0
-            return None, len(self.pending)
+                res = (self.pending.pop(i), 0)
+                break
+            if res is None:
+                res = (None, len(self.pending))
+        for j in blocked:
+            self.log(f"BLOKE {j['id']} (bağımlı aşamada hata: {sorted(set(j['after']) & self.failed)})")
+        return res
 
     def worker(self):
         while not self.stop:
@@ -285,6 +300,8 @@ class Runner:
                 self.log(f"OK    {j['id']} ({dur:.1f} dk)")
             else:
                 self.n_err += 1
+                with self.lock:
+                    self.failed.add(j["stage"])             # bu aşamaya bağlı işler çalıştırılmaz (eksik sonuçla analiz olmasın)
                 self.log(f"HATA  {j['id']} (rc={rc}, {dur:.1f} dk) -> logs/{j['id']}.log")
 
     def terminate(self, *_):

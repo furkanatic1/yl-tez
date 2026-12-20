@@ -4,3 +4,5 @@ __pycache__/
 *.log
 *.tmp
 .ipynb_checkpoints/
+artifacts.tmp/
+artifacts.prev/

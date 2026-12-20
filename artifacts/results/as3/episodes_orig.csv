@@ -1,0 +1,27 @@
+ep_id,day,group,subject,t0,t_end,n_hosts,n_flows
+orig|Tuesday-WorkingHours|FTP-Patator|192.168.10.50|1,Tuesday-WorkingHours,FTP-Patator,192.168.10.50,1499170672.838272,1499175008.726161,1,3991
+orig|Tuesday-WorkingHours|SSH-Patator|192.168.10.50|1,Tuesday-WorkingHours,SSH-Patator,192.168.10.50,1499188141.049616,1499191886.102877,1,2978
+orig|Wednesday-workingHours|DoS GoldenEye|192.168.10.50|1,Wednesday-workingHours,DoS GoldenEye,192.168.10.50,1499263803.231753,1499264408.9157178,1,7620
+orig|Wednesday-workingHours|DoS Hulk|192.168.10.50|1,Wednesday-workingHours,DoS Hulk,192.168.10.50,1499262203.194704,1499263641.328058,1,163208
+orig|Wednesday-workingHours|DoS Slowhttptest|192.168.10.50|1,Wednesday-workingHours,DoS Slowhttptest,192.168.10.50,1499260537.936806,1499261869.331517,1,16053
+orig|Wednesday-workingHours|DoS slowloris|192.168.10.50|1,Wednesday-workingHours,DoS slowloris,192.168.10.50,1499256060.533403,1499256065.5354528,1,1
+orig|Wednesday-workingHours|DoS slowloris|192.168.10.50|2,Wednesday-workingHours,DoS slowloris,192.168.10.50,1499258926.211817,1499260262.609409,1,3873
+orig|Wednesday-workingHours|DoS slowloris|192.168.10.50|3,Wednesday-workingHours,DoS slowloris,192.168.10.50,1499275478.509958,1499275501.3551478,1,3
+orig|Wednesday-workingHours|Heartbleed|192.168.10.51|1,Wednesday-workingHours,Heartbleed,192.168.10.51,1499278335.650811,1499279563.294455,1,1
+orig|Thursday-WorkingHours|Infiltration|192.168.10.8|1,Thursday-WorkingHours,Infiltration,192.168.10.8,1499361542.54721,1499362988.40047,1,21
+orig|Thursday-WorkingHours|Infiltration|192.168.10.8|2,Thursday-WorkingHours,Infiltration,192.168.10.8,1499364265.514724,1499366769.364731,1,1
+orig|Thursday-WorkingHours|Web Attack – Brute Force|192.168.10.50|1,Thursday-WorkingHours,Web Attack – Brute Force,192.168.10.50,1499343354.880049,1499346011.621771,1,1364
+orig|Thursday-WorkingHours|Web Attack – Sql Injection|192.168.10.50|1,Thursday-WorkingHours,Web Attack – Sql Injection,192.168.10.50,1499348407.419016,1499348575.320175,1,12
+orig|Thursday-WorkingHours|Web Attack – XSS|192.168.10.50|1,Thursday-WorkingHours,Web Attack – XSS,192.168.10.50,1499346935.283859,1499348152.286201,1,631
+orig|Friday-WorkingHours|Bot|192.168.10.12|1,Friday-WorkingHours,Bot,192.168.10.12,1499430853.863597,1499430914.066345,1,1
+orig|Friday-WorkingHours|Bot|192.168.10.14|1,Friday-WorkingHours,Bot,192.168.10.14,1499433868.810551,1499443174.263111,1,349
+orig|Friday-WorkingHours|Bot|192.168.10.15|1,Friday-WorkingHours,Bot,192.168.10.15,1499432814.961923,1499443191.0069818,1,640
+orig|Friday-WorkingHours|Bot|192.168.10.17|1,Friday-WorkingHours,Bot,192.168.10.17,1499437240.224032,1499437301.2280529,1,1
+orig|Friday-WorkingHours|Bot|192.168.10.5|1,Friday-WorkingHours,Bot,192.168.10.5,1499434140.680025,1499443175.05444,1,319
+orig|Friday-WorkingHours|Bot|192.168.10.8|1,Friday-WorkingHours,Bot,192.168.10.8,1499434570.919848,1499443193.403125,1,537
+orig|Friday-WorkingHours|Bot|192.168.10.9|1,Friday-WorkingHours,Bot,192.168.10.9,1499432653.990571,1499443175.5335019,1,361
+orig|Friday-WorkingHours|DDoS|192.168.10.50|1,Friday-WorkingHours,DDoS,192.168.10.50,1499453791.796937,1499454972.205144,1,92163
+orig|Friday-WorkingHours|PortScan|172.16.0.1|1,Friday-WorkingHours,PortScan,172.16.0.1,1499450094.627932,1499450094.627932,2,1
+orig|Friday-WorkingHours|PortScan|192.168.10.50|1,Friday-WorkingHours,PortScan,192.168.10.50,1499443533.754382,1499443565.7626982,1,4
+orig|Friday-WorkingHours|PortScan|192.168.10.50|2,Friday-WorkingHours,PortScan,192.168.10.50,1499446321.768547,1499447764.097686,1,345
+orig|Friday-WorkingHours|PortScan|192.168.10.50|3,Friday-WorkingHours,PortScan,192.168.10.50,1499449872.347477,1499451841.698511,1,158761

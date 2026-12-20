@@ -1,8 +1,7 @@
 # Time-aware, explainable unsupervised detection of stealthy network attacks
 
 Code for the M.Sc. thesis and the journal article *Timely detection of post-compromise network behaviour under a
-fixed alert budget: sensor, host-context and detector choices in unsupervised anomaly detection* (submitted to
-Computer Networks) on how the **sensor view** (Zeek vs. NFStream),
+fixed alert budget: sensor, host-context and detector choices in unsupervised anomaly detection* (manuscript under review) on how the **sensor view** (Zeek vs. NFStream),
 the **context** (single flow vs. host time window) and the **detector** (Isolation Forest, ECOD, Dense AE,
 LSTM-AE, max-|z| reference) affect **time-to-detect** of stealthy attacks at a fixed false-alarm budget,
 and whether the resulting alarms can be explained. Anomaly detection is studied as a **complement** to
@@ -53,24 +52,42 @@ events per hour at a validation-calibrated budget of B alarm events/hour/network
 
 ## Reproducing the main results
 
+Order matters: the post-processing stage evaluates with the recalibrated thresholds (`recal.json`, K55), so
+thresholds must be recalibrated after training and before evaluation.
+
 ```bash
 uv sync
-.venv/bin/python -I scripts/run_main.py --dry-run           # job list (174 main runs + sensitivities)
-.venv/bin/python -I scripts/run_main.py --stages main,post   # resumable; or via the systemd unit
-.venv/bin/python -I scripts/recalibrate.py '*_main'
-.venv/bin/python -I scripts/evaluate_runs.py '*_main' --thr-file recal.json --out eval3 --summary summary_all.csv
-.venv/bin/python -I scripts/stats_main.py --eval-dir eval3 --out stats3
+.venv/bin/python -I scripts/run_main.py --dry-run             # job list (174 main runs + sensitivities)
+.venv/bin/python -I scripts/run_main.py --stages main         # 1. training + scoring (resumable; or via the systemd unit)
+.venv/bin/python -I scripts/recalibrate.py '*_main'           # 2. thresholds from validation scores -> recal.json (K55)
+.venv/bin/python -I scripts/run_main.py --stages post         # 3. eval3, stats3, diagnostics, explore3 (+ sensitivities)
 .venv/bin/python -m pytest -q tests
 ```
+
+Step 3 is equivalent to running, in this order: `evaluate_runs.py '*_main' --thr-file recal.json --out eval3`,
+`stats_main.py --eval-dir eval3 --out stats3`, `diag_results.py`, `tail_sens.py`, `as3_eval.py` and
+`explore_runs.py '*_main' --thr-file recal.json --out explore3` (see the `post` stage in `scripts/run_main.py`).
+The queue does not start a job whose prerequisite stage has a failed job (logged as `BLOKE`), so analyses never run
+on incomplete results; check `results/main/run_main.log` for `HATA`/`BLOKE` lines.
 
 ## Reproducing the exploratory analyses of the article
 
 All exploratory analyses are logged in the deviation log (`docs/ANALYSIS_PLAN.md` §12) and use the same budget,
-threshold rule and metrics as the main experiment.
+threshold rule and metrics as the main experiment. They require the main results (steps 1-3 above).
 
 ```bash
-# phase 1-2 and peer-review package (oracle tests, thinning, rules, sequence-input AE, common features,
-# uncleaned training, last-window score, Deep SVDD, consistent FA scope, AMOC)
+# K65 phase 1: complementary summaries on existing scores (paired tests at the oracle threshold, x4 training
+# budget, effect sizes and sign-flip tests, tau and seed sensitivity, LSTM length by validation loss, telemetry,
+# alarm-class breakdown); logs in results/k65/logs/
+bash ops/k65_faz1.sh
+# other exploratory analyses on existing scores (K53/K58/K63): rolling recalibration, pre-attack negative control,
+# episode manifest, cost table
+.venv/bin/python -u -I scripts/rolling_recal.py '*_main'
+.venv/bin/python -I scripts/neg_control.py '*_main' --thr-file recal.json
+.venv/bin/python -I scripts/episode_manifest.py
+.venv/bin/python -I scripts/cost_table.py
+# K65 phase 2 and peer-review package (thinning, rules, sequence-input AE, common features, uncleaned training,
+# last-window score, Deep SVDD, consistent FA scope, AMOC); new training runs
 .venv/bin/python -u -I scripts/run_k65.py --dry-run
 .venv/bin/python -u -I scripts/run_k65.py --workers 2
 # CTU-13 scenario 9 external validation (data under $YL_DATA/raw/ctu13/s09/)
@@ -78,19 +95,21 @@ bash scripts/run_ctu13.sh s09 all
 .venv/bin/python -u -I scripts/ctu13_diag.py s09
 # host-relative score (B11): CTU-13 + CIC window runs, evaluation and paired comparison
 .venv/bin/python -u -I scripts/run_k65.py --stages k65_hrel,k65_hrel_post,k65_hrel_cmp --workers 2
+# oracle-threshold diagnostic (non-monotone FA count; see deviation log)
+.venv/bin/python -u -I scripts/check_oracle.py 'cic*_main' --explore-dir explore3 --thr-file recal.json
 ```
 
-Outputs: `results/k65q/` (queue log), `results/eval_k65`, `results/explore_k65`, `results/ctu13/`,
+Outputs: `results/k65/`, `results/k65q/` (queue log), `results/eval_k65`, `results/explore_k65`, `results/ctu13/`,
 `results/b11/`. Synthetic end-to-end test generators (no real data) are kept outside the repository.
 
 ## Derived artefacts (`artifacts/`)
 
 Small, text-based outputs needed to check the reported numbers without re-running the pipeline
-(written by `scripts/export_artifacts.py`; about 56 MB):
+(written by `scripts/export_artifacts.py`):
 
 | Folder | Content |
 |---|---|
-| `artifacts/results/` | evaluation, statistics and exploratory outputs (per-episode time to detection, FA/hour, chance controls, hypothesis tests, sensitivity analyses, CTU-13, host-relative score, XAI summaries) as CSV/JSON |
+| `artifacts/results/` | evaluation, statistics and exploratory outputs as CSV/JSON: per-episode time to detection for every run and variant (`ttd_*.csv`, `ttdx_*.csv`; enough to recompute the paired tests, bootstrap intervals and Holm correction), FA/hour, chance controls, hypothesis tests, sensitivity analyses, CTU-13, host-relative score, XAI summaries |
 | `artifacts/runs/<run_id>/` | per-run configuration (`config.json`), calibrated thresholds (`recal*.json`) and run report (`report.json`); model scores are not included |
 | `artifacts/labels/` | attack episodes (CIC-IDS-2017, CSE-CIC-IDS2018) and CTU-13 episode/bot tables |
 | `artifacts/splits/` | split definitions that fit the size limit |
@@ -100,8 +119,8 @@ flow features, flow-level transferred labels, per-record split assignments and m
 
 ## Citation
 
-See `CITATION.cff`. Archived releases of this repository (code and derived artefacts) are available on Zenodo
-(DOI in the article and on the release page).
+See `CITATION.cff`. Tagged releases of this repository (code and derived artefacts) are archived on Zenodo;
+the DOI of the release used in the article is given in the article and on the GitHub release page.
 
 ## Security notes
 

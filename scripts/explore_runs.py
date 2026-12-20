@@ -56,7 +56,9 @@ def false_events(sub, thr, eps, refractory):
 
 
 def oracle_threshold(sub, eps, hours, budget, refractory):
-    """Testte gerçekleşen yanlış alarm olayı/saat <= budget olan en küçük eşik (aday: en yüksek TOPK skor)."""
+    """Testte gerçekleşen yanlış alarm olayı/saat <= budget olan en küçük eşik (aday: en yüksek TOPK skor).
+    Not (K70): ikili arama FA sayısının eşikle monoton olduğunu varsayar; bekleme süreli olay birleştirme bunu bozabilir.
+    Etki scripts/check_oracle.py ile ölçüldü (174 koşu: daha düşük uygun eşik 1 koşuda; tespit değişmez, RMST60 <= 1 dk)."""
     cand = np.unique(sub["score"].to_numpy())
     lo, hi = 0, len(cand) - 1
 
