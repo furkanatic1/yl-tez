@@ -1,0 +1,54 @@
+{
+ "run_id": "cic2018_fold2_zeek_flow_ecod_s11",
+ "mode": "pilot",
+ "train_n": 1000000,
+ "val_n": 1978255,
+ "d_features": 123,
+ "dropped_cols": [
+  "f_dns_q_txt",
+  "f_h_oC",
+  "f_h_oI",
+  "f_h_rc",
+  "f_h_ri",
+  "f_h_rq",
+  "f_h_rs",
+  "f_ssh_auth_attempts",
+  "f_ssh_auth_success",
+  "f_ssh_n",
+  "f_ssl_n",
+  "f_weird",
+  "f_weird_n"
+ ],
+ "presence_cols": [
+  "f_dns_q_txt",
+  "f_ssl_n",
+  "f_ssh_auth_attempts",
+  "f_ssh_auth_success",
+  "f_ssh_n",
+  "f_weird",
+  "f_weird_n"
+ ],
+ "val_hours": 10.0,
+ "thresholds": {
+  "1.0": 118.89951529487217,
+  "5.0": 101.46188059661183,
+  "20.0": 85.01837209768071
+ },
+ "val_events_per_hour": {
+  "1.0": 1.0,
+  "5.0": 5.0,
+  "20.0": 20.0
+ },
+ "t_load_s": 172.7,
+ "t_fit_s": 25.4,
+ "t_score_val_s": 105.3,
+ "score_val_per_s": 18792,
+ "peak_rss_mb": 36685,
+ "epochs_run": null,
+ "tie_eps": 1.0314461784490015e-07,
+ "val_score_q": {
+  "p50": 32.21478291788353,
+  "p99": 62.80903749033202,
+  "p999": 74.77871314817135
+ }
+}

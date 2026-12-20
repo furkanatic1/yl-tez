@@ -1,0 +1,49 @@
+{
+ "run_id": "cic2018_fold2_nfstream_W300_if_s11_k65hrel__hrel",
+ "mode": "full",
+ "train_n": 348061,
+ "val_n": 65151,
+ "d_features": 37,
+ "dropped_cols": [],
+ "presence_cols": [],
+ "val_hours": 3.75,
+ "thresholds": {
+  "1.0": 4.658598361647253,
+  "5.0": 4.327294327695375,
+  "20.0": 3.4569840942704384
+ },
+ "val_events_per_hour": {
+  "1.0": 0.8,
+  "5.0": 4.8,
+  "20.0": 20.0
+ },
+ "t_load_s": 4.9,
+ "t_fit_s": 2.1,
+ "t_score_val_s": 1.2,
+ "score_val_per_s": 52933,
+ "peak_rss_mb": 977,
+ "epochs_run": null,
+ "max_epochs": null,
+ "patience": null,
+ "mkl_instructions": "SSE4_2",
+ "torch_version": null,
+ "val_loss_history": null,
+ "tie_eps": 1.3262066223643139e-08,
+ "val_score_q": {
+  "p50": 0.03156042959872798,
+  "p99": 2.4217286914829197,
+  "p999": 3.628348012024584
+ },
+ "test_n": 236325,
+ "t_test_s": 7.3,
+ "peak_rss_mb_total": 977,
+ "parent_run": "cic2018_fold2_nfstream_W300_if_s11_k65hrel",
+ "scoring": "host_relative",
+ "host_rel": {
+  "gmed": 0.43426483553986267,
+  "gmad": 0.034347671233371166,
+  "delta": 0.027530085369148118,
+  "n_hosts": 451,
+  "n_pooled": 0
+ }
+}

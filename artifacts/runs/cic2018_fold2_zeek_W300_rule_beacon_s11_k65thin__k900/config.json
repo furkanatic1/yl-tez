@@ -1,0 +1,34 @@
+{
+ "ds": "cic2018",
+ "fold": "fold2",
+ "sensor": "zeek",
+ "context": "window",
+ "det": "rule_beacon",
+ "W": 300,
+ "L": 30,
+ "seed": 11,
+ "beacon": "ext",
+ "mode": "full",
+ "tag": "k65thin",
+ "epochs": 50,
+ "patience": 5,
+ "dport": false,
+ "xai": false,
+ "common": false,
+ "test_variants": "k0=/data/k65/thin/k0,k60=/data/k65/thin/k60,k300=/data/k65/thin/k300,k900=/data/k65/thin/k900,j300=/data/k65/thin/j300",
+ "budgets": [
+  1.0,
+  5.0,
+  20.0
+ ],
+ "refractory": 300.0,
+ "train_cap": 1000000,
+ "prep": {
+  "top_k": 20,
+  "nan_max": 0.95,
+  "clip": 10.0
+ },
+ "test_variant": "k900",
+ "test_root": "/data/k65/thin/k900",
+ "parent_run": "cic2018_fold2_zeek_W300_rule_beacon_s11_k65thin"
+}

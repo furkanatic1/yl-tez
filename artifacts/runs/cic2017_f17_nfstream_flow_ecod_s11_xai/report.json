@@ -1,0 +1,44 @@
+{
+ "run_id": "cic2017_f17_nfstream_flow_ecod_s11_xai",
+ "mode": "full",
+ "train_n": 283628,
+ "val_n": 74706,
+ "d_features": 110,
+ "dropped_cols": [
+  "f_bidirectional_urg_packets",
+  "f_dst2src_urg_packets",
+  "f_src2dst_urg_packets"
+ ],
+ "presence_cols": [],
+ "val_hours": 2.0,
+ "thresholds": {
+  "1.0": 187.63706872993976,
+  "5.0": 175.21771307973927,
+  "20.0": 158.41381777335909
+ },
+ "val_events_per_hour": {
+  "1.0": 1.0,
+  "5.0": 5.0,
+  "20.0": 20.0
+ },
+ "t_load_s": 8.1,
+ "t_fit_s": 5.0,
+ "t_score_val_s": 3.0,
+ "score_val_per_s": 24931,
+ "peak_rss_mb": 1632,
+ "epochs_run": null,
+ "max_epochs": null,
+ "patience": null,
+ "mkl_instructions": "SSE4_2",
+ "torch_version": null,
+ "val_loss_history": null,
+ "tie_eps": 1.7822683560199273e-07,
+ "val_score_q": {
+  "p50": 41.06019510655436,
+  "p99": 126.99510866268338,
+  "p999": 154.9767458933286
+ },
+ "test_n": 1525225,
+ "t_test_s": 68.4,
+ "peak_rss_mb_total": 11066
+}

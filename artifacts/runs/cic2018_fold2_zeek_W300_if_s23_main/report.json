@@ -1,0 +1,40 @@
+{
+ "run_id": "cic2018_fold2_zeek_W300_if_s23_main",
+ "mode": "full",
+ "train_n": 351959,
+ "val_n": 65248,
+ "d_features": 41,
+ "dropped_cols": [],
+ "presence_cols": [],
+ "val_hours": 9.0,
+ "thresholds": {
+  "1.0": 0.6803408025384908,
+  "5.0": 0.6588914041442012,
+  "20.0": 0.6321395255067815
+ },
+ "val_events_per_hour": {
+  "1.0": 1.0,
+  "5.0": 5.0,
+  "20.0": 20.0
+ },
+ "t_load_s": 5.1,
+ "t_fit_s": 2.1,
+ "t_score_val_s": 1.2,
+ "score_val_per_s": 56076,
+ "peak_rss_mb": 1035,
+ "epochs_run": null,
+ "max_epochs": null,
+ "patience": null,
+ "mkl_instructions": "SSE4_2",
+ "torch_version": null,
+ "val_loss_history": null,
+ "tie_eps": 3.2833547666179177e-10,
+ "val_score_q": {
+  "p50": 0.4247607712066852,
+  "p99": 0.6274650318923145,
+  "p999": 0.676961666480317
+ },
+ "test_n": 238372,
+ "t_test_s": 7.0,
+ "peak_rss_mb_total": 1035
+}

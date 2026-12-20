@@ -1,0 +1,539 @@
+{
+ "flows": 2625792,
+ "t_first_local": "12:01:01",
+ "t_last_local": "17:12:13",
+ "cls": {
+  "benign": 2488221,
+  "attack": 111071,
+  "uncertain": 26500
+ },
+ "family": {
+  "background": 2457944,
+  "Neris": 111071,
+  "normal": 29924,
+  "bot_internal_or_inbound": 26500,
+  "bot_pre": 352,
+  "bot_post_stop": 1
+ },
+ "internal_ips": {
+  "total": 1160,
+  "as_originator": 975,
+  "as_responder_only": 185
+ },
+ "episodes": [
+  {
+   "day": "s09",
+   "group": "Botnet",
+   "subject": "147.32.84.165",
+   "episode": 1,
+   "start": 1313583848.0,
+   "end": 1313593891.902304,
+   "n_flows": 10998,
+   "first_attack_s": 12.192815065383911,
+   "max_gap_s": 17.885768175125122,
+   "start_local": "14:24:08",
+   "end_local": "17:11:31"
+  },
+  {
+   "day": "s09",
+   "group": "Botnet",
+   "subject": "147.32.84.191",
+   "episode": 1,
+   "start": 1313585000.0,
+   "end": 1313593813.849949,
+   "n_flows": 9582,
+   "first_attack_s": 8.303793907165527,
+   "max_gap_s": 17.22508406639099,
+   "start_local": "14:43:20",
+   "end_local": "17:10:13"
+  },
+  {
+   "day": "s09",
+   "group": "Botnet",
+   "subject": "147.32.84.192",
+   "episode": 1,
+   "start": 1313585300.0,
+   "end": 1313593799.903264,
+   "n_flows": 14405,
+   "first_attack_s": 13.488730907440186,
+   "max_gap_s": 17.725064992904663,
+   "start_local": "14:48:20",
+   "end_local": "17:09:59"
+  },
+  {
+   "day": "s09",
+   "group": "Botnet",
+   "subject": "147.32.84.193",
+   "episode": 1,
+   "start": 1313585685.0,
+   "end": 1313593886.9933128,
+   "n_flows": 9132,
+   "first_attack_s": 12.678329944610596,
+   "max_gap_s": 14.62122392654419,
+   "start_local": "14:54:45",
+   "end_local": "17:11:26"
+  },
+  {
+   "day": "s09",
+   "group": "Botnet",
+   "subject": "147.32.84.204",
+   "episode": 1,
+   "start": 1313585767.0,
+   "end": 1313593849.4181662,
+   "n_flows": 13516,
+   "first_attack_s": 11.244476079940796,
+   "max_gap_s": 13.71930480003357,
+   "start_local": "14:56:07",
+   "end_local": "17:10:49"
+  },
+  {
+   "day": "s09",
+   "group": "Botnet",
+   "subject": "147.32.84.205",
+   "episode": 1,
+   "start": 1313585878.0,
+   "end": 1313593921.672993,
+   "n_flows": 9087,
+   "first_attack_s": 11.761305093765259,
+   "max_gap_s": 17.42502188682556,
+   "start_local": "14:57:58",
+   "end_local": "17:12:01"
+  },
+  {
+   "day": "s09",
+   "group": "Botnet",
+   "subject": "147.32.84.206",
+   "episode": 1,
+   "start": 1313586042.0,
+   "end": 1313593930.219587,
+   "n_flows": 8650,
+   "first_attack_s": 11.766606092453003,
+   "max_gap_s": 17.724921941757202,
+   "start_local": "15:00:42",
+   "end_local": "17:12:10"
+  },
+  {
+   "day": "s09",
+   "group": "Botnet",
+   "subject": "147.32.84.207",
+   "episode": 1,
+   "start": 1313586116.0,
+   "end": 1313593882.899155,
+   "n_flows": 8244,
+   "first_attack_s": 11.443408966064453,
+   "max_gap_s": 78.52453708648682,
+   "start_local": "15:01:56",
+   "end_local": "17:11:22"
+  },
+  {
+   "day": "s09",
+   "group": "Botnet",
+   "subject": "147.32.84.208",
+   "episode": 1,
+   "start": 1313586193.0,
+   "end": 1313593868.2576418,
+   "n_flows": 13142,
+   "first_attack_s": 13.475958108901978,
+   "max_gap_s": 109.94481921195984,
+   "start_local": "15:03:13",
+   "end_local": "17:11:08"
+  },
+  {
+   "day": "s09",
+   "group": "Botnet",
+   "subject": "147.32.84.209",
+   "episode": 1,
+   "start": 1313586294.0,
+   "end": 1313593923.0229368,
+   "n_flows": 14315,
+   "first_attack_s": 11.581799030303955,
+   "max_gap_s": 17.72478699684143,
+   "start_local": "15:04:54",
+   "end_local": "17:12:03"
+  }
+ ],
+ "warnings": [],
+ "bots": {
+  "147.32.84.165": {
+   "first_seen_local": "12:28:41",
+   "infection_local": "14:24:08",
+   "flows_per_h_pre": 3.6,
+   "flows_per_h_post": 5554.4,
+   "ext_dst_per_h_pre": 1.6,
+   "ext_dst_per_h_post": 920.6,
+   "smtp_pre": 0,
+   "smtp_post": 7610,
+   "top_dport_post": {
+    "25": 7610,
+    "53": 4403,
+    "6667": 1500,
+    "80": 1244,
+    "65500": 300,
+    "443": 204
+   },
+   "internal_contacts_post": {
+    "147.32.80.9": 4400
+   }
+  },
+  "147.32.84.191": {
+   "first_seen_local": "12:06:34",
+   "infection_local": "14:43:20",
+   "flows_per_h_pre": 3.4,
+   "flows_per_h_post": 4814.8,
+   "ext_dst_per_h_pre": 1.9,
+   "ext_dst_per_h_post": 1245.8,
+   "smtp_pre": 0,
+   "smtp_post": 5816,
+   "top_dport_post": {
+    "25": 5816,
+    "53": 2223,
+    "6667": 1370,
+    "80": 1338,
+    "65500": 531,
+    "443": 411
+   },
+   "internal_contacts_post": {
+    "147.32.80.9": 2225
+   }
+  },
+  "147.32.84.192": {
+   "first_seen_local": "12:31:29",
+   "infection_local": "14:48:20",
+   "flows_per_h_pre": 3.1,
+   "flows_per_h_post": 7140.9,
+   "ext_dst_per_h_pre": 1.3,
+   "ext_dst_per_h_post": 1182.8,
+   "smtp_pre": 0,
+   "smtp_post": 5530,
+   "top_dport_post": {
+    "443": 5768,
+    "25": 5530,
+    "53": 2517,
+    "6667": 1356,
+    "80": 1238,
+    "65500": 397
+   },
+   "internal_contacts_post": {
+    "147.32.80.9": 2511
+   }
+  },
+  "147.32.84.193": {
+   "first_seen_local": "12:32:48",
+   "infection_local": "14:54:45",
+   "flows_per_h_pre": 3.8,
+   "flows_per_h_post": 5128.8,
+   "ext_dst_per_h_pre": 1.7,
+   "ext_dst_per_h_post": 1188.4,
+   "smtp_pre": 0,
+   "smtp_post": 5447,
+   "top_dport_post": {
+    "25": 5447,
+    "53": 2469,
+    "80": 1377,
+    "6667": 1330,
+    "65500": 482,
+    "443": 385
+   },
+   "internal_contacts_post": {
+    "147.32.80.9": 2469
+   }
+  },
+  "147.32.84.204": {
+   "first_seen_local": "12:34:11",
+   "infection_local": "14:56:07",
+   "flows_per_h_pre": 4.7,
+   "flows_per_h_post": 7163.8,
+   "ext_dst_per_h_pre": 2.1,
+   "ext_dst_per_h_post": 1120.1,
+   "smtp_pre": 0,
+   "smtp_post": 5234,
+   "top_dport_post": {
+    "25": 5234,
+    "443": 5135,
+    "53": 2528,
+    "80": 1376,
+    "6667": 1320,
+    "65500": 342
+   },
+   "internal_contacts_post": {
+    "147.32.80.9": 2525
+   }
+  },
+  "147.32.84.205": {
+   "first_seen_local": "12:35:37",
+   "infection_local": "14:57:58",
+   "flows_per_h_pre": 4.6,
+   "flows_per_h_post": 5272.8,
+   "ext_dst_per_h_pre": 2.1,
+   "ext_dst_per_h_post": 1226.3,
+   "smtp_pre": 0,
+   "smtp_post": 5420,
+   "top_dport_post": {
+    "25": 5420,
+    "53": 2562,
+    "80": 1546,
+    "6667": 1325,
+    "65500": 386,
+    "443": 295
+   },
+   "internal_contacts_post": {
+    "147.32.80.9": 2557
+   }
+  },
+  "147.32.84.206": {
+   "first_seen_local": "12:38:18",
+   "infection_local": "15:00:42",
+   "flows_per_h_pre": 4.6,
+   "flows_per_h_post": 5910.5,
+   "ext_dst_per_h_pre": 2.1,
+   "ext_dst_per_h_post": 1018.6,
+   "smtp_pre": 0,
+   "smtp_post": 6132,
+   "top_dport_post": {
+    "25": 6132,
+    "53": 4135,
+    "6667": 1231,
+    "80": 943,
+    "65500": 155,
+    "443": 77
+   },
+   "internal_contacts_post": {
+    "147.32.80.9": 4133
+   }
+  },
+  "147.32.84.207": {
+   "first_seen_local": "12:39:48",
+   "infection_local": "15:01:56",
+   "flows_per_h_pre": 4.6,
+   "flows_per_h_post": 4941.6,
+   "ext_dst_per_h_pre": 2.1,
+   "ext_dst_per_h_post": 1181.5,
+   "smtp_pre": 0,
+   "smtp_post": 5014,
+   "top_dport_post": {
+    "25": 5014,
+    "53": 2342,
+    "6667": 1334,
+    "80": 924,
+    "65500": 509,
+    "443": 358
+   },
+   "internal_contacts_post": {
+    "147.32.80.9": 2342
+   }
+  },
+  "147.32.84.208": {
+   "first_seen_local": "12:41:21",
+   "infection_local": "15:03:13",
+   "flows_per_h_pre": 8.0,
+   "flows_per_h_post": 7374.9,
+   "ext_dst_per_h_pre": 2.5,
+   "ext_dst_per_h_post": 1149.5,
+   "smtp_pre": 0,
+   "smtp_post": 4945,
+   "top_dport_post": {
+    "443": 5377,
+    "25": 4945,
+    "53": 2508,
+    "6667": 1322,
+    "80": 958,
+    "65500": 428
+   },
+   "internal_contacts_post": {
+    "147.32.80.9": 2499
+   }
+  },
+  "147.32.84.209": {
+   "first_seen_local": "12:42:45",
+   "infection_local": "15:04:54",
+   "flows_per_h_pre": 4.6,
+   "flows_per_h_post": 7006.5,
+   "ext_dst_per_h_pre": 2.1,
+   "ext_dst_per_h_post": 1427.8,
+   "smtp_pre": 0,
+   "smtp_post": 4467,
+   "top_dport_post": {
+    "443": 6633,
+    "25": 4467,
+    "80": 1330,
+    "6667": 1089,
+    "65500": 679,
+    "53": 351
+   },
+   "internal_contacts_post": {
+    "147.32.80.9": 348
+   }
+  }
+ },
+ "uncertain_top_counterparts": {
+  "147.32.80.9": 26009,
+  "92.46.205.9": 40,
+  "178.124.71.128": 27,
+  "61.0.96.42": 24,
+  "178.124.9.135": 20,
+  "82.115.22.129": 18,
+  "203.200.149.141": 17,
+  "83.229.66.41": 16,
+  "110.34.38.97": 16,
+  "86.104.28.250": 13
+ },
+ "uncertain_top_ports": {
+  "53": 26002,
+  "0": 195,
+  "1": 170,
+  "13": 25,
+  "3": 15,
+  "4": 9,
+  "10": 8,
+  "4899": 6,
+  "2806": 3,
+  "2112": 3
+ },
+ "normal_hosts": {
+  "147.32.84.170": {
+   "flows": 15825,
+   "as_originator": 15785,
+   "first_local": "12:01:02",
+   "last_local": "17:12:13",
+   "flows_after_cut": 6436
+  },
+  "147.32.84.134": {
+   "flows": 9580,
+   "as_originator": 9572,
+   "first_local": "12:01:01",
+   "last_local": "17:03:28",
+   "flows_after_cut": 6244
+  },
+  "147.32.84.164": {
+   "flows": 4519,
+   "as_originator": 4434,
+   "first_local": "12:01:08",
+   "last_local": "17:05:08",
+   "flows_after_cut": 3202
+  },
+  "147.32.87.36": {
+   "flows": 2455,
+   "as_originator": 96,
+   "first_local": "12:01:02",
+   "last_local": "17:11:59",
+   "flows_after_cut": 1680
+  },
+  "147.32.80.9": {
+   "flows": 766721,
+   "as_originator": 64,
+   "first_local": "12:01:01",
+   "last_local": "17:12:13",
+   "flows_after_cut": 475195
+  },
+  "147.32.87.11": {
+   "flows": 327,
+   "as_originator": 179,
+   "first_local": "12:01:12",
+   "last_local": "17:11:12",
+   "flows_after_cut": 178
+  }
+ },
+ "binetflow": {
+  "rows": 2087508,
+  "unparsed_time": 0,
+  "label_top": {
+   "To-Background": 800995,
+   "Background-UDP": 696475,
+   "Background-TCP": 204513,
+   "From-Botnet": 184987,
+   "Background-Established": 125013,
+   "From-Normal": 29893,
+   "Background": 28018,
+   "Background-google": 8692
+  },
+  "from_botnet_sources": [
+   "147.32.84.165",
+   "147.32.84.191",
+   "147.32.84.192",
+   "147.32.84.193",
+   "147.32.84.204",
+   "147.32.84.205",
+   "147.32.84.206",
+   "147.32.84.207",
+   "147.32.84.208",
+   "147.32.84.209"
+  ],
+  "from_botnet_sources_equal_bots": true,
+  "from_botnet_per_bot": {
+   "147.32.84.165": {
+    "flows": 22792,
+    "first_local": "12:28:41",
+    "last_local": "17:07:12",
+    "share_before_infection": 0.0003071253071253071
+   },
+   "147.32.84.191": {
+    "flows": 18774,
+    "first_local": "12:30:07",
+    "last_local": "17:06:50",
+    "share_before_infection": 0.0003728560775540641
+   },
+   "147.32.84.192": {
+    "flows": 20305,
+    "first_local": "12:31:29",
+    "last_local": "17:07:25",
+    "share_before_infection": 0.00034474267421817287
+   },
+   "147.32.84.193": {
+    "flows": 17961,
+    "first_local": "12:32:48",
+    "last_local": "17:08:41",
+    "share_before_infection": 0.00044540949835755245
+   },
+   "147.32.84.204": {
+    "flows": 18783,
+    "first_local": "12:34:11",
+    "last_local": "17:08:55",
+    "share_before_infection": 0.00042591705265399563
+   },
+   "147.32.84.205": {
+    "flows": 17535,
+    "first_local": "12:35:37",
+    "last_local": "17:09:29",
+    "share_before_infection": 0.0005132591958939265
+   },
+   "147.32.84.206": {
+    "flows": 18553,
+    "first_local": "12:38:18",
+    "last_local": "17:10:17",
+    "share_before_infection": 0.000485096749851776
+   },
+   "147.32.84.207": {
+    "flows": 15999,
+    "first_local": "12:39:48",
+    "last_local": "17:09:29",
+    "share_before_infection": 0.000562535158447403
+   },
+   "147.32.84.208": {
+    "flows": 17909,
+    "first_local": "12:41:21",
+    "last_local": "17:10:02",
+    "share_before_infection": 0.0006142163158188621
+   },
+   "147.32.84.209": {
+    "flows": 16376,
+    "first_local": "12:42:45",
+    "last_local": "17:09:53",
+    "share_before_infection": 0.0005495847581827064
+   }
+  },
+  "from_normal_sources": {
+   "147.32.84.170": 15806,
+   "147.32.84.134": 9419,
+   "147.32.84.164": 4432,
+   "147.32.80.9": 116,
+   "147.32.87.36": 111,
+   "147.32.87.11": 6,
+   "147.32.1.20": 3
+  },
+  "normal_list_in_from_normal": [
+   "147.32.84.170",
+   "147.32.84.134",
+   "147.32.84.164"
+  ]
+ }
+}

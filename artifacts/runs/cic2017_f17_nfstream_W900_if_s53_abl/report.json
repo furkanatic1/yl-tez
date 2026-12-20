@@ -1,0 +1,40 @@
+{
+ "run_id": "cic2017_f17_nfstream_W900_if_s53_abl",
+ "mode": "full",
+ "train_n": 4957,
+ "val_n": 675,
+ "d_features": 37,
+ "dropped_cols": [],
+ "presence_cols": [],
+ "val_hours": 0.75,
+ "thresholds": {
+  "1.0": 0.6377620824881213,
+  "5.0": 0.6173776597655013,
+  "20.0": 0.5518685325372961
+ },
+ "val_events_per_hour": {
+  "1.0": 0.0,
+  "5.0": 4.0,
+  "20.0": 20.0
+ },
+ "t_load_s": 0.4,
+ "t_fit_s": 0.9,
+ "t_score_val_s": 0.1,
+ "score_val_per_s": 9188,
+ "peak_rss_mb": 251,
+ "epochs_run": null,
+ "max_epochs": null,
+ "patience": null,
+ "mkl_instructions": "SSE4_2",
+ "torch_version": null,
+ "val_loss_history": null,
+ "tie_eps": 2.5146032525481617e-10,
+ "val_score_q": {
+  "p50": 0.4812316201807902,
+  "p99": 0.6205523788932963,
+  "p999": 0.6283597505783496
+ },
+ "test_n": 29269,
+ "t_test_s": 0.9,
+ "peak_rss_mb_total": 327
+}

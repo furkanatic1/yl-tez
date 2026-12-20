@@ -1,0 +1,37 @@
+{
+ "run_id": "cic2018_fold2_nfstream_flow_if_s11",
+ "mode": "pilot",
+ "train_n": 1000000,
+ "val_n": 1951158,
+ "d_features": 110,
+ "dropped_cols": [
+  "f_bidirectional_urg_packets",
+  "f_dst2src_urg_packets",
+  "f_src2dst_urg_packets"
+ ],
+ "presence_cols": [],
+ "val_hours": 10.0,
+ "thresholds": {
+  "1.0": 0.6534958040837184,
+  "5.0": 0.6411708124743867,
+  "20.0": 0.6382990082187534
+ },
+ "val_events_per_hour": {
+  "1.0": 1.0,
+  "5.0": 5.0,
+  "20.0": 20.0
+ },
+ "t_load_s": 165.8,
+ "t_fit_s": 9.9,
+ "t_score_val_s": 58.8,
+ "score_val_per_s": 33174,
+ "peak_rss_mb": 40549,
+ "epochs_run": null,
+ "val_loss_history": null,
+ "tie_eps": 2.9329172817700325e-10,
+ "val_score_q": {
+  "p50": 0.4259339773574957,
+  "p99": 0.6009213895750559,
+  "p999": 0.6378672897870642
+ }
+}

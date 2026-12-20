@@ -1,0 +1,44 @@
+{
+ "run_id": "cic2018_lodo_nfstream_flow_maxz_s11_lodo",
+ "mode": "full",
+ "train_n": 1000000,
+ "val_n": 2064710,
+ "d_features": 110,
+ "dropped_cols": [
+  "f_bidirectional_urg_packets",
+  "f_dst2src_urg_packets",
+  "f_src2dst_urg_packets"
+ ],
+ "presence_cols": [],
+ "val_hours": 5.0,
+ "thresholds": {
+  "1.0": 10.000809014744812,
+  "5.0": 10.000807798422715,
+  "20.0": 10.00079908736535
+ },
+ "val_events_per_hour": {
+  "1.0": 1.0,
+  "5.0": 5.0,
+  "20.0": 20.0
+ },
+ "t_load_s": 169.9,
+ "t_fit_s": 7.4,
+ "t_score_val_s": 7.4,
+ "score_val_per_s": 280228,
+ "peak_rss_mb": 39420,
+ "epochs_run": null,
+ "max_epochs": null,
+ "patience": null,
+ "mkl_instructions": "SSE4_2",
+ "torch_version": null,
+ "val_loss_history": null,
+ "tie_eps": 9.000729917477427e-09,
+ "val_score_q": {
+  "p50": 2.621116112763021,
+  "p99": 10.000424669287327,
+  "p999": 10.000769071022091
+ },
+ "test_n": 6739102,
+ "t_test_s": 92.1,
+ "peak_rss_mb_total": 39420
+}

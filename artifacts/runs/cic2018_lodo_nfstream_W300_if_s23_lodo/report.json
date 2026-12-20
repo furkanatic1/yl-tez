@@ -1,0 +1,40 @@
+{
+ "run_id": "cic2018_lodo_nfstream_W300_if_s23_lodo",
+ "mode": "full",
+ "train_n": 340281,
+ "val_n": 65641,
+ "d_features": 37,
+ "dropped_cols": [],
+ "presence_cols": [],
+ "val_hours": 3.3333333333333335,
+ "thresholds": {
+  "1.0": 0.6827301842690723,
+  "5.0": 0.6652064366485283,
+  "20.0": 0.6533653595678893
+ },
+ "val_events_per_hour": {
+  "1.0": 0.8999999999999999,
+  "5.0": 4.8,
+  "20.0": 19.8
+ },
+ "t_load_s": 4.8,
+ "t_fit_s": 2.2,
+ "t_score_val_s": 1.3,
+ "score_val_per_s": 49033,
+ "peak_rss_mb": 972,
+ "epochs_run": null,
+ "max_epochs": null,
+ "patience": null,
+ "mkl_instructions": "SSE4_2",
+ "torch_version": null,
+ "val_loss_history": null,
+ "tie_eps": 3.0659133074160697e-10,
+ "val_score_q": {
+  "p50": 0.4367658985000098,
+  "p99": 0.6436526221738238,
+  "p999": 0.6638466602487387
+ },
+ "test_n": 246661,
+ "t_test_s": 7.4,
+ "peak_rss_mb_total": 972
+}

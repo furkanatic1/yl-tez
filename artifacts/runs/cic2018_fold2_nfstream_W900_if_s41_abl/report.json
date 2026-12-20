@@ -1,0 +1,40 @@
+{
+ "run_id": "cic2018_fold2_nfstream_W900_if_s41_abl",
+ "mode": "full",
+ "train_n": 347960,
+ "val_n": 39106,
+ "d_features": 37,
+ "dropped_cols": [],
+ "presence_cols": [],
+ "val_hours": 2.25,
+ "thresholds": {
+  "1.0": 0.704876415840844,
+  "5.0": 0.6985599128445376,
+  "20.0": 0.6883084009330495
+ },
+ "val_events_per_hour": {
+  "1.0": 0.8888888888888888,
+  "5.0": 4.888888888888889,
+  "20.0": 20.0
+ },
+ "t_load_s": 4.7,
+ "t_fit_s": 2.1,
+ "t_score_val_s": 0.7,
+ "score_val_per_s": 58856,
+ "peak_rss_mb": 976,
+ "epochs_run": null,
+ "max_epochs": null,
+ "patience": null,
+ "mkl_instructions": "SSE4_2",
+ "torch_version": null,
+ "val_loss_history": null,
+ "tie_eps": 3.406703144807407e-10,
+ "val_score_q": {
+  "p50": 0.42088584009331553,
+  "p99": 0.6837199455158838,
+  "p999": 0.700515659536701
+ },
+ "test_n": 236325,
+ "t_test_s": 6.1,
+ "peak_rss_mb_total": 976
+}

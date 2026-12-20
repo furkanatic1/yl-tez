@@ -1,0 +1,40 @@
+{
+ "run_id": "cic2018_fold1_zeek_W60_if_s41_abl",
+ "mode": "full",
+ "train_n": 174871,
+ "val_n": 37837,
+ "d_features": 41,
+ "dropped_cols": [],
+ "presence_cols": [],
+ "val_hours": 2.4166666666666665,
+ "thresholds": {
+  "1.0": 0.6800848768433011,
+  "5.0": 0.6612624386372291,
+  "20.0": 0.6355668217644564
+ },
+ "val_events_per_hour": {
+  "1.0": 0.8275862068965518,
+  "5.0": 4.9655172413793105,
+  "20.0": 19.862068965517242
+ },
+ "t_load_s": 2.4,
+ "t_fit_s": 1.8,
+ "t_score_val_s": 0.8,
+ "score_val_per_s": 44790,
+ "peak_rss_mb": 604,
+ "epochs_run": null,
+ "max_epochs": null,
+ "patience": null,
+ "mkl_instructions": "SSE4_2",
+ "torch_version": null,
+ "val_loss_history": null,
+ "tie_eps": 3.2976057295259546e-10,
+ "val_score_q": {
+  "p50": 0.45428471851297325,
+  "p99": 0.599088348868011,
+  "p999": 0.6569154107692537
+ },
+ "test_n": 252796,
+ "t_test_s": 8.5,
+ "peak_rss_mb_total": 803
+}

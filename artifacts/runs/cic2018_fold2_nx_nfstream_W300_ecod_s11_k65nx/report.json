@@ -1,0 +1,40 @@
+{
+ "run_id": "cic2018_fold2_nx_nfstream_W300_ecod_s11_k65nx",
+ "mode": "full",
+ "train_n": 356271,
+ "val_n": 73270,
+ "d_features": 37,
+ "dropped_cols": [],
+ "presence_cols": [],
+ "val_hours": 4.166666666666667,
+ "thresholds": {
+  "1.0": 84.79782356501926,
+  "5.0": 70.49275266454367,
+  "20.0": 63.33304114772558
+ },
+ "val_events_per_hour": {
+  "1.0": 0.96,
+  "5.0": 4.8,
+  "20.0": 19.919999999999998
+ },
+ "t_load_s": 4.7,
+ "t_fit_s": 2.2,
+ "t_score_val_s": 1.1,
+ "score_val_per_s": 64157,
+ "peak_rss_mb": 1088,
+ "epochs_run": null,
+ "max_epochs": null,
+ "patience": null,
+ "mkl_instructions": "SSE4_2",
+ "torch_version": null,
+ "val_loss_history": null,
+ "tie_eps": 7.49789709657798e-08,
+ "val_score_q": {
+  "p50": 26.458397470771086,
+  "p99": 57.23276918160392,
+  "p999": 69.33036846217222
+ },
+ "test_n": 236325,
+ "t_test_s": 4.1,
+ "peak_rss_mb_total": 1299
+}

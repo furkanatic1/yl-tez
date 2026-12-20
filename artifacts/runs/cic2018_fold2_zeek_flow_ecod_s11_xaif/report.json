@@ -1,0 +1,62 @@
+{
+ "run_id": "cic2018_fold2_zeek_flow_ecod_s11_xaif",
+ "mode": "full",
+ "train_n": 1000000,
+ "val_n": 1978255,
+ "d_features": 123,
+ "dropped_cols": [
+  "f_dns_q_txt",
+  "f_h_oC",
+  "f_h_oI",
+  "f_h_rc",
+  "f_h_ri",
+  "f_h_rq",
+  "f_h_rs",
+  "f_ssh_auth_attempts",
+  "f_ssh_auth_success",
+  "f_ssh_n",
+  "f_ssl_n",
+  "f_weird",
+  "f_weird_n"
+ ],
+ "presence_cols": [
+  "f_dns_q_txt",
+  "f_ssl_n",
+  "f_ssh_auth_attempts",
+  "f_ssh_auth_success",
+  "f_ssh_n",
+  "f_weird",
+  "f_weird_n"
+ ],
+ "val_hours": 5.5,
+ "thresholds": {
+  "1.0": 122.03923348352187,
+  "5.0": 112.5223424731319,
+  "20.0": 90.67729477021436
+ },
+ "val_events_per_hour": {
+  "1.0": 0.9090909090909091,
+  "5.0": 4.909090909090909,
+  "20.0": 20.0
+ },
+ "t_load_s": 156.7,
+ "t_fit_s": 24.3,
+ "t_score_val_s": 96.6,
+ "score_val_per_s": 20473,
+ "peak_rss_mb": 36682,
+ "epochs_run": null,
+ "max_epochs": null,
+ "patience": null,
+ "mkl_instructions": "SSE4_2",
+ "torch_version": null,
+ "val_loss_history": null,
+ "tie_eps": 1.0314461784490015e-07,
+ "val_score_q": {
+  "p50": 32.21478291788353,
+  "p99": 62.80903749033202,
+  "p999": 74.77871314817135
+ },
+ "test_n": 6429424,
+ "t_test_s": 324.4,
+ "peak_rss_mb_total": 58718
+}

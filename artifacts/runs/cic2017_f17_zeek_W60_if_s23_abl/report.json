@@ -1,0 +1,40 @@
+{
+ "run_id": "cic2017_f17_zeek_W60_if_s23_abl",
+ "mode": "full",
+ "train_n": 5001,
+ "val_n": 1305,
+ "d_features": 41,
+ "dropped_cols": [],
+ "presence_cols": [],
+ "val_hours": 1.45,
+ "thresholds": {
+  "1.0": 0.6242397249152855,
+  "5.0": 0.595587659751974,
+  "20.0": 0.5556116096054983
+ },
+ "val_events_per_hour": {
+  "1.0": 0.6896551724137931,
+  "5.0": 4.827586206896552,
+  "20.0": 20.0
+ },
+ "t_load_s": 0.4,
+ "t_fit_s": 0.9,
+ "t_score_val_s": 0.1,
+ "score_val_per_s": 15393,
+ "peak_rss_mb": 249,
+ "epochs_run": null,
+ "max_epochs": null,
+ "patience": null,
+ "mkl_instructions": "SSE4_2",
+ "torch_version": null,
+ "val_loss_history": null,
+ "tie_eps": 2.2175620178880785e-10,
+ "val_score_q": {
+  "p50": 0.4708542797369632,
+  "p99": 0.5955804711455714,
+  "p999": 0.6174376208532126
+ },
+ "test_n": 29438,
+ "t_test_s": 1.0,
+ "peak_rss_mb_total": 321
+}

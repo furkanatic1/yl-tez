@@ -1,0 +1,40 @@
+{
+ "run_id": "cic2018_fold2_g0_zeek_W300_ecod_s11_guard",
+ "mode": "full",
+ "train_n": 356703,
+ "val_n": 66210,
+ "d_features": 41,
+ "dropped_cols": [],
+ "presence_cols": [],
+ "val_hours": 3.75,
+ "thresholds": {
+  "1.0": 80.98612163809544,
+  "5.0": 73.53083912043154,
+  "20.0": 63.95712962094282
+ },
+ "val_events_per_hour": {
+  "1.0": 0.8,
+  "5.0": 4.8,
+  "20.0": 20.0
+ },
+ "t_load_s": 4.9,
+ "t_fit_s": 2.4,
+ "t_score_val_s": 1.1,
+ "score_val_per_s": 59816,
+ "peak_rss_mb": 1106,
+ "epochs_run": null,
+ "max_epochs": null,
+ "patience": null,
+ "mkl_instructions": "SSE4_2",
+ "torch_version": null,
+ "val_loss_history": null,
+ "tie_eps": 6.972188637036564e-08,
+ "val_score_q": {
+  "p50": 27.25717457032088,
+  "p99": 61.17539481533905,
+  "p999": 73.18730108421987
+ },
+ "test_n": 238372,
+ "t_test_s": 4.5,
+ "peak_rss_mb_total": 1332
+}

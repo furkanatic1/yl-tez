@@ -1,0 +1,27 @@
+{
+ "ds": "cic2017",
+ "fold": "f17",
+ "sensor": "zeek",
+ "context": "window",
+ "det": "ae",
+ "W": 900,
+ "L": 30,
+ "seed": 37,
+ "beacon": "ext",
+ "mode": "full",
+ "tag": "abl",
+ "epochs": 50,
+ "patience": 5,
+ "budgets": [
+  1.0,
+  5.0,
+  20.0
+ ],
+ "refractory": 300.0,
+ "train_cap": 1000000,
+ "prep": {
+  "top_k": 20,
+  "nan_max": 0.95,
+  "clip": 10.0
+ }
+}

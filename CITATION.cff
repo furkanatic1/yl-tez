@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this software or the derived labels, please cite the article and this release."
-title: "Timely detection of post-compromise network behaviour: code and derived data"
+title: "Timely detection of post-compromise network behaviour: code and derived artefacts"
 type: software
 authors:
   - family-names: "Atıcı"

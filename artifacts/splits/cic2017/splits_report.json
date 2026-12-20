@@ -1,0 +1,183 @@
+{
+ "ds": "cic2017",
+ "guard": 3600.0,
+ "block_s": 1800.0,
+ "val_every": 5,
+ "attackers": [
+  "172.16.0.1",
+  "205.174.165.73"
+ ],
+ "context": {
+  "Monday-WorkingHours": {
+   "compromised": [],
+   "involved": 0,
+   "intervals": 0
+  },
+  "Tuesday-WorkingHours": {
+   "compromised": [],
+   "involved": 0,
+   "intervals": 0
+  },
+  "Wednesday-workingHours": {
+   "compromised": [],
+   "involved": 0,
+   "intervals": 0
+  },
+  "Thursday-WorkingHours": {
+   "compromised": [],
+   "involved": 0,
+   "intervals": 0
+  },
+  "Friday-WorkingHours": {
+   "compromised": [],
+   "involved": 0,
+   "intervals": 0
+  }
+ },
+ "counts": {
+  "f17/zeek/Monday-WorkingHours/blocks_from_utc": "11:58:51 (ham min 2017-07-03 11:56)",
+  "f17/zeek/Monday-WorkingHours/flow": {
+   "train": 297930,
+   "val": 77463,
+   "excluded": 572
+  },
+  "f17/zeek/Monday-WorkingHours/W300": {
+   "train": 5001,
+   "val": 1125,
+   "excluded": 900,
+   "purged": 225
+  },
+  "f17/zeek/Monday-WorkingHours/W60": {
+   "train": 5001,
+   "val": 1305,
+   "excluded": 900,
+   "purged": 45
+  },
+  "f17/zeek/Monday-WorkingHours/W900": {
+   "train": 5001,
+   "excluded": 900,
+   "purged": 675,
+   "val": 675
+  },
+  "f17/zeek/Tuesday-WorkingHours/flow": {
+   "test": 323924
+  },
+  "f17/zeek/Tuesday-WorkingHours/W300": {
+   "test": 7324
+  },
+  "f17/zeek/Tuesday-WorkingHours/W60": {
+   "test": 7324
+  },
+  "f17/zeek/Tuesday-WorkingHours/W900": {
+   "test": 7324
+  },
+  "f17/zeek/Wednesday-workingHours/flow": {
+   "test": 510620
+  },
+  "f17/zeek/Wednesday-workingHours/W300": {
+   "test": 7594
+  },
+  "f17/zeek/Wednesday-workingHours/W60": {
+   "test": 7594
+  },
+  "f17/zeek/Wednesday-workingHours/W900": {
+   "test": 7594
+  },
+  "f17/zeek/Thursday-WorkingHours/flow": {
+   "test": 364064
+  },
+  "f17/zeek/Thursday-WorkingHours/W300": {
+   "test": 7261
+  },
+  "f17/zeek/Thursday-WorkingHours/W60": {
+   "test": 7261
+  },
+  "f17/zeek/Thursday-WorkingHours/W900": {
+   "test": 7261
+  },
+  "f17/zeek/Friday-WorkingHours/flow": {
+   "test": 547678
+  },
+  "f17/zeek/Friday-WorkingHours/W300": {
+   "test": 7259
+  },
+  "f17/zeek/Friday-WorkingHours/W60": {
+   "test": 7259
+  },
+  "f17/zeek/Friday-WorkingHours/W900": {
+   "test": 7259
+  },
+  "f17/nfstream/Monday-WorkingHours/blocks_from_utc": "11:59:51 (ham min 2017-07-03 11:57)",
+  "f17/nfstream/Monday-WorkingHours/flow": {
+   "train": 283628,
+   "val": 74706,
+   "excluded": 56
+  },
+  "f17/nfstream/Monday-WorkingHours/W300": {
+   "train": 4957,
+   "val": 1125,
+   "excluded": 900,
+   "purged": 225
+  },
+  "f17/nfstream/Monday-WorkingHours/W60": {
+   "train": 4957,
+   "val": 1305,
+   "excluded": 900,
+   "purged": 45
+  },
+  "f17/nfstream/Monday-WorkingHours/W900": {
+   "train": 4957,
+   "excluded": 900,
+   "purged": 675,
+   "val": 675
+  },
+  "f17/nfstream/Tuesday-WorkingHours/flow": {
+   "test": 310028
+  },
+  "f17/nfstream/Tuesday-WorkingHours/W300": {
+   "test": 7272
+  },
+  "f17/nfstream/Tuesday-WorkingHours/W60": {
+   "test": 7272
+  },
+  "f17/nfstream/Tuesday-WorkingHours/W900": {
+   "test": 7272
+  },
+  "f17/nfstream/Wednesday-workingHours/flow": {
+   "test": 368183
+  },
+  "f17/nfstream/Wednesday-workingHours/W300": {
+   "test": 7553
+  },
+  "f17/nfstream/Wednesday-workingHours/W60": {
+   "test": 7553
+  },
+  "f17/nfstream/Wednesday-workingHours/W900": {
+   "test": 7553
+  },
+  "f17/nfstream/Thursday-WorkingHours/flow": {
+   "test": 344479
+  },
+  "f17/nfstream/Thursday-WorkingHours/W300": {
+   "test": 7239
+  },
+  "f17/nfstream/Thursday-WorkingHours/W60": {
+   "test": 7239
+  },
+  "f17/nfstream/Thursday-WorkingHours/W900": {
+   "test": 7239
+  },
+  "f17/nfstream/Friday-WorkingHours/flow": {
+   "test": 502535
+  },
+  "f17/nfstream/Friday-WorkingHours/W300": {
+   "test": 7205
+  },
+  "f17/nfstream/Friday-WorkingHours/W60": {
+   "test": 7205
+  },
+  "f17/nfstream/Friday-WorkingHours/W900": {
+   "test": 7205
+  }
+ }
+}

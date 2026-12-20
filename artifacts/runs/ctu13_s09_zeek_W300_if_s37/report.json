@@ -1,0 +1,40 @@
+{
+ "run_id": "ctu13_s09_zeek_W300_if_s37",
+ "mode": "full",
+ "train_n": 32982,
+ "val_n": 27132,
+ "d_features": 41,
+ "dropped_cols": [],
+ "presence_cols": [],
+ "val_hours": 0.4166666666666667,
+ "thresholds": {
+  "1.0": 0.7294008802365688,
+  "5.0": 0.7278554238351072,
+  "20.0": 0.715962944211523
+ },
+ "val_events_per_hour": {
+  "1.0": 0.0,
+  "5.0": 4.8,
+  "20.0": 19.2
+ },
+ "t_load_s": 1.8,
+ "t_fit_s": 1.4,
+ "t_score_val_s": 0.4,
+ "score_val_per_s": 68389,
+ "peak_rss_mb": 668,
+ "epochs_run": null,
+ "max_epochs": null,
+ "patience": null,
+ "mkl_instructions": "SSE4_2",
+ "torch_version": null,
+ "val_loss_history": null,
+ "tie_eps": 3.7598896946924977e-10,
+ "val_score_q": {
+  "p50": 0.35341191090891466,
+  "p99": 0.6327242956805881,
+  "p999": 0.7190695095624495
+ },
+ "test_n": 144472,
+ "t_test_s": 5.2,
+ "peak_rss_mb_total": 796
+}

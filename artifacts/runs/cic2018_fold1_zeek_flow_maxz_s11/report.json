@@ -1,0 +1,56 @@
+{
+ "run_id": "cic2018_fold1_zeek_flow_maxz_s11",
+ "mode": "pilot",
+ "train_n": 1000000,
+ "val_n": 972312,
+ "d_features": 120,
+ "dropped_cols": [
+  "f_dns_q_txt",
+  "f_h_oC",
+  "f_h_oI",
+  "f_h_oQ",
+  "f_h_rc",
+  "f_h_ri",
+  "f_h_rq",
+  "f_h_rs",
+  "f_ssh_auth_attempts",
+  "f_ssh_auth_success",
+  "f_ssh_n",
+  "f_ssl_n",
+  "f_weird",
+  "f_weird_n"
+ ],
+ "presence_cols": [
+  "f_dns_q_txt",
+  "f_ssl_n",
+  "f_ssh_auth_attempts",
+  "f_ssh_auth_success",
+  "f_ssh_n",
+  "f_weird",
+  "f_weird_n"
+ ],
+ "val_hours": 5.5,
+ "thresholds": {
+  "1.0": 10.000783951383372,
+  "5.0": 10.000719089614602,
+  "20.0": 10.00063716589156
+ },
+ "val_events_per_hour": {
+  "1.0": 0.9090909090909091,
+  "5.0": 4.909090909090909,
+  "20.0": 20.0
+ },
+ "t_load_s": 85.8,
+ "t_fit_s": 4.5,
+ "t_score_val_s": 3.4,
+ "score_val_per_s": 287690,
+ "peak_rss_mb": 15050,
+ "epochs_run": null,
+ "val_loss_history": null,
+ "tie_eps": 9.000619241106013e-09,
+ "val_score_q": {
+  "p50": 2.6215987790229685,
+  "p99": 10.000497677592675,
+  "p999": 10.000602466021878
+ }
+}

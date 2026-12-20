@@ -1,0 +1,43 @@
+{
+ "run_id": "cic2018_fold2_zeek_W300_if_s53_k65thin__k300",
+ "mode": "full",
+ "train_n": 351959,
+ "val_n": 65248,
+ "d_features": 41,
+ "dropped_cols": [],
+ "presence_cols": [],
+ "val_hours": 3.75,
+ "thresholds": {
+  "1.0": 0.6957292507635058,
+  "5.0": 0.6877655663929706,
+  "20.0": 0.6534118166593954
+ },
+ "val_events_per_hour": {
+  "1.0": 0.8,
+  "5.0": 4.8,
+  "20.0": 20.0
+ },
+ "t_load_s": 5.1,
+ "t_fit_s": 2.2,
+ "t_score_val_s": 1.4,
+ "score_val_per_s": 45846,
+ "peak_rss_mb": 1019,
+ "epochs_run": null,
+ "max_epochs": null,
+ "patience": null,
+ "mkl_instructions": "SSE4_2",
+ "torch_version": null,
+ "val_loss_history": null,
+ "tie_eps": 3.343388231560637e-10,
+ "val_score_q": {
+  "p50": 0.4281496321529973,
+  "p99": 0.6310996119269048,
+  "p999": 0.6877655666286715
+ },
+ "test_n": 238372,
+ "t_test_s": 7.2,
+ "peak_rss_mb_total": 1019,
+ "parent_run": "cic2018_fold2_zeek_W300_if_s53_k65thin",
+ "test_variant": "k300",
+ "test_root": "/data/k65/thin/k300"
+}

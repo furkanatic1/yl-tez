@@ -1,0 +1,43 @@
+{
+ "run_id": "cic2018_fold2_nfstream_W300_rule_beacon_s11_k65thin__k900",
+ "mode": "full",
+ "train_n": 348061,
+ "val_n": 65151,
+ "d_features": 37,
+ "dropped_cols": [],
+ "presence_cols": [],
+ "val_hours": 3.75,
+ "thresholds": {
+  "1.0": 2.010000002856824,
+  "5.0": 1.0093333347833895,
+  "20.0": 0.00500000238123232
+ },
+ "val_events_per_hour": {
+  "1.0": 0.8,
+  "5.0": 4.8,
+  "20.0": 20.0
+ },
+ "t_load_s": 4.8,
+ "t_fit_s": 0.0,
+ "t_score_val_s": 0.0,
+ "score_val_per_s": 171647676,
+ "peak_rss_mb": 966,
+ "epochs_run": null,
+ "max_epochs": null,
+ "patience": null,
+ "mkl_instructions": "SSE4_2",
+ "torch_version": null,
+ "val_loss_history": null,
+ "tie_eps": 3.01e-09,
+ "val_score_q": {
+  "p50": 2.9953100807467783e-09,
+  "p99": 0.004166668807051346,
+  "p999": 1.010000001268786
+ },
+ "test_n": 236325,
+ "t_test_s": 0.5,
+ "peak_rss_mb_total": 966,
+ "parent_run": "cic2018_fold2_nfstream_W300_rule_beacon_s11_k65thin",
+ "test_variant": "k900",
+ "test_root": "/data/k65/thin/k900"
+}

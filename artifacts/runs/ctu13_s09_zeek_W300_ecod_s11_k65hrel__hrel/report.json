@@ -1,0 +1,49 @@
+{
+ "run_id": "ctu13_s09_zeek_W300_ecod_s11_k65hrel__hrel",
+ "mode": "full",
+ "train_n": 32982,
+ "val_n": 27132,
+ "d_features": 41,
+ "dropped_cols": [],
+ "presence_cols": [],
+ "val_hours": 0.4166666666666667,
+ "thresholds": {
+  "1.0": 15.695830590105027,
+  "5.0": 14.79353738889549,
+  "20.0": 10.376011833568946
+ },
+ "val_events_per_hour": {
+  "1.0": 0.0,
+  "5.0": 4.8,
+  "20.0": 19.2
+ },
+ "t_load_s": 1.8,
+ "t_fit_s": 0.2,
+ "t_score_val_s": 0.3,
+ "score_val_per_s": 94977,
+ "peak_rss_mb": 631,
+ "epochs_run": null,
+ "max_epochs": null,
+ "patience": null,
+ "mkl_instructions": "SSE4_2",
+ "torch_version": null,
+ "val_loss_history": null,
+ "tie_eps": 2.4294606059211018e-08,
+ "val_score_q": {
+  "p50": 3.5144656100048604e-08,
+  "p99": 4.934692880069954,
+  "p999": 10.857299504938396
+ },
+ "test_n": 144472,
+ "t_test_s": 4.6,
+ "peak_rss_mb_total": 1127,
+ "parent_run": "ctu13_s09_zeek_W300_ecod_s11_k65hrel",
+ "scoring": "host_relative",
+ "host_rel": {
+  "gmed": 6.719817533836095,
+  "gmad": 1.9769421347390528,
+  "delta": 3.0623318963391397,
+  "n_hosts": 1035,
+  "n_pooled": 6
+ }
+}

@@ -1,0 +1,236 @@
+{
+ "ds": "cic2018",
+ "guard": 0.0,
+ "block_s": 1800.0,
+ "val_every": 5,
+ "attackers": [
+  "13.58.225.34",
+  "18.219.211.138"
+ ],
+ "context": {
+  "Wednesday-28-02-2018": {
+   "compromised": [
+    "172.31.69.24"
+   ],
+   "involved": 23,
+   "intervals": 3
+  },
+  "Thursday-01-03-2018": {
+   "compromised": [
+    "172.31.69.13"
+   ],
+   "involved": 23,
+   "intervals": 1
+  },
+  "Friday-02-03-2018": {
+   "compromised": [
+    "172.31.69.10",
+    "172.31.69.12",
+    "172.31.69.14",
+    "172.31.69.17",
+    "172.31.69.23",
+    "172.31.69.26",
+    "172.31.69.29",
+    "172.31.69.30",
+    "172.31.69.6",
+    "172.31.69.8"
+   ],
+   "involved": 10,
+   "intervals": 10
+  }
+ },
+ "counts": {
+  "fold1_g0/zeek/Wednesday-28-02-2018/blocks_from_utc": "12:22:08 (ham min 2018-02-27 12:18)",
+  "fold1_g0/zeek/Wednesday-28-02-2018/flow": {
+   "train": 5255224,
+   "val": 990319,
+   "excluded": 696201
+  },
+  "fold1_g0/zeek/Wednesday-28-02-2018/W300": {
+   "train": 178132,
+   "val": 33463,
+   "excluded": 30314,
+   "purged": 6822
+  },
+  "fold1_g0/zeek/Wednesday-28-02-2018/W60": {
+   "train": 178314,
+   "val": 38939,
+   "excluded": 30112,
+   "purged": 1366
+  },
+  "fold1_g0/zeek/Wednesday-28-02-2018/W900": {
+   "train": 177662,
+   "excluded": 30819,
+   "purged": 20296,
+   "val": 19954
+  },
+  "fold1_g0/zeek/Thursday-01-03-2018/flow": {
+   "test": 6883804
+  },
+  "fold1_g0/zeek/Thursday-01-03-2018/W300": {
+   "test": 252796
+  },
+  "fold1_g0/zeek/Thursday-01-03-2018/W60": {
+   "test": 252796
+  },
+  "fold1_g0/zeek/Thursday-01-03-2018/W900": {
+   "test": 252796
+  },
+  "fold1_g0/nfstream/Wednesday-28-02-2018/blocks_from_utc": "12:23:26 (ham min 2018-02-27 12:20)",
+  "fold1_g0/nfstream/Wednesday-28-02-2018/flow": {
+   "train": 5191018,
+   "val": 977651,
+   "excluded": 701193
+  },
+  "fold1_g0/nfstream/Wednesday-28-02-2018/W300": {
+   "train": 176211,
+   "val": 33404,
+   "excluded": 30234,
+   "purged": 6812
+  },
+  "fold1_g0/nfstream/Wednesday-28-02-2018/W60": {
+   "train": 176344,
+   "val": 38872,
+   "excluded": 30081,
+   "purged": 1364
+  },
+  "fold1_g0/nfstream/Wednesday-28-02-2018/W900": {
+   "train": 175785,
+   "excluded": 30695,
+   "purged": 20241,
+   "val": 19940
+  },
+  "fold1_g0/nfstream/Thursday-01-03-2018/flow": {
+   "test": 6772591
+  },
+  "fold1_g0/nfstream/Thursday-01-03-2018/W300": {
+   "test": 250732
+  },
+  "fold1_g0/nfstream/Thursday-01-03-2018/W60": {
+   "test": 250732
+  },
+  "fold1_g0/nfstream/Thursday-01-03-2018/W900": {
+   "test": 250732
+  },
+  "fold2_g0/zeek/Wednesday-28-02-2018/blocks_from_utc": "12:22:08 (ham min 2018-02-27 12:18)",
+  "fold2_g0/zeek/Wednesday-28-02-2018/flow": {
+   "train": 5255224,
+   "val": 990319,
+   "excluded": 696201
+  },
+  "fold2_g0/zeek/Wednesday-28-02-2018/W300": {
+   "train": 178132,
+   "val": 33463,
+   "excluded": 30314,
+   "purged": 6822
+  },
+  "fold2_g0/zeek/Wednesday-28-02-2018/W60": {
+   "train": 178314,
+   "val": 38939,
+   "excluded": 30112,
+   "purged": 1366
+  },
+  "fold2_g0/zeek/Wednesday-28-02-2018/W900": {
+   "train": 177662,
+   "excluded": 30819,
+   "purged": 20296,
+   "val": 19954
+  },
+  "fold2_g0/zeek/Thursday-01-03-2018/blocks_from_utc": "12:16:44 (ham min 2018-02-27 12:18)",
+  "fold2_g0/zeek/Thursday-01-03-2018/flow": {
+   "train": 5197617,
+   "val": 1008657,
+   "excluded": 677530
+  },
+  "fold2_g0/zeek/Thursday-01-03-2018/W300": {
+   "train": 178571,
+   "excluded": 34866,
+   "val": 32747,
+   "purged": 6612
+  },
+  "fold2_g0/zeek/Thursday-01-03-2018/W60": {
+   "train": 178608,
+   "val": 38057,
+   "excluded": 34805,
+   "purged": 1326
+  },
+  "fold2_g0/zeek/Thursday-01-03-2018/W900": {
+   "train": 178457,
+   "excluded": 35037,
+   "purged": 19722,
+   "val": 19580
+  },
+  "fold2_g0/zeek/Friday-02-03-2018/flow": {
+   "test": 6448629
+  },
+  "fold2_g0/zeek/Friday-02-03-2018/W300": {
+   "test": 238372
+  },
+  "fold2_g0/zeek/Friday-02-03-2018/W60": {
+   "test": 238372
+  },
+  "fold2_g0/zeek/Friday-02-03-2018/W900": {
+   "test": 238372
+  },
+  "fold2_g0/nfstream/Wednesday-28-02-2018/blocks_from_utc": "12:23:26 (ham min 2018-02-27 12:20)",
+  "fold2_g0/nfstream/Wednesday-28-02-2018/flow": {
+   "train": 5191018,
+   "val": 977651,
+   "excluded": 701193
+  },
+  "fold2_g0/nfstream/Wednesday-28-02-2018/W300": {
+   "train": 176211,
+   "val": 33404,
+   "excluded": 30234,
+   "purged": 6812
+  },
+  "fold2_g0/nfstream/Wednesday-28-02-2018/W60": {
+   "train": 176344,
+   "val": 38872,
+   "excluded": 30081,
+   "purged": 1364
+  },
+  "fold2_g0/nfstream/Wednesday-28-02-2018/W900": {
+   "train": 175785,
+   "excluded": 30695,
+   "purged": 20241,
+   "val": 19940
+  },
+  "fold2_g0/nfstream/Thursday-01-03-2018/blocks_from_utc": "12:18:01 (ham min 2018-02-27 12:20)",
+  "fold2_g0/nfstream/Thursday-01-03-2018/flow": {
+   "train": 5100113,
+   "val": 993127,
+   "excluded": 679351
+  },
+  "fold2_g0/nfstream/Thursday-01-03-2018/W300": {
+   "train": 176618,
+   "excluded": 34826,
+   "val": 32719,
+   "purged": 6569
+  },
+  "fold2_g0/nfstream/Thursday-01-03-2018/W60": {
+   "train": 176652,
+   "val": 37986,
+   "excluded": 34776,
+   "purged": 1318
+  },
+  "fold2_g0/nfstream/Thursday-01-03-2018/W900": {
+   "train": 176531,
+   "excluded": 34983,
+   "purged": 19642,
+   "val": 19576
+  },
+  "fold2_g0/nfstream/Friday-02-03-2018/flow": {
+   "test": 6364609
+  },
+  "fold2_g0/nfstream/Friday-02-03-2018/W300": {
+   "test": 236325
+  },
+  "fold2_g0/nfstream/Friday-02-03-2018/W60": {
+   "test": 236325
+  },
+  "fold2_g0/nfstream/Friday-02-03-2018/W900": {
+   "test": 236325
+  }
+ }
+}

@@ -1,0 +1,40 @@
+{
+ "run_id": "cic2017_f17_zeek_W300_rule_period_s11_bboth_k65rule",
+ "mode": "full",
+ "train_n": 5001,
+ "val_n": 1125,
+ "d_features": 49,
+ "dropped_cols": [],
+ "presence_cols": [],
+ "val_hours": 1.25,
+ "thresholds": {
+  "1.0": 1.081982085226786,
+  "5.0": 1.0469654226292597,
+  "20.0": 1.0206986451494897
+ },
+ "val_events_per_hour": {
+  "1.0": 0.8,
+  "5.0": 4.8,
+  "20.0": 20.0
+ },
+ "t_load_s": 0.5,
+ "t_fit_s": 0.0,
+ "t_score_val_s": 0.0,
+ "score_val_per_s": 152212645,
+ "peak_rss_mb": 173,
+ "epochs_run": null,
+ "max_epochs": null,
+ "patience": null,
+ "mkl_instructions": "SSE4_2",
+ "torch_version": null,
+ "val_loss_history": null,
+ "tie_eps": 1.0869820844940136e-09,
+ "val_score_q": {
+  "p50": 1.0029637876725614,
+  "p99": 1.0729820848692821,
+  "p999": 1.0819820853989142
+ },
+ "test_n": 29438,
+ "t_test_s": 0.2,
+ "peak_rss_mb_total": 215
+}

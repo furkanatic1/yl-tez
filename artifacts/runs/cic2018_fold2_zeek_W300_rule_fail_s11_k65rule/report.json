@@ -1,0 +1,40 @@
+{
+ "run_id": "cic2018_fold2_zeek_W300_rule_fail_s11_k65rule",
+ "mode": "full",
+ "train_n": 351959,
+ "val_n": 65248,
+ "d_features": 41,
+ "dropped_cols": [],
+ "presence_cols": [],
+ "val_hours": 3.75,
+ "thresholds": {
+  "1.0": 117.00000012135472,
+  "5.0": 109.00000004497709,
+  "20.0": 49.0000000932278
+ },
+ "val_events_per_hour": {
+  "1.0": 0.8,
+  "5.0": 4.8,
+  "20.0": 20.0
+ },
+ "t_load_s": 5.1,
+ "t_fit_s": 0.0,
+ "t_score_val_s": 0.0,
+ "score_val_per_s": 187573645,
+ "peak_rss_mb": 1015,
+ "epochs_run": null,
+ "max_epochs": null,
+ "patience": null,
+ "mkl_instructions": "SSE4_2",
+ "torch_version": null,
+ "val_loss_history": null,
+ "tie_eps": 1.3200000000000002e-07,
+ "val_score_q": {
+  "p50": 1.0000000350027891,
+  "p99": 31.000000066286,
+  "p999": 104.75300005794968
+ },
+ "test_n": 238372,
+ "t_test_s": 0.7,
+ "peak_rss_mb_total": 1015
+}

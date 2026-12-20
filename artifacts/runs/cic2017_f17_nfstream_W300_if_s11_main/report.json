@@ -1,0 +1,40 @@
+{
+ "run_id": "cic2017_f17_nfstream_W300_if_s11_main",
+ "mode": "full",
+ "train_n": 4957,
+ "val_n": 1125,
+ "d_features": 37,
+ "dropped_cols": [],
+ "presence_cols": [],
+ "val_hours": 1.5,
+ "thresholds": {
+  "1.0": 0.6645224997472999,
+  "5.0": 0.5937422411758421,
+  "20.0": 0.5502590086233755
+ },
+ "val_events_per_hour": {
+  "1.0": 0.6666666666666666,
+  "5.0": 4.666666666666667,
+  "20.0": 20.0
+ },
+ "t_load_s": 0.3,
+ "t_fit_s": 0.8,
+ "t_score_val_s": 0.1,
+ "score_val_per_s": 16267,
+ "peak_rss_mb": 255,
+ "epochs_run": null,
+ "max_epochs": null,
+ "patience": null,
+ "mkl_instructions": "SSE4_2",
+ "torch_version": null,
+ "val_loss_history": null,
+ "tie_eps": 2.728333725767628e-10,
+ "val_score_q": {
+  "p50": 0.48710485033678547,
+  "p99": 0.6579881698273424,
+  "p999": 0.6612264852683096
+ },
+ "test_n": 29269,
+ "t_test_s": 0.9,
+ "peak_rss_mb_total": 332
+}

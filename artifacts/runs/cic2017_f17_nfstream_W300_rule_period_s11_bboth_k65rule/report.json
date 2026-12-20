@@ -1,0 +1,40 @@
+{
+ "run_id": "cic2017_f17_nfstream_W300_rule_period_s11_bboth_k65rule",
+ "mode": "full",
+ "train_n": 4957,
+ "val_n": 1125,
+ "d_features": 45,
+ "dropped_cols": [],
+ "presence_cols": [],
+ "val_hours": 1.25,
+ "thresholds": {
+  "1.0": 1.033998047788684,
+  "5.0": 1.028337782142411,
+  "20.0": 1.0218439787825093
+ },
+ "val_events_per_hour": {
+  "1.0": 0.8,
+  "5.0": 4.8,
+  "20.0": 20.0
+ },
+ "t_load_s": 0.4,
+ "t_fit_s": 0.0,
+ "t_score_val_s": 0.0,
+ "score_val_per_s": 147456000,
+ "peak_rss_mb": 172,
+ "epochs_run": null,
+ "max_epochs": null,
+ "patience": null,
+ "mkl_instructions": "SSE4_2",
+ "torch_version": null,
+ "val_loss_history": null,
+ "tie_eps": 1.035e-09,
+ "val_score_q": {
+  "p50": 1.0029550008244894,
+  "p99": 1.0332760938637726,
+  "p999": 1.0349997584637023
+ },
+ "test_n": 29269,
+ "t_test_s": 0.6,
+ "peak_rss_mb_total": 224
+}

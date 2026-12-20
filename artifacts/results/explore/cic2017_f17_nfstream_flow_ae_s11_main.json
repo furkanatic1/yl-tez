@@ -1,0 +1,67 @@
+{
+ "run_id": "cic2017_f17_nfstream_flow_ae_s11_main",
+ "ds": "cic2017",
+ "fold": "f17",
+ "sensor": "nfstream",
+ "context": "flow",
+ "det": "ae",
+ "seed": 11,
+ "budget": 5.0,
+ "test_hours": 32.69827833327982,
+ "n_hosts": 15,
+ "n_episodes": 23,
+ "fa": {
+  "events": 517,
+  "true": 116,
+  "ignore": 4,
+  "false": 397,
+  "fa_per_hour": 12.141312027304487,
+  "warm_share": 0.22921914357682618,
+  "fa_per_hour_nowarm": 9.358290882506733,
+  "collateral_share": 0.760705289672544,
+  "hosts_with_false": 13,
+  "top5_host_share": 0.6070528967254408,
+  "by_day": {
+   "Tuesday-WorkingHours": 14.91,
+   "Wednesday-workingHours": 12.65,
+   "Friday-WorkingHours": 10.58,
+   "Thursday-WorkingHours": 10.38
+  },
+  "exceed_val": 0.00022755869675795785,
+  "exceed_test_benign": 0.0009485476269564926,
+  "exceed_ratio": 4.16836464820069
+ },
+ "cal": {
+  "det_rate": 0.8695652173913043,
+  "rmst60_min": 12.79457455666169,
+  "det_in_subject_warmup_share": 0.15,
+  "episodes_starting_in_warmup_share": 0.13043478260869565
+ },
+ "perm_cal": {
+  "n_hosts": 15,
+  "obs_det": 0.8695652173913043,
+  "perm_det_mean": 0.38134782608695655,
+  "perm_det_p95": 0.6956521739130435,
+  "p_det": 0.001998001998001998,
+  "obs_rmst60_min": 12.79457455666169,
+  "perm_rmst60_mean_min": 40.75270052633061,
+  "p_rmst": 0.000999000999000999
+ },
+ "oracle": {
+  "threshold": 0.3079154203799237,
+  "exact": true,
+  "fa_per_hour": 4.984971940681691,
+  "det_rate": 0.43478260869565216,
+  "rmst60_min": 37.98439421152723
+ },
+ "perm_oracle": {
+  "n_hosts": 15,
+  "obs_det": 0.43478260869565216,
+  "perm_det_mean": 0.23330434782608694,
+  "perm_det_p95": 0.43478260869565216,
+  "p_det": 0.06893106893106893,
+  "obs_rmst60_min": 37.98439421152723,
+  "perm_rmst60_mean_min": 49.07548360629634,
+  "p_rmst": 0.027972027972027972
+ }
+}

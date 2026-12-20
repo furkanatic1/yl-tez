@@ -1,0 +1,40 @@
+{
+ "run_id": "cic2018_fold1_nfstream_W60_if_s11_abl",
+ "mode": "full",
+ "train_n": 172867,
+ "val_n": 37805,
+ "d_features": 37,
+ "dropped_cols": [],
+ "presence_cols": [],
+ "val_hours": 2.4166666666666665,
+ "thresholds": {
+  "1.0": 0.6600808078952762,
+  "5.0": 0.6442842758944213,
+  "20.0": 0.6255769764748232
+ },
+ "val_events_per_hour": {
+  "1.0": 0.8275862068965518,
+  "5.0": 4.9655172413793105,
+  "20.0": 19.862068965517242
+ },
+ "t_load_s": 2.2,
+ "t_fit_s": 1.9,
+ "t_score_val_s": 0.8,
+ "score_val_per_s": 49098,
+ "peak_rss_mb": 559,
+ "epochs_run": null,
+ "max_epochs": null,
+ "patience": null,
+ "mkl_instructions": "SSE4_2",
+ "torch_version": null,
+ "val_loss_history": null,
+ "tie_eps": 3.241747735450756e-10,
+ "val_score_q": {
+  "p50": 0.4605529679158035,
+  "p99": 0.5877553418365832,
+  "p999": 0.6448516802238712
+ },
+ "test_n": 250732,
+ "t_test_s": 7.8,
+ "peak_rss_mb_total": 781
+}

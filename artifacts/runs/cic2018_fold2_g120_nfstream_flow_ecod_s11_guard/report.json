@@ -1,0 +1,44 @@
+{
+ "run_id": "cic2018_fold2_g120_nfstream_flow_ecod_s11_guard",
+ "mode": "full",
+ "train_n": 1000000,
+ "val_n": 1946112,
+ "d_features": 110,
+ "dropped_cols": [
+  "f_bidirectional_urg_packets",
+  "f_dst2src_urg_packets",
+  "f_src2dst_urg_packets"
+ ],
+ "presence_cols": [],
+ "val_hours": 5.5,
+ "thresholds": {
+  "1.0": 199.20872440774224,
+  "5.0": 185.9470469494124,
+  "20.0": 176.42592723928527
+ },
+ "val_events_per_hour": {
+  "1.0": 0.9090909090909091,
+  "5.0": 4.909090909090909,
+  "20.0": 20.0
+ },
+ "t_load_s": 176.1,
+ "t_fit_s": 24.2,
+ "t_score_val_s": 94.3,
+ "score_val_per_s": 20639,
+ "peak_rss_mb": 40609,
+ "epochs_run": null,
+ "max_epochs": null,
+ "patience": null,
+ "mkl_instructions": "SSE4_2",
+ "torch_version": null,
+ "val_loss_history": null,
+ "tie_eps": 1.7979322270795886e-07,
+ "val_score_q": {
+  "p50": 54.450475940597144,
+  "p99": 123.1045311746065,
+  "p999": 149.1971998584013
+ },
+ "test_n": 6345449,
+ "t_test_s": 326.4,
+ "peak_rss_mb_total": 54343
+}

@@ -1,0 +1,43 @@
+{
+ "run_id": "cic2018_fold2_nfstream_W300_rule_period_s11_bboth_k65thin__k60",
+ "mode": "full",
+ "train_n": 348061,
+ "val_n": 65151,
+ "d_features": 45,
+ "dropped_cols": [],
+ "presence_cols": [],
+ "val_hours": 3.75,
+ "thresholds": {
+  "1.0": 1.0299999987276347,
+  "5.0": 1.0260000009799124,
+  "20.0": 1.0168433670573445
+ },
+ "val_events_per_hour": {
+  "1.0": 0.8,
+  "5.0": 4.8,
+  "20.0": 20.0
+ },
+ "t_load_s": 5.7,
+ "t_fit_s": 0.0,
+ "t_score_val_s": 0.0,
+ "score_val_per_s": 60833281,
+ "peak_rss_mb": 1096,
+ "epochs_run": null,
+ "max_epochs": null,
+ "patience": null,
+ "mkl_instructions": "SSE4_2",
+ "torch_version": null,
+ "val_loss_history": null,
+ "tie_eps": 1.0359999980131952e-09,
+ "val_score_q": {
+  "p50": 1.001980077402132,
+  "p99": 1.0142226985712757,
+  "p999": 1.0270000005186615
+ },
+ "test_n": 236325,
+ "t_test_s": 0.6,
+ "peak_rss_mb_total": 1096,
+ "parent_run": "cic2018_fold2_nfstream_W300_rule_period_s11_bboth_k65thin",
+ "test_variant": "k60",
+ "test_root": "/data/k65/thin/k60"
+}

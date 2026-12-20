@@ -1,0 +1,31 @@
+{
+ "ds": "cic2017",
+ "fold": "f17",
+ "sensor": "nfstream",
+ "context": "window",
+ "det": "aeseq",
+ "W": 300,
+ "L": 10,
+ "seed": 23,
+ "beacon": "ext",
+ "mode": "full",
+ "tag": "k65seq",
+ "epochs": 50,
+ "patience": 5,
+ "dport": false,
+ "xai": false,
+ "common": false,
+ "test_variants": "",
+ "budgets": [
+  1.0,
+  5.0,
+  20.0
+ ],
+ "refractory": 300.0,
+ "train_cap": 1000000,
+ "prep": {
+  "top_k": 20,
+  "nan_max": 0.95,
+  "clip": 10.0
+ }
+}

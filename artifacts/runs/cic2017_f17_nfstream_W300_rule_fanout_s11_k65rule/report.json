@@ -1,0 +1,40 @@
+{
+ "run_id": "cic2017_f17_nfstream_W300_rule_fanout_s11_k65rule",
+ "mode": "full",
+ "train_n": 4957,
+ "val_n": 1125,
+ "d_features": 37,
+ "dropped_cols": [],
+ "presence_cols": [],
+ "val_hours": 1.25,
+ "thresholds": {
+  "1.0": 280.0000002113134,
+  "5.0": 202.00000006600698,
+  "20.0": 146.000000101335
+ },
+ "val_events_per_hour": {
+  "1.0": 0.8,
+  "5.0": 4.8,
+  "20.0": 20.0
+ },
+ "t_load_s": 0.4,
+ "t_fit_s": 0.0,
+ "t_score_val_s": 0.0,
+ "score_val_per_s": 138782118,
+ "peak_rss_mb": 173,
+ "epochs_run": null,
+ "max_epochs": null,
+ "patience": null,
+ "mkl_instructions": "SSE4_2",
+ "torch_version": null,
+ "val_loss_history": null,
+ "tie_eps": 2.8e-07,
+ "val_score_q": {
+  "p50": 19.00000004462093,
+  "p99": 238.84000012331043,
+  "p999": 263.6280001515433
+ },
+ "test_n": 29269,
+ "t_test_s": 0.2,
+ "peak_rss_mb_total": 230
+}

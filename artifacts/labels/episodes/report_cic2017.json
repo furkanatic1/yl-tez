@@ -1,0 +1,250 @@
+{
+ "dataset": "cic2017",
+ "attack_flows": 505431,
+ "attempted_flows": 11979,
+ "gap_s_percentiles": {
+  "p50": 0.0,
+  "p90": 0.0,
+  "p99": 1.0,
+  "p99.9": 10.09
+ },
+ "gaps_over_s": {
+  "300": 7,
+  "900": 3,
+  "1800": 2
+ },
+ "subjects": {
+  "friday": {
+   "Botnet": {
+    "subjects": [
+     "192.168.10.14",
+     "192.168.10.15",
+     "192.168.10.5",
+     "192.168.10.8",
+     "192.168.10.9"
+    ],
+    "top_counterparts": {
+     "205.174.165.73": 736
+    },
+    "attackers": [
+     "205.174.165.73"
+    ]
+   },
+   "DDoS": {
+    "subjects": [
+     "192.168.10.50"
+    ],
+    "top_counterparts": {
+     "172.16.0.1": 95144
+    },
+    "attackers": [
+     "172.16.0.1"
+    ]
+   },
+   "Portscan": {
+    "subjects": [
+     "192.168.10.50"
+    ],
+    "top_counterparts": {
+     "172.16.0.1": 159066
+    },
+    "attackers": [
+     "172.16.0.1"
+    ]
+   }
+  },
+  "thursday": {
+   "Infiltration": {
+    "subjects": [
+     "192.168.10.25",
+     "192.168.10.51",
+     "192.168.10.8"
+    ],
+    "top_counterparts": {
+     "192.168.10.5": 12087,
+     "192.168.10.14": 8073,
+     "192.168.10.15": 8065,
+     "192.168.10.25": 7053,
+     "192.168.10.9": 6320
+    },
+    "attackers": [
+     "172.16.0.1",
+     "205.174.165.73"
+    ]
+   },
+   "Web Attack - Brute Force": {
+    "subjects": [
+     "192.168.10.50"
+    ],
+    "top_counterparts": {
+     "172.16.0.1": 73
+    },
+    "attackers": [
+     "172.16.0.1"
+    ]
+   },
+   "Web Attack - SQL Injection": {
+    "subjects": [
+     "192.168.10.50"
+    ],
+    "top_counterparts": {
+     "172.16.0.1": 13
+    },
+    "attackers": [
+     "172.16.0.1"
+    ]
+   },
+   "Web Attack - XSS": {
+    "subjects": [
+     "192.168.10.50"
+    ],
+    "top_counterparts": {
+     "172.16.0.1": 18
+    },
+    "attackers": [
+     "172.16.0.1"
+    ]
+   }
+  },
+  "tuesday": {
+   "FTP-Patator": {
+    "subjects": [
+     "192.168.10.50"
+    ],
+    "top_counterparts": {
+     "172.16.0.1": 3972
+    },
+    "attackers": [
+     "172.16.0.1"
+    ]
+   },
+   "SSH-Patator": {
+    "subjects": [
+     "192.168.10.50"
+    ],
+    "top_counterparts": {
+     "172.16.0.1": 2961
+    },
+    "attackers": [
+     "172.16.0.1"
+    ]
+   }
+  },
+  "wednesday": {
+   "DoS GoldenEye": {
+    "subjects": [
+     "192.168.10.50"
+    ],
+    "top_counterparts": {
+     "172.16.0.1": 7567
+    },
+    "attackers": [
+     "172.16.0.1"
+    ]
+   },
+   "DoS Hulk": {
+    "subjects": [
+     "192.168.10.50"
+    ],
+    "top_counterparts": {
+     "172.16.0.1": 158468
+    },
+    "attackers": [
+     "172.16.0.1"
+    ]
+   },
+   "DoS Slowhttptest": {
+    "subjects": [
+     "192.168.10.50"
+    ],
+    "top_counterparts": {
+     "172.16.0.1": 1740
+    },
+    "attackers": [
+     "172.16.0.1"
+    ]
+   },
+   "DoS Slowloris": {
+    "subjects": [
+     "192.168.10.50"
+    ],
+    "top_counterparts": {
+     "172.16.0.1": 3859
+    },
+    "attackers": [
+     "172.16.0.1"
+    ]
+   },
+   "Heartbleed": {
+    "subjects": [
+     "192.168.10.51"
+    ],
+    "top_counterparts": {
+     "172.16.0.1": 11
+    },
+    "attackers": [
+     "172.16.0.1"
+    ]
+   }
+  }
+ },
+ "episodes_by_delta": {
+  "300": {
+   "total": 27,
+   "by_group": {
+    "Botnet": 5,
+    "DDoS": 1,
+    "DoS GoldenEye": 1,
+    "DoS Hulk": 1,
+    "DoS Slowhttptest": 1,
+    "DoS Slowloris": 1,
+    "FTP-Patator": 1,
+    "Heartbleed": 1,
+    "Infiltration": 5,
+    "Portscan": 5,
+    "SSH-Patator": 2,
+    "Web Attack - Brute Force": 1,
+    "Web Attack - SQL Injection": 1,
+    "Web Attack - XSS": 1
+   }
+  },
+  "900": {
+   "total": 23,
+   "by_group": {
+    "Botnet": 5,
+    "DDoS": 1,
+    "DoS GoldenEye": 1,
+    "DoS Hulk": 1,
+    "DoS Slowhttptest": 1,
+    "DoS Slowloris": 1,
+    "FTP-Patator": 1,
+    "Heartbleed": 1,
+    "Infiltration": 4,
+    "Portscan": 2,
+    "SSH-Patator": 2,
+    "Web Attack - Brute Force": 1,
+    "Web Attack - SQL Injection": 1,
+    "Web Attack - XSS": 1
+   }
+  },
+  "1800": {
+   "total": 22,
+   "by_group": {
+    "Botnet": 5,
+    "DDoS": 1,
+    "DoS GoldenEye": 1,
+    "DoS Hulk": 1,
+    "DoS Slowhttptest": 1,
+    "DoS Slowloris": 1,
+    "FTP-Patator": 1,
+    "Heartbleed": 1,
+    "Infiltration": 3,
+    "Portscan": 2,
+    "SSH-Patator": 2,
+    "Web Attack - Brute Force": 1,
+    "Web Attack - SQL Injection": 1,
+    "Web Attack - XSS": 1
+   }
+  }
+ }
+}

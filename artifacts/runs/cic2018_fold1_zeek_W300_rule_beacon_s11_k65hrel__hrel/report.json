@@ -1,0 +1,49 @@
+{
+ "run_id": "cic2018_fold1_zeek_W300_rule_beacon_s11_k65hrel__hrel",
+ "mode": "full",
+ "train_n": 174832,
+ "val_n": 32604,
+ "d_features": 41,
+ "dropped_cols": [],
+ "presence_cols": [],
+ "val_hours": 2.0833333333333335,
+ "thresholds": {
+  "1.0": 904.4171655862028,
+  "5.0": 324.5109953421621,
+  "20.0": 3.297510765576081
+ },
+ "val_events_per_hour": {
+  "1.0": 0.96,
+  "5.0": 4.8,
+  "20.0": 19.68
+ },
+ "t_load_s": 2.5,
+ "t_fit_s": 0.0,
+ "t_score_val_s": 0.0,
+ "score_val_per_s": 194802119,
+ "peak_rss_mb": 601,
+ "epochs_run": null,
+ "max_epochs": null,
+ "patience": null,
+ "mkl_instructions": "SSE4_2",
+ "torch_version": null,
+ "val_loss_history": null,
+ "tie_eps": 9.090636577011251e-07,
+ "val_score_q": {
+  "p50": 9.82378573467075e-07,
+  "p99": 2.6979642544141935,
+  "p999": 324.6189133155719
+ },
+ "test_n": 252796,
+ "t_test_s": 1.2,
+ "peak_rss_mb_total": 601,
+ "parent_run": "cic2018_fold1_zeek_W300_rule_beacon_s11_k65hrel",
+ "scoring": "host_relative",
+ "host_rel": {
+  "gmed": 0.0,
+  "gmad": 0.0,
+  "delta": 0.00111195,
+  "n_hosts": 444,
+  "n_pooled": 0
+ }
+}

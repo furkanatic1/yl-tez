@@ -1,0 +1,49 @@
+{
+ "run_id": "cic2018_xcal_nfstream_W300_if_s53_xcal",
+ "mode": "full",
+ "train_n": 172828,
+ "val_n": 32580,
+ "d_features": 37,
+ "dropped_cols": [],
+ "presence_cols": [],
+ "val_hours": 2.0833333333333335,
+ "thresholds": {
+  "1.0": 0.6957828186165392,
+  "5.0": 0.6838995285719368,
+  "20.0": 0.6648894899181709
+ },
+ "val_events_per_hour": {
+  "1.0": 0.96,
+  "5.0": 4.8,
+  "20.0": 19.68
+ },
+ "t_load_s": 2.2,
+ "t_fit_s": 1.7,
+ "t_score_val_s": 0.6,
+ "score_val_per_s": 53172,
+ "peak_rss_mb": 558,
+ "epochs_run": null,
+ "max_epochs": null,
+ "patience": null,
+ "mkl_instructions": "SSE4_2",
+ "torch_version": null,
+ "val_loss_history": null,
+ "tie_eps": 3.2674793549757534e-10,
+ "val_score_q": {
+  "p50": 0.4361185463981094,
+  "p99": 0.6647964287112001,
+  "p999": 0.6879711359363743
+ },
+ "cal": {
+  "hours": 10.416666666666666,
+  "n": 214373,
+  "thresholds": {
+   "1.0": 0.7023255845109628,
+   "5.0": 0.6949945816116415,
+   "20.0": 0.6648894900770425
+  }
+ },
+ "test_n": 236325,
+ "t_test_s": 7.0,
+ "peak_rss_mb_total": 759
+}

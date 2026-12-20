@@ -1,0 +1,40 @@
+{
+ "run_id": "cic2017_f17_nfstream_W300_rule_fail_s11_k65rule",
+ "mode": "full",
+ "train_n": 4957,
+ "val_n": 1125,
+ "d_features": 37,
+ "dropped_cols": [],
+ "presence_cols": [],
+ "val_hours": 1.25,
+ "thresholds": {
+  "1.0": 52.00000001577753,
+  "5.0": 23.000000045862844,
+  "20.0": 5.000000079279448
+ },
+ "val_events_per_hour": {
+  "1.0": 0.8,
+  "5.0": 4.8,
+  "20.0": 20.0
+ },
+ "t_load_s": 0.4,
+ "t_fit_s": 0.0,
+ "t_score_val_s": 0.0,
+ "score_val_per_s": 152212645,
+ "peak_rss_mb": 172,
+ "epochs_run": null,
+ "max_epochs": null,
+ "patience": null,
+ "mkl_instructions": "SSE4_2",
+ "torch_version": null,
+ "val_loss_history": null,
+ "tie_eps": 7.999999999999999e-08,
+ "val_score_q": {
+  "p50": 1.000000027476,
+  "p99": 31.760000016725883,
+  "p999": 75.51200002545119
+ },
+ "test_n": 29269,
+ "t_test_s": 0.2,
+ "peak_rss_mb_total": 228
+}

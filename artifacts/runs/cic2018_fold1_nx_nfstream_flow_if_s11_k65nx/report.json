@@ -1,0 +1,42 @@
+{
+ "run_id": "cic2018_fold1_nx_nfstream_flow_if_s11_k65nx",
+ "mode": "full",
+ "train_n": 1000000,
+ "val_n": 1283531,
+ "d_features": 112,
+ "dropped_cols": [
+  "f_dst2src_urg_packets"
+ ],
+ "presence_cols": [],
+ "val_hours": 3.0,
+ "thresholds": {
+  "1.0": 0.6438957118062805,
+  "5.0": 0.6438957116077609,
+  "20.0": 0.6280776866822696
+ },
+ "val_events_per_hour": {
+  "1.0": 1.0,
+  "5.0": 5.0,
+  "20.0": 20.0
+ },
+ "t_load_s": 90.3,
+ "t_fit_s": 8.4,
+ "t_score_val_s": 39.8,
+ "score_val_per_s": 32278,
+ "peak_rss_mb": 17489,
+ "epochs_run": null,
+ "max_epochs": null,
+ "patience": null,
+ "mkl_instructions": "SSE4_2",
+ "torch_version": null,
+ "val_loss_history": null,
+ "tie_eps": 2.8261894915541905e-10,
+ "val_score_q": {
+  "p50": 0.4307415282631986,
+  "p99": 0.5821411826619217,
+  "p999": 0.6241503693883516
+ },
+ "test_n": 6699259,
+ "t_test_s": 294.5,
+ "peak_rss_mb_total": 22928
+}

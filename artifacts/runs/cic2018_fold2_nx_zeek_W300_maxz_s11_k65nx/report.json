@@ -1,0 +1,40 @@
+{
+ "run_id": "cic2018_fold2_nx_zeek_W300_maxz_s11_k65nx",
+ "mode": "full",
+ "train_n": 358687,
+ "val_n": 74970,
+ "d_features": 41,
+ "dropped_cols": [],
+ "presence_cols": [],
+ "val_hours": 4.166666666666667,
+ "thresholds": {
+  "1.0": 10.001844061360005,
+  "5.0": 10.001669522695073,
+  "20.0": 10.001557588442793
+ },
+ "val_events_per_hour": {
+  "1.0": 0.96,
+  "5.0": 4.8,
+  "20.0": 19.919999999999998
+ },
+ "t_load_s": 4.8,
+ "t_fit_s": 0.1,
+ "t_score_val_s": 0.0,
+ "score_val_per_s": 1647078,
+ "peak_rss_mb": 1027,
+ "epochs_run": null,
+ "max_epochs": null,
+ "patience": null,
+ "mkl_instructions": "SSE4_2",
+ "torch_version": null,
+ "val_loss_history": null,
+ "tie_eps": 9.001993976507336e-09,
+ "val_score_q": {
+  "p50": 2.9595956112042323,
+  "p99": 10.001432565585283,
+  "p999": 10.001669188117699
+ },
+ "test_n": 238372,
+ "t_test_s": 1.6,
+ "peak_rss_mb_total": 1027
+}

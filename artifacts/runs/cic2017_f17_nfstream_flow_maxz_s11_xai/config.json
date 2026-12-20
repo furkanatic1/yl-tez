@@ -1,0 +1,29 @@
+{
+ "ds": "cic2017",
+ "fold": "f17",
+ "sensor": "nfstream",
+ "context": "flow",
+ "det": "maxz",
+ "W": 300,
+ "L": 30,
+ "seed": 11,
+ "beacon": "ext",
+ "mode": "full",
+ "tag": "xai",
+ "epochs": 50,
+ "patience": 5,
+ "dport": false,
+ "xai": true,
+ "budgets": [
+  1.0,
+  5.0,
+  20.0
+ ],
+ "refractory": 300.0,
+ "train_cap": 1000000,
+ "prep": {
+  "top_k": 20,
+  "nan_max": 0.95,
+  "clip": 10.0
+ }
+}

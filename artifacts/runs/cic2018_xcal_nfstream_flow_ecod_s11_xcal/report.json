@@ -1,0 +1,53 @@
+{
+ "run_id": "cic2018_xcal_nfstream_flow_ecod_s11_xcal",
+ "mode": "full",
+ "train_n": 1000000,
+ "val_n": 961095,
+ "d_features": 110,
+ "dropped_cols": [
+  "f_bidirectional_urg_packets",
+  "f_dst2src_urg_packets",
+  "f_src2dst_urg_packets"
+ ],
+ "presence_cols": [],
+ "val_hours": 3.0,
+ "thresholds": {
+  "1.0": 191.49331337656315,
+  "5.0": 182.54545561354706,
+  "20.0": 174.8929162956748
+ },
+ "val_events_per_hour": {
+  "1.0": 1.0,
+  "5.0": 5.0,
+  "20.0": 20.0
+ },
+ "t_load_s": 94.1,
+ "t_fit_s": 21.1,
+ "t_score_val_s": 46.8,
+ "score_val_per_s": 20542,
+ "peak_rss_mb": 17064,
+ "epochs_run": null,
+ "max_epochs": null,
+ "patience": null,
+ "mkl_instructions": "SSE4_2",
+ "torch_version": null,
+ "val_loss_history": null,
+ "tie_eps": 1.607743848515252e-07,
+ "val_score_q": {
+  "p50": 54.33472423010009,
+  "p99": 123.18062371302685,
+  "p999": 149.5005810327355
+ },
+ "cal": {
+  "hours": 11.41300472219785,
+  "n": 6058345,
+  "thresholds": {
+   "1.0": 225.59719642695578,
+   "5.0": 209.17680860246176,
+   "20.0": 189.12306293546882
+  }
+ },
+ "test_n": 6345449,
+ "t_test_s": 326.1,
+ "peak_rss_mb_total": 60546
+}

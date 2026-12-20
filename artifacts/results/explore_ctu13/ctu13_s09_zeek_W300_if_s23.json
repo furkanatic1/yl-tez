@@ -1,0 +1,62 @@
+{
+ "run_id": "ctu13_s09_zeek_W300_if_s23",
+ "ds": "ctu13",
+ "fold": "s09",
+ "sensor": "zeek",
+ "context": "window",
+ "det": "if",
+ "seed": 23,
+ "budget": 5.0,
+ "test_hours": 2.9833333333333334,
+ "n_hosts": 1114,
+ "n_episodes": 10,
+ "fa": {
+  "events": 5,
+  "true": 0,
+  "ignore": 0,
+  "false": 5,
+  "fa_per_hour": 1.675977653631285,
+  "warm_share": 0.0,
+  "fa_per_hour_nowarm": 1.675977653631285,
+  "collateral_share": 0.0,
+  "hosts_with_false": 1,
+  "top5_host_share": 1.0,
+  "by_day": {
+   "s09": 1.69
+  },
+  "exceed_val": 0.00025799793601651185,
+  "exceed_test_benign": 8.387737128318399e-05,
+  "exceed_ratio": 0.32510869109362117
+ },
+ "cal": {
+  "det_rate": 0.0,
+  "rmst60_min": 60.0
+ },
+ "perm_cal": {
+  "n_hosts": 1114,
+  "obs_det": 0.0,
+  "perm_det_mean": 0.0007,
+  "perm_det_p95": 0.0,
+  "p_det": 1.0,
+  "obs_rmst60_min": 60.0,
+  "perm_rmst60_mean_min": 59.982441666666666,
+  "p_rmst": 1.0
+ },
+ "oracle": {
+  "threshold": 0.7288624314717586,
+  "exact": true,
+  "fa_per_hour": 4.692737430167598,
+  "det_rate": 0.0,
+  "rmst60_min": 60.0
+ },
+ "perm_oracle": {
+  "n_hosts": 1114,
+  "obs_det": 0.0,
+  "perm_det_mean": 0.0022,
+  "perm_det_p95": 0.0,
+  "p_det": 1.0,
+  "obs_rmst60_min": 60.0,
+  "perm_rmst60_mean_min": 59.93187833333334,
+  "p_rmst": 1.0
+ }
+}

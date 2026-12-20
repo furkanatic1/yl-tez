@@ -1,0 +1,40 @@
+{
+ "run_id": "cic2018_lodo_zeek_W300_maxz_s11_lodo",
+ "mode": "full",
+ "train_n": 344158,
+ "val_n": 65727,
+ "d_features": 41,
+ "dropped_cols": [],
+ "presence_cols": [],
+ "val_hours": 3.3333333333333335,
+ "thresholds": {
+  "1.0": 10.00182249636417,
+  "5.0": 10.001668410662905,
+  "20.0": 10.001537680345976
+ },
+ "val_events_per_hour": {
+  "1.0": 0.8999999999999999,
+  "5.0": 4.8,
+  "20.0": 19.8
+ },
+ "t_load_s": 5.0,
+ "t_fit_s": 0.1,
+ "t_score_val_s": 0.0,
+ "score_val_per_s": 1320757,
+ "peak_rss_mb": 1016,
+ "epochs_run": null,
+ "max_epochs": null,
+ "patience": null,
+ "mkl_instructions": "SSE4_2",
+ "torch_version": null,
+ "val_loss_history": null,
+ "tie_eps": 9.001721598962701e-09,
+ "val_score_q": {
+  "p50": 2.8141096298853006,
+  "p99": 10.001483912625776,
+  "p999": 10.001646106412684
+ },
+ "test_n": 248731,
+ "t_test_s": 1.6,
+ "peak_rss_mb_total": 1016
+}

@@ -1,0 +1,40 @@
+{
+ "run_id": "cic2018_fold2_zeek_W900_if_s41_abl",
+ "mode": "full",
+ "train_n": 351859,
+ "val_n": 39139,
+ "d_features": 41,
+ "dropped_cols": [],
+ "presence_cols": [],
+ "val_hours": 2.25,
+ "thresholds": {
+  "1.0": 0.7064696875404409,
+  "5.0": 0.7008319716162632,
+  "20.0": 0.6810814462450383
+ },
+ "val_events_per_hour": {
+  "1.0": 0.8888888888888888,
+  "5.0": 4.888888888888889,
+  "20.0": 20.0
+ },
+ "t_load_s": 4.9,
+ "t_fit_s": 2.1,
+ "t_score_val_s": 0.8,
+ "score_val_per_s": 50762,
+ "peak_rss_mb": 1021,
+ "epochs_run": null,
+ "max_epochs": null,
+ "patience": null,
+ "mkl_instructions": "SSE4_2",
+ "torch_version": null,
+ "val_loss_history": null,
+ "tie_eps": 3.533674967099311e-10,
+ "val_score_q": {
+  "p50": 0.4145621010904994,
+  "p99": 0.6762641784199388,
+  "p999": 0.70083197155294
+ },
+ "test_n": 238372,
+ "t_test_s": 6.0,
+ "peak_rss_mb_total": 1021
+}

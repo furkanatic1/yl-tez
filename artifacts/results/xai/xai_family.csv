@@ -1,0 +1,841 @@
+kat,cfg,kume,family,imp
+f17,nf|flow|ae,alarm,diğer,0.32333691400595255
+f17,nf|flow|ae,alarm,eksiklik/varlık,0.0034181839648111403
+f17,nf|flow|ae,alarm,hacim/bağlantı,0.012105287646824087
+f17,nf|flow|ae,alarm,kategorik,0.05057319251748346
+f17,nf|flow|ae,alarm,süre,0.18989099930220552
+f17,nf|flow|ae,alarm,tcp durum/history,0.39125196176602484
+f17,nf|flow|ae,alarm,tls,0.029423460796698293
+f17,nf|flow|ae,saldırı,diğer,0.4229858756811211
+f17,nf|flow|ae,saldırı,eksiklik/varlık,0.009260468905975651
+f17,nf|flow|ae,saldırı,hacim/bağlantı,0.030776936605203337
+f17,nf|flow|ae,saldırı,kategorik,0.13772558658827816
+f17,nf|flow|ae,saldırı,süre,0.07054112411420206
+f17,nf|flow|ae,saldırı,tcp durum/history,0.28023596383179467
+f17,nf|flow|ae,saldırı,tls,0.04847404427342584
+f17,nf|flow|ecod,alarm,diğer,0.2849320248711836
+f17,nf|flow|ecod,alarm,eksiklik/varlık,0.00012980796919217767
+f17,nf|flow|ecod,alarm,hacim/bağlantı,0.04887181516158584
+f17,nf|flow|ecod,alarm,kategorik,0.022779977705842495
+f17,nf|flow|ecod,alarm,süre,0.26248729723509556
+f17,nf|flow|ecod,alarm,tcp durum/history,0.3798044310610034
+f17,nf|flow|ecod,alarm,tls,0.0009946459960969156
+f17,nf|flow|ecod,saldırı,diğer,0.445749654173479
+f17,nf|flow|ecod,saldırı,eksiklik/varlık,0.0053740191159924715
+f17,nf|flow|ecod,saldırı,hacim/bağlantı,0.14955696223875498
+f17,nf|flow|ecod,saldırı,kategorik,0.04131077479928048
+f17,nf|flow|ecod,saldırı,süre,0.1711689941566992
+f17,nf|flow|ecod,saldırı,tcp durum/history,0.17600530649399074
+f17,nf|flow|ecod,saldırı,tls,0.010834289021802748
+f17,nf|flow|if,alarm,diğer,0.2528146493420335
+f17,nf|flow|if,alarm,eksiklik/varlık,0.03168832353841812
+f17,nf|flow|if,alarm,hacim/bağlantı,0.03934102680217566
+f17,nf|flow|if,alarm,kategorik,0.11702941011497457
+f17,nf|flow|if,alarm,süre,0.27876150849109393
+f17,nf|flow|if,alarm,tcp durum/history,0.24908668281249047
+f17,nf|flow|if,alarm,tls,0.03127839889881373
+f17,nf|flow|if,saldırı,diğer,0.24776760418955343
+f17,nf|flow|if,saldırı,eksiklik/varlık,0.04586780957827461
+f17,nf|flow|if,saldırı,hacim/bağlantı,0.05140921470141787
+f17,nf|flow|if,saldırı,kategorik,0.16048840750706383
+f17,nf|flow|if,saldırı,süre,0.21130607997851727
+f17,nf|flow|if,saldırı,tcp durum/history,0.2419722566884667
+f17,nf|flow|if,saldırı,tls,0.041188627356706635
+f17,nf|flow|maxz,alarm,diğer,0.2074251155726829
+f17,nf|flow|maxz,alarm,eksiklik/varlık,0.00674627465693349
+f17,nf|flow|maxz,alarm,hacim/bağlantı,0.049057250189367324
+f17,nf|flow|maxz,alarm,kategorik,0.029953603024167937
+f17,nf|flow|maxz,alarm,süre,0.14420284353064186
+f17,nf|flow|maxz,alarm,tcp durum/history,0.5504289215619551
+f17,nf|flow|maxz,alarm,tls,0.012185991464251202
+f17,nf|flow|maxz,saldırı,diğer,0.3528846985535298
+f17,nf|flow|maxz,saldırı,eksiklik/varlık,0.03717941354183248
+f17,nf|flow|maxz,saldırı,hacim/bağlantı,0.04889606875180028
+f17,nf|flow|maxz,saldırı,kategorik,0.06165862472029369
+f17,nf|flow|maxz,saldırı,süre,0.12210463928876755
+f17,nf|flow|maxz,saldırı,tcp durum/history,0.3000734765071945
+f17,nf|flow|maxz,saldırı,tls,0.07720307863657759
+f17,nf|wind|ae,alarm,beacon,0.15052947955750628
+f17,nf|wind|ae,alarm,dns,0.00922958700003594
+f17,nf|wind|ae,alarm,eksiklik/varlık,0.06337447792687012
+f17,nf|wind|ae,alarm,hacim/bağlantı,0.31172914582019773
+f17,nf|wind|ae,alarm,hedef çeşitliliği/yenilik,0.33022157497274
+f17,nf|wind|ae,alarm,süre,0.041300725282157315
+f17,nf|wind|ae,alarm,tcp durum/history,0.0734079639088732
+f17,nf|wind|ae,alarm,tls,0.020207045531619387
+f17,nf|wind|ae,saldırı,beacon,0.13135287318699512
+f17,nf|wind|ae,saldırı,dns,0.020525027607158564
+f17,nf|wind|ae,saldırı,eksiklik/varlık,0.04541307750283857
+f17,nf|wind|ae,saldırı,hacim/bağlantı,0.40748931661209503
+f17,nf|wind|ae,saldırı,hedef çeşitliliği/yenilik,0.28906508882165904
+f17,nf|wind|ae,saldırı,süre,0.04746885037098201
+f17,nf|wind|ae,saldırı,tcp durum/history,0.03744561001700967
+f17,nf|wind|ae,saldırı,tls,0.021240155881262074
+f17,nf|wind|ecod,alarm,beacon,0.0731395078329378
+f17,nf|wind|ecod,alarm,dns,0.05400149724674956
+f17,nf|wind|ecod,alarm,eksiklik/varlık,0.036857509921490755
+f17,nf|wind|ecod,alarm,hacim/bağlantı,0.43699548525633003
+f17,nf|wind|ecod,alarm,hedef çeşitliliği/yenilik,0.2484635945593044
+f17,nf|wind|ecod,alarm,süre,0.06406733833101426
+f17,nf|wind|ecod,alarm,tcp durum/history,0.033524266358247436
+f17,nf|wind|ecod,alarm,tls,0.05295080049392587
+f17,nf|wind|ecod,saldırı,beacon,0.13117794247554576
+f17,nf|wind|ecod,saldırı,dns,0.031938222493843635
+f17,nf|wind|ecod,saldırı,eksiklik/varlık,0.05351106073626258
+f17,nf|wind|ecod,saldırı,hacim/bağlantı,0.39188989845892513
+f17,nf|wind|ecod,saldırı,hedef çeşitliliği/yenilik,0.2172140448688825
+f17,nf|wind|ecod,saldırı,süre,0.07987118488539421
+f17,nf|wind|ecod,saldırı,tcp durum/history,0.04976371489346352
+f17,nf|wind|ecod,saldırı,tls,0.044633931187682746
+f17,nf|wind|if,alarm,beacon,0.07926576715331168
+f17,nf|wind|if,alarm,dns,0.025914662548954307
+f17,nf|wind|if,alarm,eksiklik/varlık,0.19271453455280732
+f17,nf|wind|if,alarm,hacim/bağlantı,0.3126456045291292
+f17,nf|wind|if,alarm,hedef çeşitliliği/yenilik,0.1842012582426037
+f17,nf|wind|if,alarm,süre,0.08952753642960509
+f17,nf|wind|if,alarm,tcp durum/history,0.09205989371931633
+f17,nf|wind|if,alarm,tls,0.02367074282427237
+f17,nf|wind|if,saldırı,beacon,0.12391239207457955
+f17,nf|wind|if,saldırı,dns,0.037096352795709026
+f17,nf|wind|if,saldırı,eksiklik/varlık,0.1579214285156071
+f17,nf|wind|if,saldırı,hacim/bağlantı,0.2846048538267872
+f17,nf|wind|if,saldırı,hedef çeşitliliği/yenilik,0.2087282428037768
+f17,nf|wind|if,saldırı,süre,0.06150215093360215
+f17,nf|wind|if,saldırı,tcp durum/history,0.0709162497132026
+f17,nf|wind|if,saldırı,tls,0.05531832933673566
+f17,nf|wind|lstm,alarm,beacon,0.06461058051422512
+f17,nf|wind|lstm,alarm,dns,0.0031974767865855917
+f17,nf|wind|lstm,alarm,eksiklik/varlık,0.012158837446908126
+f17,nf|wind|lstm,alarm,hacim/bağlantı,0.05933356260172376
+f17,nf|wind|lstm,alarm,hedef çeşitliliği/yenilik,0.07760181546257257
+f17,nf|wind|lstm,alarm,süre,0.18129383449601075
+f17,nf|wind|lstm,alarm,tcp durum/history,0.24157411296602907
+f17,nf|wind|lstm,alarm,tls,0.3602297797259453
+f17,nf|wind|lstm,saldırı,beacon,0.09575749123827115
+f17,nf|wind|lstm,saldırı,dns,0.006978103826188283
+f17,nf|wind|lstm,saldırı,eksiklik/varlık,0.02602680787750386
+f17,nf|wind|lstm,saldırı,hacim/bağlantı,0.11657536146269844
+f17,nf|wind|lstm,saldırı,hedef çeşitliliği/yenilik,0.13128763088341389
+f17,nf|wind|lstm,saldırı,süre,0.1566465976412225
+f17,nf|wind|lstm,saldırı,tcp durum/history,0.18795549888034935
+f17,nf|wind|lstm,saldırı,tls,0.27877250819035243
+f17,nf|wind|maxz,alarm,beacon,0.05115017663294095
+f17,nf|wind|maxz,alarm,dns,0.01732691691626525
+f17,nf|wind|maxz,alarm,eksiklik/varlık,0.0715026706690885
+f17,nf|wind|maxz,alarm,hacim/bağlantı,0.22734933732148283
+f17,nf|wind|maxz,alarm,hedef çeşitliliği/yenilik,0.198171374732811
+f17,nf|wind|maxz,alarm,süre,0.16838077558207482
+f17,nf|wind|maxz,alarm,tcp durum/history,0.22489288784060896
+f17,nf|wind|maxz,alarm,tls,0.04122586030472773
+f17,nf|wind|maxz,saldırı,beacon,0.14388438809081835
+f17,nf|wind|maxz,saldırı,dns,0.01430912875901079
+f17,nf|wind|maxz,saldırı,eksiklik/varlık,0.07492855620195138
+f17,nf|wind|maxz,saldırı,hacim/bağlantı,0.27259225106763707
+f17,nf|wind|maxz,saldırı,hedef çeşitliliği/yenilik,0.20019277794932794
+f17,nf|wind|maxz,saldırı,süre,0.08196349467183195
+f17,nf|wind|maxz,saldırı,tcp durum/history,0.11657988447234335
+f17,nf|wind|maxz,saldırı,tls,0.09554951878707899
+f17,ze|flow|ae,alarm,diğer,0.33011325387506923
+f17,ze|flow|ae,alarm,dns,0.004685274770862617
+f17,ze|flow|ae,alarm,eksiklik/varlık,0.0027847900068635745
+f17,ze|flow|ae,alarm,hacim/bağlantı,0.30427864913493546
+f17,ze|flow|ae,alarm,kategorik,0.0005052263734142569
+f17,ze|flow|ae,alarm,süre,0.021543958602123468
+f17,ze|flow|ae,alarm,tcp durum/history,0.3082638041821281
+f17,ze|flow|ae,alarm,tls,0.0278250430546032
+f17,ze|flow|ae,saldırı,diğer,0.13299987320633253
+f17,ze|flow|ae,saldırı,dns,0.04251585968111852
+f17,ze|flow|ae,saldırı,eksiklik/varlık,0.04248009350082605
+f17,ze|flow|ae,saldırı,hacim/bağlantı,0.3063745513828796
+f17,ze|flow|ae,saldırı,kategorik,0.01172576965387929
+f17,ze|flow|ae,saldırı,süre,0.05206257775979428
+f17,ze|flow|ae,saldırı,tcp durum/history,0.38463361123935974
+f17,ze|flow|ae,saldırı,tls,0.02720766357580999
+f17,ze|flow|ecod,alarm,diğer,0.06437103937224696
+f17,ze|flow|ecod,alarm,dns,0.015806776883175222
+f17,ze|flow|ecod,alarm,eksiklik/varlık,0.29733137432876006
+f17,ze|flow|ecod,alarm,hacim/bağlantı,0.4214904737259483
+f17,ze|flow|ecod,alarm,kategorik,0.038471588144634916
+f17,ze|flow|ecod,alarm,süre,0.03125421067728273
+f17,ze|flow|ecod,alarm,tcp durum/history,0.126096133673448
+f17,ze|flow|ecod,alarm,tls,0.005178403194503883
+f17,ze|flow|ecod,saldırı,diğer,0.040170588318114514
+f17,ze|flow|ecod,saldırı,dns,0.029771097383621617
+f17,ze|flow|ecod,saldırı,eksiklik/varlık,0.24511659655829243
+f17,ze|flow|ecod,saldırı,hacim/bağlantı,0.36609738199952635
+f17,ze|flow|ecod,saldırı,kategorik,0.05205489258082423
+f17,ze|flow|ecod,saldırı,süre,0.035958881497132084
+f17,ze|flow|ecod,saldırı,tcp durum/history,0.22607402611942257
+f17,ze|flow|ecod,saldırı,tls,0.004756535543066356
+f17,ze|flow|if,alarm,diğer,0.0461608772105297
+f17,ze|flow|if,alarm,dns,0.08999675970903488
+f17,ze|flow|if,alarm,eksiklik/varlık,0.24707867615138887
+f17,ze|flow|if,alarm,hacim/bağlantı,0.35178529844885986
+f17,ze|flow|if,alarm,kategorik,0.03364841456515785
+f17,ze|flow|if,alarm,süre,0.03224781454085452
+f17,ze|flow|if,alarm,tcp durum/history,0.17640352570661896
+f17,ze|flow|if,alarm,tls,0.02267863366755547
+f17,ze|flow|if,saldırı,diğer,0.05206256112611793
+f17,ze|flow|if,saldırı,dns,0.02030575227882322
+f17,ze|flow|if,saldırı,eksiklik/varlık,0.260787329447639
+f17,ze|flow|if,saldırı,hacim/bağlantı,0.2683962415206452
+f17,ze|flow|if,saldırı,kategorik,0.061943601150982276
+f17,ze|flow|if,saldırı,süre,0.032934504733767994
+f17,ze|flow|if,saldırı,tcp durum/history,0.27263726659606546
+f17,ze|flow|if,saldırı,tls,0.030932743145958636
+f17,ze|flow|maxz,alarm,diğer,0.11802508551079932
+f17,ze|flow|maxz,alarm,dns,0.0786126008370711
+f17,ze|flow|maxz,alarm,eksiklik/varlık,0.14289243062067994
+f17,ze|flow|maxz,alarm,hacim/bağlantı,0.3933584659357425
+f17,ze|flow|maxz,alarm,kategorik,0.017872212668477633
+f17,ze|flow|maxz,alarm,süre,0.06007927805904286
+f17,ze|flow|maxz,alarm,tcp durum/history,0.1727642259743808
+f17,ze|flow|maxz,alarm,tls,0.01639570039380591
+f17,ze|flow|maxz,saldırı,diğer,0.09344428049324964
+f17,ze|flow|maxz,saldırı,dns,0.0
+f17,ze|flow|maxz,saldırı,eksiklik/varlık,0.2984340445968826
+f17,ze|flow|maxz,saldırı,hacim/bağlantı,0.23826717091891403
+f17,ze|flow|maxz,saldırı,kategorik,0.037940118735360774
+f17,ze|flow|maxz,saldırı,süre,0.015797313815379934
+f17,ze|flow|maxz,saldırı,tcp durum/history,0.2971470120725333
+f17,ze|flow|maxz,saldırı,tls,0.01897005936768041
+f17,ze|wind|ae,alarm,beacon,0.13158398203317964
+f17,ze|wind|ae,alarm,dns,0.12446552682751734
+f17,ze|wind|ae,alarm,eksiklik/varlık,0.03754530243754128
+f17,ze|wind|ae,alarm,hacim/bağlantı,0.11476722008632524
+f17,ze|wind|ae,alarm,hedef çeşitliliği/yenilik,0.17997587481408073
+f17,ze|wind|ae,alarm,süre,0.030975627305924205
+f17,ze|wind|ae,alarm,tcp durum/history,0.13220994980140263
+f17,ze|wind|ae,alarm,tls,0.248476516694029
+f17,ze|wind|ae,saldırı,beacon,0.16686268221215314
+f17,ze|wind|ae,saldırı,dns,0.09950828662766352
+f17,ze|wind|ae,saldırı,eksiklik/varlık,0.09178545407750183
+f17,ze|wind|ae,saldırı,hacim/bağlantı,0.24958344528157192
+f17,ze|wind|ae,saldırı,hedef çeşitliliği/yenilik,0.20342716890547785
+f17,ze|wind|ae,saldırı,süre,0.058176461845974144
+f17,ze|wind|ae,saldırı,tcp durum/history,0.1041817044619286
+f17,ze|wind|ae,saldırı,tls,0.026474796587728888
+f17,ze|wind|ecod,alarm,beacon,0.0632723270022714
+f17,ze|wind|ecod,alarm,dns,0.09117282056031054
+f17,ze|wind|ecod,alarm,eksiklik/varlık,0.06548603230124035
+f17,ze|wind|ecod,alarm,hacim/bağlantı,0.36923687265681066
+f17,ze|wind|ecod,alarm,hedef çeşitliliği/yenilik,0.20999767347532486
+f17,ze|wind|ecod,alarm,süre,0.12199321474674588
+f17,ze|wind|ecod,alarm,tcp durum/history,0.052951603115931695
+f17,ze|wind|ecod,alarm,tls,0.025889456141365137
+f17,ze|wind|ecod,saldırı,beacon,0.14048887583268954
+f17,ze|wind|ecod,saldırı,dns,0.10545916286365853
+f17,ze|wind|ecod,saldırı,eksiklik/varlık,0.043648975625694184
+f17,ze|wind|ecod,saldırı,hacim/bağlantı,0.31688235793039
+f17,ze|wind|ecod,saldırı,hedef çeşitliliği/yenilik,0.2102671750064516
+f17,ze|wind|ecod,saldırı,süre,0.08630536745399975
+f17,ze|wind|ecod,saldırı,tcp durum/history,0.07028662656539257
+f17,ze|wind|ecod,saldırı,tls,0.026661458721724023
+f17,ze|wind|if,alarm,beacon,0.14305564554906972
+f17,ze|wind|if,alarm,dns,0.052262666931660595
+f17,ze|wind|if,alarm,eksiklik/varlık,0.26728759074845304
+f17,ze|wind|if,alarm,hacim/bağlantı,0.21230611317655312
+f17,ze|wind|if,alarm,hedef çeşitliliği/yenilik,0.18139193303466924
+f17,ze|wind|if,alarm,süre,0.06356354221633793
+f17,ze|wind|if,alarm,tcp durum/history,0.046270050480159315
+f17,ze|wind|if,alarm,tls,0.033862457863097155
+f17,ze|wind|if,saldırı,beacon,0.13172993920504225
+f17,ze|wind|if,saldırı,dns,0.0813957544214964
+f17,ze|wind|if,saldırı,eksiklik/varlık,0.16286894180400865
+f17,ze|wind|if,saldırı,hacim/bağlantı,0.2522348602127791
+f17,ze|wind|if,saldırı,hedef çeşitliliği/yenilik,0.20052637432059658
+f17,ze|wind|if,saldırı,süre,0.06629792770120804
+f17,ze|wind|if,saldırı,tcp durum/history,0.07008414908773782
+f17,ze|wind|if,saldırı,tls,0.03486205324713123
+f17,ze|wind|lstm,alarm,beacon,0.0682944565622401
+f17,ze|wind|lstm,alarm,dns,0.21539184325544136
+f17,ze|wind|lstm,alarm,eksiklik/varlık,0.009341973337726633
+f17,ze|wind|lstm,alarm,hacim/bağlantı,0.055465671111434356
+f17,ze|wind|lstm,alarm,hedef çeşitliliği/yenilik,0.07368155285567551
+f17,ze|wind|lstm,alarm,süre,0.04789540746699474
+f17,ze|wind|lstm,alarm,tcp durum/history,0.2555918952985095
+f17,ze|wind|lstm,alarm,tls,0.27433720011197765
+f17,ze|wind|lstm,saldırı,beacon,0.11553418191609925
+f17,ze|wind|lstm,saldırı,dns,0.2251687913747634
+f17,ze|wind|lstm,saldırı,eksiklik/varlık,0.02690466802018565
+f17,ze|wind|lstm,saldırı,hacim/bağlantı,0.12891056991475758
+f17,ze|wind|lstm,saldırı,hedef çeşitliliği/yenilik,0.12190771837294838
+f17,ze|wind|lstm,saldırı,süre,0.09672785129765192
+f17,ze|wind|lstm,saldırı,tcp durum/history,0.26459136186268545
+f17,ze|wind|lstm,saldırı,tls,0.020254857240908575
+f17,ze|wind|maxz,alarm,beacon,0.0881397222999251
+f17,ze|wind|maxz,alarm,dns,0.13210392764700465
+f17,ze|wind|maxz,alarm,eksiklik/varlık,0.0628652112089857
+f17,ze|wind|maxz,alarm,hacim/bağlantı,0.19473849504526602
+f17,ze|wind|maxz,alarm,hedef çeşitliliği/yenilik,0.15968233801661644
+f17,ze|wind|maxz,alarm,süre,0.09659299576551415
+f17,ze|wind|maxz,alarm,tcp durum/history,0.20655036308188707
+f17,ze|wind|maxz,alarm,tls,0.059326946934800645
+f17,ze|wind|maxz,saldırı,beacon,0.1433808380759223
+f17,ze|wind|maxz,saldırı,dns,0.1314294160215885
+f17,ze|wind|maxz,saldırı,eksiklik/varlık,0.05429066015263281
+f17,ze|wind|maxz,saldırı,hacim/bağlantı,0.2461781157744634
+f17,ze|wind|maxz,saldırı,hedef çeşitliliği/yenilik,0.1780702597160523
+f17,ze|wind|maxz,saldırı,süre,0.07634467197852474
+f17,ze|wind|maxz,saldırı,tcp durum/history,0.1468984387003367
+f17,ze|wind|maxz,saldırı,tls,0.023407599580479305
+fold1,nf|flow|ae,alarm,diğer,0.43994647333052717
+fold1,nf|flow|ae,alarm,eksiklik/varlık,0.005193904991142417
+fold1,nf|flow|ae,alarm,hacim/bağlantı,0.018827766967763667
+fold1,nf|flow|ae,alarm,kategorik,0.04763036091219545
+fold1,nf|flow|ae,alarm,süre,0.18983995827790792
+fold1,nf|flow|ae,alarm,tcp durum/history,0.25250758676680607
+fold1,nf|flow|ae,alarm,tls,0.04605394875365687
+fold1,nf|flow|ae,saldırı,diğer,0.6730715923693614
+fold1,nf|flow|ae,saldırı,eksiklik/varlık,0.0021945620210718957
+fold1,nf|flow|ae,saldırı,hacim/bağlantı,0.007528680638288115
+fold1,nf|flow|ae,saldırı,kategorik,0.15341655381489958
+fold1,nf|flow|ae,saldırı,süre,0.07078046007594313
+fold1,nf|flow|ae,saldırı,tcp durum/history,0.08395738276464669
+fold1,nf|flow|ae,saldırı,tls,0.009050768315795639
+fold1,nf|flow|ecod,alarm,diğer,0.1404059100020086
+fold1,nf|flow|ecod,alarm,eksiklik/varlık,0.0013601823717704928
+fold1,nf|flow|ecod,alarm,hacim/bağlantı,0.14380807590214098
+fold1,nf|flow|ecod,alarm,kategorik,0.037480548939427316
+fold1,nf|flow|ecod,alarm,süre,0.15963290645436218
+fold1,nf|flow|ecod,alarm,tcp durum/history,0.5063038656471648
+fold1,nf|flow|ecod,alarm,tls,0.01100851068312585
+fold1,nf|flow|ecod,saldırı,diğer,0.41438755819752804
+fold1,nf|flow|ecod,saldırı,eksiklik/varlık,0.000252855841233816
+fold1,nf|flow|ecod,saldırı,hacim/bağlantı,0.18799596219489303
+fold1,nf|flow|ecod,saldırı,kategorik,0.028986322722589074
+fold1,nf|flow|ecod,saldırı,süre,0.1649072047024911
+fold1,nf|flow|ecod,saldırı,tcp durum/history,0.19941850882582804
+fold1,nf|flow|ecod,saldırı,tls,0.004051587515439868
+fold1,nf|flow|if,alarm,diğer,0.19366672119616193
+fold1,nf|flow|if,alarm,eksiklik/varlık,0.023852635301919983
+fold1,nf|flow|if,alarm,hacim/bağlantı,0.08076387543594706
+fold1,nf|flow|if,alarm,kategorik,0.10373705381858334
+fold1,nf|flow|if,alarm,süre,0.20477137473153115
+fold1,nf|flow|if,alarm,tcp durum/history,0.3749411532667195
+fold1,nf|flow|if,alarm,tls,0.01826718624913694
+fold1,nf|flow|if,saldırı,diğer,0.29391933014561766
+fold1,nf|flow|if,saldırı,eksiklik/varlık,0.026988542020170078
+fold1,nf|flow|if,saldırı,hacim/bağlantı,0.06861034109253471
+fold1,nf|flow|if,saldırı,kategorik,0.1480606338509923
+fold1,nf|flow|if,saldırı,süre,0.20337627855175203
+fold1,nf|flow|if,saldırı,tcp durum/history,0.22862232604427435
+fold1,nf|flow|if,saldırı,tls,0.03042254829465955
+fold1,nf|flow|maxz,alarm,diğer,0.21165833787295998
+fold1,nf|flow|maxz,alarm,eksiklik/varlık,0.00106950655107806
+fold1,nf|flow|maxz,alarm,hacim/bağlantı,0.1102025704525896
+fold1,nf|flow|maxz,alarm,kategorik,0.03233949937729619
+fold1,nf|flow|maxz,alarm,süre,0.07504586555659708
+fold1,nf|flow|maxz,alarm,tcp durum/history,0.550023253767077
+fold1,nf|flow|maxz,alarm,tls,0.019660966422402164
+fold1,nf|flow|maxz,saldırı,diğer,0.44191437256697336
+fold1,nf|flow|maxz,saldırı,eksiklik/varlık,0.03649171528478953
+fold1,nf|flow|maxz,saldırı,hacim/bağlantı,0.06788645274341548
+fold1,nf|flow|maxz,saldırı,kategorik,0.05484342609399856
+fold1,nf|flow|maxz,saldırı,süre,0.13715377847919585
+fold1,nf|flow|maxz,saldırı,tcp durum/history,0.24294262220959761
+fold1,nf|flow|maxz,saldırı,tls,0.01876763262203315
+fold1,nf|wind|ae,alarm,beacon,0.10772662471688937
+fold1,nf|wind|ae,alarm,dns,0.0026030083192839985
+fold1,nf|wind|ae,alarm,eksiklik/varlık,0.012052570915403264
+fold1,nf|wind|ae,alarm,hacim/bağlantı,0.4225265004572407
+fold1,nf|wind|ae,alarm,hedef çeşitliliği/yenilik,0.29681420924647095
+fold1,nf|wind|ae,alarm,süre,0.02329464735797311
+fold1,nf|wind|ae,alarm,tcp durum/history,0.09199447988951615
+fold1,nf|wind|ae,alarm,tls,0.04298795909722225
+fold1,nf|wind|ae,saldırı,beacon,0.05837414597481144
+fold1,nf|wind|ae,saldırı,dns,0.006751490714534704
+fold1,nf|wind|ae,saldırı,eksiklik/varlık,0.015815094723254448
+fold1,nf|wind|ae,saldırı,hacim/bağlantı,0.48605449509472515
+fold1,nf|wind|ae,saldırı,hedef çeşitliliği/yenilik,0.30340128578490694
+fold1,nf|wind|ae,saldırı,süre,0.03856764520393954
+fold1,nf|wind|ae,saldırı,tcp durum/history,0.07323485652455952
+fold1,nf|wind|ae,saldırı,tls,0.017800985979268154
+fold1,nf|wind|ecod,alarm,beacon,0.18806204761095993
+fold1,nf|wind|ecod,alarm,dns,0.01739678045232926
+fold1,nf|wind|ecod,alarm,eksiklik/varlık,0.20001898694899137
+fold1,nf|wind|ecod,alarm,hacim/bağlantı,0.3238321720395952
+fold1,nf|wind|ecod,alarm,hedef çeşitliliği/yenilik,0.19449462611805798
+fold1,nf|wind|ecod,alarm,süre,0.014462248883052083
+fold1,nf|wind|ecod,alarm,tcp durum/history,0.02156537792759684
+fold1,nf|wind|ecod,alarm,tls,0.040167760019416805
+fold1,nf|wind|ecod,saldırı,beacon,0.08657218078407311
+fold1,nf|wind|ecod,saldırı,dns,0.021963199119404857
+fold1,nf|wind|ecod,saldırı,eksiklik/varlık,0.14110248749580662
+fold1,nf|wind|ecod,saldırı,hacim/bağlantı,0.3514089500346205
+fold1,nf|wind|ecod,saldırı,hedef çeşitliliği/yenilik,0.2186763749570833
+fold1,nf|wind|ecod,saldırı,süre,0.061137243299779945
+fold1,nf|wind|ecod,saldırı,tcp durum/history,0.07504704123545475
+fold1,nf|wind|ecod,saldırı,tls,0.04409252307377701
+fold1,nf|wind|if,alarm,beacon,0.10074472262947631
+fold1,nf|wind|if,alarm,dns,0.011593839343114762
+fold1,nf|wind|if,alarm,eksiklik/varlık,0.4039610617708065
+fold1,nf|wind|if,alarm,hacim/bağlantı,0.2760800760147962
+fold1,nf|wind|if,alarm,hedef çeşitliliği/yenilik,0.13743080017989243
+fold1,nf|wind|if,alarm,süre,0.015220574977846018
+fold1,nf|wind|if,alarm,tcp durum/history,0.033753254038301685
+fold1,nf|wind|if,alarm,tls,0.021215671045766254
+fold1,nf|wind|if,saldırı,beacon,0.08675765241345414
+fold1,nf|wind|if,saldırı,dns,0.03100071573134205
+fold1,nf|wind|if,saldırı,eksiklik/varlık,0.192724279655326
+fold1,nf|wind|if,saldırı,hacim/bağlantı,0.2875295271955791
+fold1,nf|wind|if,saldırı,hedef çeşitliliği/yenilik,0.2031319320242403
+fold1,nf|wind|if,saldırı,süre,0.051945727605972665
+fold1,nf|wind|if,saldırı,tcp durum/history,0.08741383951662045
+fold1,nf|wind|if,saldırı,tls,0.05949632585746575
+fold1,nf|wind|lstm,alarm,beacon,0.1463422787617811
+fold1,nf|wind|lstm,alarm,dns,0.0026562191985047834
+fold1,nf|wind|lstm,alarm,eksiklik/varlık,0.021016472977313624
+fold1,nf|wind|lstm,alarm,hacim/bağlantı,0.44368113416256366
+fold1,nf|wind|lstm,alarm,hedef çeşitliliği/yenilik,0.19714222817532834
+fold1,nf|wind|lstm,alarm,süre,0.0514190318216712
+fold1,nf|wind|lstm,alarm,tcp durum/history,0.08391084961533657
+fold1,nf|wind|lstm,alarm,tls,0.053831785287500857
+fold1,nf|wind|lstm,saldırı,beacon,0.04610482412770272
+fold1,nf|wind|lstm,saldırı,dns,0.0045120745209295005
+fold1,nf|wind|lstm,saldırı,eksiklik/varlık,0.01202426692881549
+fold1,nf|wind|lstm,saldırı,hacim/bağlantı,0.36161526113150533
+fold1,nf|wind|lstm,saldırı,hedef çeşitliliği/yenilik,0.21774344098237064
+fold1,nf|wind|lstm,saldırı,süre,0.07814457381293466
+fold1,nf|wind|lstm,saldırı,tcp durum/history,0.21926105567903473
+fold1,nf|wind|lstm,saldırı,tls,0.060594502816706954
+fold1,nf|wind|maxz,alarm,beacon,0.2530679659670797
+fold1,nf|wind|maxz,alarm,dns,0.009916282218874788
+fold1,nf|wind|maxz,alarm,eksiklik/varlık,0.09251823296395333
+fold1,nf|wind|maxz,alarm,hacim/bağlantı,0.43225759897884874
+fold1,nf|wind|maxz,alarm,hedef çeşitliliği/yenilik,0.17713539323869223
+fold1,nf|wind|maxz,alarm,süre,0.015394122694307793
+fold1,nf|wind|maxz,alarm,tcp durum/history,0.005806920420891661
+fold1,nf|wind|maxz,alarm,tls,0.013903483517351994
+fold1,nf|wind|maxz,saldırı,beacon,0.10160970450423543
+fold1,nf|wind|maxz,saldırı,dns,0.020574868987305744
+fold1,nf|wind|maxz,saldırı,eksiklik/varlık,0.08669754888225033
+fold1,nf|wind|maxz,saldırı,hacim/bağlantı,0.35736001168843434
+fold1,nf|wind|maxz,saldırı,hedef çeşitliliği/yenilik,0.19912564893090584
+fold1,nf|wind|maxz,saldırı,süre,0.05767992963697258
+fold1,nf|wind|maxz,saldırı,tcp durum/history,0.11585253934502444
+fold1,nf|wind|maxz,saldırı,tls,0.061099748024872294
+fold1,ze|flow|ae,alarm,diğer,0.02651427452108485
+fold1,ze|flow|ae,alarm,dns,0.024088659158212955
+fold1,ze|flow|ae,alarm,eksiklik/varlık,0.019184885168366125
+fold1,ze|flow|ae,alarm,hacim/bağlantı,0.5078580218088425
+fold1,ze|flow|ae,alarm,kategorik,0.003096890770979651
+fold1,ze|flow|ae,alarm,süre,0.01656683389549266
+fold1,ze|flow|ae,alarm,tcp durum/history,0.3846421915945903
+fold1,ze|flow|ae,alarm,tls,0.018048243082430155
+fold1,ze|flow|ae,saldırı,diğer,0.033439538916882096
+fold1,ze|flow|ae,saldırı,dns,0.04995227759404484
+fold1,ze|flow|ae,saldırı,eksiklik/varlık,0.07125845277777243
+fold1,ze|flow|ae,saldırı,hacim/bağlantı,0.3468670797760694
+fold1,ze|flow|ae,saldırı,kategorik,0.045523761165621894
+fold1,ze|flow|ae,saldırı,süre,0.012332940529995057
+fold1,ze|flow|ae,saldırı,tcp durum/history,0.40047048589717166
+fold1,ze|flow|ae,saldırı,tls,0.04015546334244343
+fold1,ze|flow|ecod,alarm,diğer,0.12368521556709589
+fold1,ze|flow|ecod,alarm,dns,0.004952581531410025
+fold1,ze|flow|ecod,alarm,eksiklik/varlık,0.05165956575824106
+fold1,ze|flow|ecod,alarm,hacim/bağlantı,0.6371265730635123
+fold1,ze|flow|ecod,alarm,kategorik,0.026264591287815726
+fold1,ze|flow|ecod,alarm,süre,0.037369765279868614
+fold1,ze|flow|ecod,alarm,tcp durum/history,0.11184302425985801
+fold1,ze|flow|ecod,alarm,tls,0.007098683252198382
+fold1,ze|flow|ecod,saldırı,diğer,0.0020382260930874173
+fold1,ze|flow|ecod,saldırı,dns,0.01230945741479819
+fold1,ze|flow|ecod,saldırı,eksiklik/varlık,0.32276116528372945
+fold1,ze|flow|ecod,saldırı,hacim/bağlantı,0.2590513686938838
+fold1,ze|flow|ecod,saldırı,kategorik,0.05465180909646321
+fold1,ze|flow|ecod,saldırı,süre,0.007555331784518415
+fold1,ze|flow|ecod,saldırı,tcp durum/history,0.33949403501328324
+fold1,ze|flow|ecod,saldırı,tls,0.0021386066202310977
+fold1,ze|flow|if,alarm,diğer,0.07200037159217278
+fold1,ze|flow|if,alarm,dns,0.03459877696303456
+fold1,ze|flow|if,alarm,eksiklik/varlık,0.21812945320105226
+fold1,ze|flow|if,alarm,hacim/bağlantı,0.36870958827088035
+fold1,ze|flow|if,alarm,kategorik,0.031231717727907827
+fold1,ze|flow|if,alarm,süre,0.04892579954143761
+fold1,ze|flow|if,alarm,tcp durum/history,0.19400993193882918
+fold1,ze|flow|if,alarm,tls,0.032394360764685576
+fold1,ze|flow|if,saldırı,diğer,0.0029816143069268226
+fold1,ze|flow|if,saldırı,dns,0.019943430914364107
+fold1,ze|flow|if,saldırı,eksiklik/varlık,0.2973775154709442
+fold1,ze|flow|if,saldırı,hacim/bağlantı,0.23839527937188287
+fold1,ze|flow|if,saldırı,kategorik,0.06901805930740543
+fold1,ze|flow|if,saldırı,süre,0.028407152373777764
+fold1,ze|flow|if,saldırı,tcp durum/history,0.31464647486473896
+fold1,ze|flow|if,saldırı,tls,0.02923047338996083
+fold1,ze|flow|maxz,alarm,diğer,0.18363484201320388
+fold1,ze|flow|maxz,alarm,dns,0.0
+fold1,ze|flow|maxz,alarm,eksiklik/varlık,0.12801483381596007
+fold1,ze|flow|maxz,alarm,hacim/bağlantı,0.4804946366859658
+fold1,ze|flow|maxz,alarm,kategorik,0.01895959235472497
+fold1,ze|flow|maxz,alarm,süre,0.02550375369481572
+fold1,ze|flow|maxz,alarm,tcp durum/history,0.1345349832148041
+fold1,ze|flow|maxz,alarm,tls,0.028857358220525656
+fold1,ze|flow|maxz,saldırı,diğer,0.0
+fold1,ze|flow|maxz,saldırı,dns,0.0010334009723551528
+fold1,ze|flow|maxz,saldırı,eksiklik/varlık,0.3979389527686296
+fold1,ze|flow|maxz,saldırı,hacim/bağlantı,0.2547327977027767
+fold1,ze|flow|maxz,saldırı,kategorik,0.03511841733908237
+fold1,ze|flow|maxz,saldırı,süre,0.0021543613467649735
+fold1,ze|flow|maxz,saldırı,tcp durum/history,0.29119794815094985
+fold1,ze|flow|maxz,saldırı,tls,0.017824121719442084
+fold1,ze|wind|ae,alarm,beacon,0.12316524814878198
+fold1,ze|wind|ae,alarm,dns,0.04147496019357928
+fold1,ze|wind|ae,alarm,eksiklik/varlık,0.010870814432558508
+fold1,ze|wind|ae,alarm,hacim/bağlantı,0.35660123271523875
+fold1,ze|wind|ae,alarm,hedef çeşitliliği/yenilik,0.16502635159167417
+fold1,ze|wind|ae,alarm,süre,0.02285638281109777
+fold1,ze|wind|ae,alarm,tcp durum/history,0.0718417189133227
+fold1,ze|wind|ae,alarm,tls,0.20816329119374655
+fold1,ze|wind|ae,saldırı,beacon,0.045144488774044124
+fold1,ze|wind|ae,saldırı,dns,0.025642748371857624
+fold1,ze|wind|ae,saldırı,eksiklik/varlık,0.04075701702493487
+fold1,ze|wind|ae,saldırı,hacim/bağlantı,0.4704554545091287
+fold1,ze|wind|ae,saldırı,hedef çeşitliliği/yenilik,0.2570545754422087
+fold1,ze|wind|ae,saldırı,süre,0.033551135853866716
+fold1,ze|wind|ae,saldırı,tcp durum/history,0.09365460598625246
+fold1,ze|wind|ae,saldırı,tls,0.03373997403770741
+fold1,ze|wind|ecod,alarm,beacon,0.1658369752985892
+fold1,ze|wind|ecod,alarm,dns,0.03345262044412475
+fold1,ze|wind|ecod,alarm,eksiklik/varlık,0.2646868402535553
+fold1,ze|wind|ecod,alarm,hacim/bağlantı,0.2953964625976335
+fold1,ze|wind|ecod,alarm,hedef çeşitliliği/yenilik,0.1694911754741617
+fold1,ze|wind|ecod,alarm,süre,0.016422425521065435
+fold1,ze|wind|ecod,alarm,tcp durum/history,0.025333407460748462
+fold1,ze|wind|ecod,alarm,tls,0.02938009295012203
+fold1,ze|wind|ecod,saldırı,beacon,0.05795984878589241
+fold1,ze|wind|ecod,saldırı,dns,0.04958211751664274
+fold1,ze|wind|ecod,saldırı,eksiklik/varlık,0.1572685293084119
+fold1,ze|wind|ecod,saldırı,hacim/bağlantı,0.3804316505625635
+fold1,ze|wind|ecod,saldırı,hedef çeşitliliği/yenilik,0.18625752978178095
+fold1,ze|wind|ecod,saldırı,süre,0.05883890434248226
+fold1,ze|wind|ecod,saldırı,tcp durum/history,0.08456632301403495
+fold1,ze|wind|ecod,saldırı,tls,0.02509509668819034
+fold1,ze|wind|if,alarm,beacon,0.11026458796576981
+fold1,ze|wind|if,alarm,dns,0.017282128412325334
+fold1,ze|wind|if,alarm,eksiklik/varlık,0.44481147844791974
+fold1,ze|wind|if,alarm,hacim/bağlantı,0.22726690546738135
+fold1,ze|wind|if,alarm,hedef çeşitliliği/yenilik,0.13652381662140523
+fold1,ze|wind|if,alarm,süre,0.015765795935741223
+fold1,ze|wind|if,alarm,tcp durum/history,0.035509258340978705
+fold1,ze|wind|if,alarm,tls,0.012576028808478591
+fold1,ze|wind|if,saldırı,beacon,0.04882191384670322
+fold1,ze|wind|if,saldırı,dns,0.05485495032538854
+fold1,ze|wind|if,saldırı,eksiklik/varlık,0.23279068964450475
+fold1,ze|wind|if,saldırı,hacim/bağlantı,0.2852751863077286
+fold1,ze|wind|if,saldırı,hedef çeşitliliği/yenilik,0.20561689636862412
+fold1,ze|wind|if,saldırı,süre,0.04773545766912332
+fold1,ze|wind|if,saldırı,tcp durum/history,0.094087477789681
+fold1,ze|wind|if,saldırı,tls,0.030817428048246682
+fold1,ze|wind|lstm,alarm,beacon,0.18771056579242895
+fold1,ze|wind|lstm,alarm,dns,0.1749153572504046
+fold1,ze|wind|lstm,alarm,eksiklik/varlık,0.013823152735455686
+fold1,ze|wind|lstm,alarm,hacim/bağlantı,0.3646808929192924
+fold1,ze|wind|lstm,alarm,hedef çeşitliliği/yenilik,0.10779979032725373
+fold1,ze|wind|lstm,alarm,süre,0.045662957395539085
+fold1,ze|wind|lstm,alarm,tcp durum/history,0.05790521574341569
+fold1,ze|wind|lstm,alarm,tls,0.04750206783621009
+fold1,ze|wind|lstm,saldırı,beacon,0.026171837743470257
+fold1,ze|wind|lstm,saldırı,dns,0.07175694173303188
+fold1,ze|wind|lstm,saldırı,eksiklik/varlık,0.01617723564589036
+fold1,ze|wind|lstm,saldırı,hacim/bağlantı,0.45498813984028547
+fold1,ze|wind|lstm,saldırı,hedef çeşitliliği/yenilik,0.16949959824158192
+fold1,ze|wind|lstm,saldırı,süre,0.062173857643542975
+fold1,ze|wind|lstm,saldırı,tcp durum/history,0.16020738243456026
+fold1,ze|wind|lstm,saldırı,tls,0.03902500671763684
+fold1,ze|wind|maxz,alarm,beacon,0.3906631276546263
+fold1,ze|wind|maxz,alarm,dns,0.04330971685321162
+fold1,ze|wind|maxz,alarm,eksiklik/varlık,0.06056070221714522
+fold1,ze|wind|maxz,alarm,hacim/bağlantı,0.29254734996793424
+fold1,ze|wind|maxz,alarm,hedef çeşitliliği/yenilik,0.10849001865821924
+fold1,ze|wind|maxz,alarm,süre,0.054646514172410926
+fold1,ze|wind|maxz,alarm,tcp durum/history,0.03594097518057075
+fold1,ze|wind|maxz,alarm,tls,0.013841595295881751
+fold1,ze|wind|maxz,saldırı,beacon,0.04761538222560887
+fold1,ze|wind|maxz,saldırı,dns,0.05510344378846703
+fold1,ze|wind|maxz,saldırı,eksiklik/varlık,0.13263421584622778
+fold1,ze|wind|maxz,saldırı,hacim/bağlantı,0.40560886984470784
+fold1,ze|wind|maxz,saldırı,hedef çeşitliliği/yenilik,0.16434349733428105
+fold1,ze|wind|maxz,saldırı,süre,0.05949386230976063
+fold1,ze|wind|maxz,saldırı,tcp durum/history,0.10747032528619127
+fold1,ze|wind|maxz,saldırı,tls,0.027730403364755213
+fold2,nf|flow|ae,alarm,diğer,0.6940865116314301
+fold2,nf|flow|ae,alarm,eksiklik/varlık,0.0066211241115439546
+fold2,nf|flow|ae,alarm,hacim/bağlantı,0.00874419821799806
+fold2,nf|flow|ae,alarm,kategorik,0.0699774005915894
+fold2,nf|flow|ae,alarm,süre,0.10265788178987979
+fold2,nf|flow|ae,alarm,tcp durum/history,0.09692078473654275
+fold2,nf|flow|ae,alarm,tls,0.020992098921019414
+fold2,nf|flow|ae,saldırı,diğer,0.2201845146384617
+fold2,nf|flow|ae,saldırı,eksiklik/varlık,0.006906794833667236
+fold2,nf|flow|ae,saldırı,hacim/bağlantı,0.008212036653692982
+fold2,nf|flow|ae,saldırı,kategorik,0.20941044860358646
+fold2,nf|flow|ae,saldırı,süre,0.20007329832220963
+fold2,nf|flow|ae,saldırı,tcp durum/history,0.3226848073902122
+fold2,nf|flow|ae,saldırı,tls,0.032528099558169425
+fold2,nf|flow|ecod,alarm,diğer,0.14219260604646664
+fold2,nf|flow|ecod,alarm,eksiklik/varlık,0.002590879154330723
+fold2,nf|flow|ecod,alarm,hacim/bağlantı,0.12302428105364246
+fold2,nf|flow|ecod,alarm,kategorik,0.03024151892475431
+fold2,nf|flow|ecod,alarm,süre,0.21726700702579615
+fold2,nf|flow|ecod,alarm,tcp durum/history,0.47635707658501253
+fold2,nf|flow|ecod,alarm,tls,0.008326631209997298
+fold2,nf|flow|ecod,saldırı,diğer,0.3659203069417103
+fold2,nf|flow|ecod,saldırı,eksiklik/varlık,0.06825165891838782
+fold2,nf|flow|ecod,saldırı,hacim/bağlantı,0.04216636817709954
+fold2,nf|flow|ecod,saldırı,kategorik,0.05447885797820474
+fold2,nf|flow|ecod,saldırı,süre,0.266224278218898
+fold2,nf|flow|ecod,saldırı,tcp durum/history,0.14417565572443086
+fold2,nf|flow|ecod,saldırı,tls,0.05878287404126878
+fold2,nf|flow|if,alarm,diğer,0.2596836652687207
+fold2,nf|flow|if,alarm,eksiklik/varlık,0.016778836356122432
+fold2,nf|flow|if,alarm,hacim/bağlantı,0.05498051627922196
+fold2,nf|flow|if,alarm,kategorik,0.11875817780261366
+fold2,nf|flow|if,alarm,süre,0.3057991947459116
+fold2,nf|flow|if,alarm,tcp durum/history,0.22026984520330053
+fold2,nf|flow|if,alarm,tls,0.02372976434410916
+fold2,nf|flow|if,saldırı,diğer,0.18396849827817255
+fold2,nf|flow|if,saldırı,eksiklik/varlık,0.04456343593868383
+fold2,nf|flow|if,saldırı,hacim/bağlantı,0.04338451512900846
+fold2,nf|flow|if,saldırı,kategorik,0.12175905198667895
+fold2,nf|flow|if,saldırı,süre,0.267982576344667
+fold2,nf|flow|if,saldırı,tcp durum/history,0.3150284103834957
+fold2,nf|flow|if,saldırı,tls,0.023313511939292864
+fold2,nf|flow|maxz,alarm,diğer,0.3904031906872376
+fold2,nf|flow|maxz,alarm,eksiklik/varlık,0.02271678589853117
+fold2,nf|flow|maxz,alarm,hacim/bağlantı,0.04577476102432361
+fold2,nf|flow|maxz,alarm,kategorik,0.03407517884779676
+fold2,nf|flow|maxz,alarm,süre,0.3291495239709163
+fold2,nf|flow|maxz,alarm,tcp durum/history,0.16652216662192917
+fold2,nf|flow|maxz,alarm,tls,0.011358392949265585
+fold2,nf|flow|maxz,saldırı,diğer,0.3157088263285012
+fold2,nf|flow|maxz,saldırı,eksiklik/varlık,0.00012357434988656841
+fold2,nf|flow|maxz,saldırı,hacim/bağlantı,0.006396336816989812
+fold2,nf|flow|maxz,saldırı,kategorik,0.10474714061762423
+fold2,nf|flow|maxz,saldırı,süre,0.17171523739684016
+fold2,nf|flow|maxz,saldırı,tcp durum/history,0.33986496072419675
+fold2,nf|flow|maxz,saldırı,tls,0.06144392376595975
+fold2,nf|wind|ae,alarm,beacon,0.2884012208656324
+fold2,nf|wind|ae,alarm,dns,0.009619068265637727
+fold2,nf|wind|ae,alarm,eksiklik/varlık,0.015665453836675832
+fold2,nf|wind|ae,alarm,hacim/bağlantı,0.2417883933023194
+fold2,nf|wind|ae,alarm,hedef çeşitliliği/yenilik,0.22089433486774557
+fold2,nf|wind|ae,alarm,süre,0.08615253110773073
+fold2,nf|wind|ae,alarm,tcp durum/history,0.117051043981791
+fold2,nf|wind|ae,alarm,tls,0.020427953772467495
+fold2,nf|wind|ae,saldırı,beacon,0.22107178116543602
+fold2,nf|wind|ae,saldırı,dns,0.017661813735097235
+fold2,nf|wind|ae,saldırı,eksiklik/varlık,0.013834643545040555
+fold2,nf|wind|ae,saldırı,hacim/bağlantı,0.2739135846229133
+fold2,nf|wind|ae,saldırı,hedef çeşitliliği/yenilik,0.29441670977944717
+fold2,nf|wind|ae,saldırı,süre,0.10111608452512148
+fold2,nf|wind|ae,saldırı,tcp durum/history,0.05784811355258623
+fold2,nf|wind|ae,saldırı,tls,0.02013726907435799
+fold2,nf|wind|ecod,alarm,beacon,0.26357301225054197
+fold2,nf|wind|ecod,alarm,dns,0.030657496169097142
+fold2,nf|wind|ecod,alarm,eksiklik/varlık,0.08784464888673973
+fold2,nf|wind|ecod,alarm,hacim/bağlantı,0.2857421170068575
+fold2,nf|wind|ecod,alarm,hedef çeşitliliği/yenilik,0.20468208981140526
+fold2,nf|wind|ecod,alarm,süre,0.037500961877871275
+fold2,nf|wind|ecod,alarm,tcp durum/history,0.03475252637305272
+fold2,nf|wind|ecod,alarm,tls,0.05524714762443455
+fold2,nf|wind|ecod,saldırı,beacon,0.5384953294161224
+fold2,nf|wind|ecod,saldırı,dns,0.0014036938542745824
+fold2,nf|wind|ecod,saldırı,eksiklik/varlık,0.003821667987435177
+fold2,nf|wind|ecod,saldırı,hacim/bağlantı,0.17305352527518758
+fold2,nf|wind|ecod,saldırı,hedef çeşitliliği/yenilik,0.11936680610332928
+fold2,nf|wind|ecod,saldırı,süre,0.07947020326068147
+fold2,nf|wind|ecod,saldırı,tcp durum/history,0.029347914337978145
+fold2,nf|wind|ecod,saldırı,tls,0.05504085976499137
+fold2,nf|wind|if,alarm,beacon,0.20673581757622972
+fold2,nf|wind|if,alarm,dns,0.016026930707638356
+fold2,nf|wind|if,alarm,eksiklik/varlık,0.29072758897762613
+fold2,nf|wind|if,alarm,hacim/bağlantı,0.24065506708281395
+fold2,nf|wind|if,alarm,hedef çeşitliliği/yenilik,0.13778400192664197
+fold2,nf|wind|if,alarm,süre,0.03268693689230447
+fold2,nf|wind|if,alarm,tcp durum/history,0.049205880866719315
+fold2,nf|wind|if,alarm,tls,0.02617777597002607
+fold2,nf|wind|if,saldırı,beacon,0.3649855264426893
+fold2,nf|wind|if,saldırı,dns,0.0321091956760397
+fold2,nf|wind|if,saldırı,eksiklik/varlık,0.08212054285513969
+fold2,nf|wind|if,saldırı,hacim/bağlantı,0.17107321826072527
+fold2,nf|wind|if,saldırı,hedef çeşitliliği/yenilik,0.1654260698523143
+fold2,nf|wind|if,saldırı,süre,0.06364032047394609
+fold2,nf|wind|if,saldırı,tcp durum/history,0.038689582112789916
+fold2,nf|wind|if,saldırı,tls,0.08195554432635582
+fold2,nf|wind|lstm,alarm,beacon,0.46091379438228763
+fold2,nf|wind|lstm,alarm,dns,0.004828818747945804
+fold2,nf|wind|lstm,alarm,eksiklik/varlık,0.011340120368587525
+fold2,nf|wind|lstm,alarm,hacim/bağlantı,0.12031088509886645
+fold2,nf|wind|lstm,alarm,hedef çeşitliliği/yenilik,0.06627415220013111
+fold2,nf|wind|lstm,alarm,süre,0.10765776576304271
+fold2,nf|wind|lstm,alarm,tcp durum/history,0.13571421164693553
+fold2,nf|wind|lstm,alarm,tls,0.09296025179220363
+fold2,nf|wind|lstm,saldırı,beacon,0.3320860419410002
+fold2,nf|wind|lstm,saldırı,dns,0.01599601743387651
+fold2,nf|wind|lstm,saldırı,eksiklik/varlık,0.0038232539579401152
+fold2,nf|wind|lstm,saldırı,hacim/bağlantı,0.11433784106884974
+fold2,nf|wind|lstm,saldırı,hedef çeşitliliği/yenilik,0.16785745756264128
+fold2,nf|wind|lstm,saldırı,süre,0.13430666929026394
+fold2,nf|wind|lstm,saldırı,tcp durum/history,0.030598941321718864
+fold2,nf|wind|lstm,saldırı,tls,0.2009937774237093
+fold2,nf|wind|maxz,alarm,beacon,0.6422428549236521
+fold2,nf|wind|maxz,alarm,dns,0.008968439181244875
+fold2,nf|wind|maxz,alarm,eksiklik/varlık,0.004837898580156206
+fold2,nf|wind|maxz,alarm,hacim/bağlantı,0.10698378307572434
+fold2,nf|wind|maxz,alarm,hedef çeşitliliği/yenilik,0.08498645111825832
+fold2,nf|wind|maxz,alarm,süre,0.052126739391000654
+fold2,nf|wind|maxz,alarm,tcp durum/history,0.027133536241455553
+fold2,nf|wind|maxz,alarm,tls,0.0727202974885085
+fold2,nf|wind|maxz,saldırı,beacon,0.6604802589007442
+fold2,nf|wind|maxz,saldırı,dns,0.009764800926176886
+fold2,nf|wind|maxz,saldırı,eksiklik/varlık,0.004252303397821243
+fold2,nf|wind|maxz,saldırı,hacim/bağlantı,0.08752397153526764
+fold2,nf|wind|maxz,saldırı,hedef çeşitliliği/yenilik,0.08430218264175698
+fold2,nf|wind|maxz,saldırı,süre,0.050266264959723805
+fold2,nf|wind|maxz,saldırı,tcp durum/history,0.014351938070980143
+fold2,nf|wind|maxz,saldırı,tls,0.08905827956752956
+fold2,ze|flow|ae,alarm,diğer,0.024022018163155145
+fold2,ze|flow|ae,alarm,dns,0.14047310683592718
+fold2,ze|flow|ae,alarm,eksiklik/varlık,0.010244826082628875
+fold2,ze|flow|ae,alarm,hacim/bağlantı,0.31558369167205697
+fold2,ze|flow|ae,alarm,kategorik,0.0018829348743837338
+fold2,ze|flow|ae,alarm,süre,0.008048067653670466
+fold2,ze|flow|ae,alarm,tcp durum/history,0.4864860539900191
+fold2,ze|flow|ae,alarm,tls,0.013259300728158202
+fold2,ze|flow|ae,saldırı,diğer,0.34016542177145165
+fold2,ze|flow|ae,saldırı,dns,0.058886282095588
+fold2,ze|flow|ae,saldırı,eksiklik/varlık,0.03752920990305692
+fold2,ze|flow|ae,saldırı,hacim/bağlantı,0.18521495108658445
+fold2,ze|flow|ae,saldırı,kategorik,0.029644663468797645
+fold2,ze|flow|ae,saldırı,süre,0.02314737040045327
+fold2,ze|flow|ae,saldırı,tcp durum/history,0.2903075801880686
+fold2,ze|flow|ae,saldırı,tls,0.03510452108599943
+fold2,ze|flow|ecod,alarm,diğer,0.13118926537228187
+fold2,ze|flow|ecod,alarm,dns,0.004532800623531355
+fold2,ze|flow|ecod,alarm,eksiklik/varlık,0.04673397854121778
+fold2,ze|flow|ecod,alarm,hacim/bağlantı,0.6279482402728901
+fold2,ze|flow|ecod,alarm,kategorik,0.02310257966296995
+fold2,ze|flow|ecod,alarm,süre,0.04346870174591615
+fold2,ze|flow|ecod,alarm,tcp durum/history,0.11421884999695328
+fold2,ze|flow|ecod,alarm,tls,0.008805583784239455
+fold2,ze|flow|ecod,saldırı,diğer,0.3200299834982243
+fold2,ze|flow|ecod,saldırı,dns,0.007691859802695485
+fold2,ze|flow|ecod,saldırı,eksiklik/varlık,0.3910515846035999
+fold2,ze|flow|ecod,saldırı,hacim/bağlantı,0.1717151393900787
+fold2,ze|flow|ecod,saldırı,kategorik,0.04841450059508995
+fold2,ze|flow|ecod,saldırı,süre,0.007141955885695357
+fold2,ze|flow|ecod,saldırı,tcp durum/history,0.05393836638586
+fold2,ze|flow|ecod,saldırı,tls,1.660983875608042e-05
+fold2,ze|flow|if,alarm,diğer,0.09814317406587929
+fold2,ze|flow|if,alarm,dns,0.00813333019593949
+fold2,ze|flow|if,alarm,eksiklik/varlık,0.23586402869337073
+fold2,ze|flow|if,alarm,hacim/bağlantı,0.3730407617283138
+fold2,ze|flow|if,alarm,kategorik,0.03125157587982078
+fold2,ze|flow|if,alarm,süre,0.04771352930674527
+fold2,ze|flow|if,alarm,tcp durum/history,0.17049190861646227
+fold2,ze|flow|if,alarm,tls,0.035361691513468435
+fold2,ze|flow|if,saldırı,diğer,0.20024016153044322
+fold2,ze|flow|if,saldırı,dns,0.010010680484491502
+fold2,ze|flow|if,saldırı,eksiklik/varlık,0.2620886544724075
+fold2,ze|flow|if,saldırı,hacim/bağlantı,0.26474975371880755
+fold2,ze|flow|if,saldırı,kategorik,0.03535690713664985
+fold2,ze|flow|if,saldırı,süre,0.09182511478281248
+fold2,ze|flow|if,saldırı,tcp durum/history,0.10808044004664691
+fold2,ze|flow|if,saldırı,tls,0.027648287827741754
+fold2,ze|flow|maxz,alarm,diğer,0.14857917459851358
+fold2,ze|flow|maxz,alarm,dns,0.0
+fold2,ze|flow|maxz,alarm,eksiklik/varlık,0.1296005420286811
+fold2,ze|flow|maxz,alarm,hacim/bağlantı,0.488770037970296
+fold2,ze|flow|maxz,alarm,kategorik,0.018493365889358654
+fold2,ze|flow|maxz,alarm,süre,0.0320865748308397
+fold2,ze|flow|maxz,alarm,tcp durum/history,0.14864511629539562
+fold2,ze|flow|maxz,alarm,tls,0.033825188386915346
+fold2,ze|flow|maxz,saldırı,diğer,0.5628242586286709
+fold2,ze|flow|maxz,saldırı,dns,0.0
+fold2,ze|flow|maxz,saldırı,eksiklik/varlık,0.21378996688237317
+fold2,ze|flow|maxz,saldırı,hacim/bağlantı,0.07290160984383638
+fold2,ze|flow|maxz,saldırı,kategorik,0.03887090306952239
+fold2,ze|flow|maxz,saldırı,süre,0.00279912701414287
+fold2,ze|flow|maxz,saldırı,tcp durum/history,0.08937868302669358
+fold2,ze|flow|maxz,saldırı,tls,0.019435451534761197
+fold2,ze|wind|ae,alarm,beacon,0.11661798964917758
+fold2,ze|wind|ae,alarm,dns,0.04663407764549173
+fold2,ze|wind|ae,alarm,eksiklik/varlık,0.031305065970688654
+fold2,ze|wind|ae,alarm,hacim/bağlantı,0.38655229675145836
+fold2,ze|wind|ae,alarm,hedef çeşitliliği/yenilik,0.1691574115333536
+fold2,ze|wind|ae,alarm,süre,0.08875843940981254
+fold2,ze|wind|ae,alarm,tcp durum/history,0.14372543008657473
+fold2,ze|wind|ae,alarm,tls,0.017249288953442774
+fold2,ze|wind|ae,saldırı,beacon,0.09594070469909703
+fold2,ze|wind|ae,saldırı,dns,0.05352140094397132
+fold2,ze|wind|ae,saldırı,eksiklik/varlık,0.046077182071518286
+fold2,ze|wind|ae,saldırı,hacim/bağlantı,0.3498609614417581
+fold2,ze|wind|ae,saldırı,hedef çeşitliliği/yenilik,0.19854042005256134
+fold2,ze|wind|ae,saldırı,süre,0.13015052729313112
+fold2,ze|wind|ae,saldırı,tcp durum/history,0.09486250592937422
+fold2,ze|wind|ae,saldırı,tls,0.0310462975685887
+fold2,ze|wind|ecod,alarm,beacon,0.4152357789922208
+fold2,ze|wind|ecod,alarm,dns,0.028985007538007944
+fold2,ze|wind|ecod,alarm,eksiklik/varlık,0.13716992580525045
+fold2,ze|wind|ecod,alarm,hacim/bağlantı,0.1854636666303448
+fold2,ze|wind|ecod,alarm,hedef çeşitliliği/yenilik,0.12613353946190567
+fold2,ze|wind|ecod,alarm,süre,0.062276652423515044
+fold2,ze|wind|ecod,alarm,tcp durum/history,0.038719417349407065
+fold2,ze|wind|ecod,alarm,tls,0.006016011799348224
+fold2,ze|wind|ecod,saldırı,beacon,0.4971057622324705
+fold2,ze|wind|ecod,saldırı,dns,0.03275042121593552
+fold2,ze|wind|ecod,saldırı,eksiklik/varlık,0.10497422748605298
+fold2,ze|wind|ecod,saldırı,hacim/bağlantı,0.14487434264523158
+fold2,ze|wind|ecod,saldırı,hedef çeşitliliği/yenilik,0.11340531199342893
+fold2,ze|wind|ecod,saldırı,süre,0.08204107365385574
+fold2,ze|wind|ecod,saldırı,tcp durum/history,0.024607614495339485
+fold2,ze|wind|ecod,saldırı,tls,0.0002412462776851934
+fold2,ze|wind|if,alarm,beacon,0.22588339529921023
+fold2,ze|wind|if,alarm,dns,0.02418704944355329
+fold2,ze|wind|if,alarm,eksiklik/varlık,0.2943913866838173
+fold2,ze|wind|if,alarm,hacim/bağlantı,0.2185306865817517
+fold2,ze|wind|if,alarm,hedef çeşitliliği/yenilik,0.13667921683708373
+fold2,ze|wind|if,alarm,süre,0.039633975098183144
+fold2,ze|wind|if,alarm,tcp durum/history,0.04897333007541425
+fold2,ze|wind|if,alarm,tls,0.011720959980986281
+fold2,ze|wind|if,saldırı,beacon,0.2979859050044005
+fold2,ze|wind|if,saldırı,dns,0.04165094765348526
+fold2,ze|wind|if,saldırı,eksiklik/varlık,0.200452721002377
+fold2,ze|wind|if,saldırı,hacim/bağlantı,0.1871786688867065
+fold2,ze|wind|if,saldırı,hedef çeşitliliği/yenilik,0.15030251557984872
+fold2,ze|wind|if,saldırı,süre,0.0722030902716126
+fold2,ze|wind|if,saldırı,tcp durum/history,0.03248951139793335
+fold2,ze|wind|if,saldırı,tls,0.01773664020363602
+fold2,ze|wind|lstm,alarm,beacon,0.17708893822824887
+fold2,ze|wind|lstm,alarm,dns,0.1725918826518876
+fold2,ze|wind|lstm,alarm,eksiklik/varlık,0.026585813207328224
+fold2,ze|wind|lstm,alarm,hacim/bağlantı,0.20932072574756708
+fold2,ze|wind|lstm,alarm,hedef çeşitliliği/yenilik,0.10834780696009005
+fold2,ze|wind|lstm,alarm,süre,0.18006072510784485
+fold2,ze|wind|lstm,alarm,tcp durum/history,0.11749873942751317
+fold2,ze|wind|lstm,alarm,tls,0.00850536866952045
+fold2,ze|wind|lstm,saldırı,beacon,0.2122257157318552
+fold2,ze|wind|lstm,saldırı,dns,0.1994841231659695
+fold2,ze|wind|lstm,saldırı,eksiklik/varlık,0.028505350387718176
+fold2,ze|wind|lstm,saldırı,hacim/bağlantı,0.1990507705763022
+fold2,ze|wind|lstm,saldırı,hedef çeşitliliği/yenilik,0.12562263511316293
+fold2,ze|wind|lstm,saldırı,süre,0.18479126052870795
+fold2,ze|wind|lstm,saldırı,tcp durum/history,0.0376765817469211
+fold2,ze|wind|lstm,saldırı,tls,0.01264356274936295
+fold2,ze|wind|maxz,alarm,beacon,0.5735025577237162
+fold2,ze|wind|maxz,alarm,dns,0.068970494285225
+fold2,ze|wind|maxz,alarm,eksiklik/varlık,0.027464060828820986
+fold2,ze|wind|maxz,alarm,hacim/bağlantı,0.12165546310832476
+fold2,ze|wind|maxz,alarm,hedef çeşitliliği/yenilik,0.08489321681500686
+fold2,ze|wind|maxz,alarm,süre,0.09162129263286539
+fold2,ze|wind|maxz,alarm,tcp durum/history,0.024784266410572152
+fold2,ze|wind|maxz,alarm,tls,0.007108648195468985
+fold2,ze|wind|maxz,saldırı,beacon,0.5863575220102231
+fold2,ze|wind|maxz,saldırı,dns,0.03782090387909018
+fold2,ze|wind|maxz,saldırı,eksiklik/varlık,0.03828119917009534
+fold2,ze|wind|maxz,saldırı,hacim/bağlantı,0.11509658933019948
+fold2,ze|wind|maxz,saldırı,hedef çeşitliliği/yenilik,0.09231825494331349
+fold2,ze|wind|maxz,saldırı,süre,0.10735146819133745
+fold2,ze|wind|maxz,saldırı,tcp durum/history,0.014444468669504685
+fold2,ze|wind|maxz,saldırı,tls,0.00832959380623646

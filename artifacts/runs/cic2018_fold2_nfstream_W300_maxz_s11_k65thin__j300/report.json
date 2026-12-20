@@ -1,0 +1,43 @@
+{
+ "run_id": "cic2018_fold2_nfstream_W300_maxz_s11_k65thin__j300",
+ "mode": "full",
+ "train_n": 348061,
+ "val_n": 65151,
+ "d_features": 37,
+ "dropped_cols": [],
+ "presence_cols": [],
+ "val_hours": 3.75,
+ "thresholds": {
+  "1.0": 10.002037740986434,
+  "5.0": 10.001858146814785,
+  "20.0": 10.001615879485886
+ },
+ "val_events_per_hour": {
+  "1.0": 0.8,
+  "5.0": 4.8,
+  "20.0": 20.0
+ },
+ "t_load_s": 4.7,
+ "t_fit_s": 0.1,
+ "t_score_val_s": 0.0,
+ "score_val_per_s": 1368910,
+ "peak_rss_mb": 963,
+ "epochs_run": null,
+ "max_epochs": null,
+ "patience": null,
+ "mkl_instructions": "SSE4_2",
+ "torch_version": null,
+ "val_loss_history": null,
+ "tie_eps": 9.717402049962785e-09,
+ "val_score_q": {
+  "p50": 9.30422457220482,
+  "p99": 10.001615876847566,
+  "p999": 10.001856496811293
+ },
+ "test_n": 236325,
+ "t_test_s": 1.4,
+ "peak_rss_mb_total": 963,
+ "parent_run": "cic2018_fold2_nfstream_W300_maxz_s11_k65thin",
+ "test_variant": "j300",
+ "test_root": "/data/k65/thin/j300"
+}
