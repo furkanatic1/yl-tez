@@ -1,11 +1,28 @@
 {
   "title": "Timely detection of post-compromise network behaviour: code, derived labels and analysis plan",
   "upload_type": "software",
-  "description": "Analysis code, derived (transferred) labels, episode manifests, run configurations, the pre-specified analysis plan (git tag analysis-plan-v1) with its deviation log, and summary tables for the article 'Timely detection of post-compromise network behaviour: an operational evaluation of unsupervised anomaly detection under a fixed alert budget'. Raw packet captures are not redistributed and must be obtained from the original providers (CIC-IDS-2017, CSE-CIC-IDS2018, CTU-13).",
+  "description": "Analysis code, derived (transferred) labels, episode manifests, run configurations, the pre-specified analysis plan (git tag analysis-plan-v1) with its deviation log, and summary tables for the article 'Timely detection of post-compromise network behaviour under a fixed alert budget: sensor, host-context and detector choices in unsupervised anomaly detection'. Raw packet captures are not redistributed and must be obtained from the original providers (CIC-IDS-2017, CSE-CIC-IDS2018, CTU-13).",
   "creators": [
-    {"name": "Atıcı, Furkan", "affiliation": "Burdur Mehmet Akif Ersoy University"},
-    {"name": "Okatan, Ersan", "affiliation": "Burdur Mehmet Akif Ersoy University"}
+    {
+      "name": "Atıcı, Furkan",
+      "affiliation": "Burdur Mehmet Akif Ersoy University",
+      "orcid": "0009-0002-0157-9942"
+    },
+    {
+      "name": "Okatan, Ersan",
+      "affiliation": "Burdur Mehmet Akif Ersoy University",
+      "orcid": "0000-0001-6511-3450"
+    }
   ],
-  "keywords": ["network anomaly detection", "time to detection", "alert budget", "command and control", "unsupervised learning", "explainable AI"],
-  "access_right": "open"
+  "keywords": [
+    "network anomaly detection",
+    "time to detection",
+    "alert budget",
+    "command and control",
+    "unsupervised learning",
+    "explainable AI"
+  ],
+  "access_right": "open",
+  "license": "MIT",
+  "version": "1.0.0"
 }

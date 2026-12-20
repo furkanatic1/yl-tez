@@ -1,8 +1,8 @@
 # Time-aware, explainable unsupervised detection of stealthy network attacks
 
-Code for the M.Sc. thesis and the journal article *Timely detection of post-compromise network behaviour: an
-operational evaluation of unsupervised anomaly detection under a fixed alert budget* (submitted to Expert Systems
-with Applications) on how the **sensor view** (Zeek vs. NFStream),
+Code for the M.Sc. thesis and the journal article *Timely detection of post-compromise network behaviour under a
+fixed alert budget: sensor, host-context and detector choices in unsupervised anomaly detection* (submitted to
+Computer Networks) on how the **sensor view** (Zeek vs. NFStream),
 the **context** (single flow vs. host time window) and the **detector** (Isolation Forest, ECOD, Dense AE,
 LSTM-AE, max-|z| reference) affect **time-to-detect** of stealthy attacks at a fixed false-alarm budget,
 and whether the resulting alarms can be explained. Anomaly detection is studied as a **complement** to
@@ -93,3 +93,7 @@ tables) will receive a Zenodo DOI at submission.
 Sensors run with `--network none`, read-only inputs and no file extraction; the training service runs under
 systemd with `IPAddressDeny=any`, `MemoryMax` and read-only system paths. Downloaded data are treated as untrusted
 (no code is executed from data directories). No credentials are stored in this repository.
+
+## License
+
+Code: MIT (see `LICENSE`). Derived data: CC BY 4.0 (see `LICENSE-DATA.md`). Raw captures are not redistributed; obtain them from the original providers.

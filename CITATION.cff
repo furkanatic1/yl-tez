@@ -6,12 +6,15 @@ authors:
   - family-names: "Atıcı"
     given-names: "Furkan"
     affiliation: "Department of Computer Engineering, Burdur Mehmet Akif Ersoy University"
+    orcid: "https://orcid.org/0009-0002-0157-9942"
   - family-names: "Okatan"
     given-names: "Ersan"
-    affiliation: "Department of Computer Engineering, Burdur Mehmet Akif Ersoy University"
-repository-code: "TO BE FILLED (public repository URL)"
+    affiliation: "Department of Computer Technologies and Information Systems, Burdur Mehmet Akif Ersoy University"
+    orcid: "https://orcid.org/0000-0001-6511-3450"
+repository-code: "https://github.com/furkanatic1/yl-tez"
+license: MIT
 version: "1.0.0"
-date-released: "TO BE FILLED (YYYY-MM-DD)"
+date-released: "2026-12-20"
 keywords:
   - network anomaly detection
   - time to detection
@@ -21,11 +24,11 @@ keywords:
   - explainable AI
 preferred-citation:
   type: article
-  title: "Timely detection of post-compromise network behaviour: an operational evaluation of unsupervised anomaly detection under a fixed alert budget"
+  title: "Timely detection of post-compromise network behaviour under a fixed alert budget: sensor, host-context and detector choices in unsupervised anomaly detection"
   authors:
     - family-names: "Atıcı"
       given-names: "Furkan"
     - family-names: "Okatan"
       given-names: "Ersan"
-  journal: "Expert Systems with Applications (submitted)"
+  journal: "Computer Networks (submitted)"
   year: 2027
