@@ -1,0 +1,27 @@
+{
+ "run_id": "cic2018_fold1_nfstream_flow_if_s37_xai",
+ "definition": "K73",
+ "support": {
+  "n_blocks": 6,
+  "n_dropped_blocks": 1,
+  "n_dropped_rows": 6095
+ },
+ "val_hours": 2.5,
+ "val_hours_old": 3.0,
+ "thresholds": {
+  "1.0": 0.635588934738459,
+  "5.0": 0.6355889345226602,
+  "20.0": 0.6350158188010969
+ },
+ "thresholds_old": {
+  "1.0": 0.6355889347034243,
+  "5.0": 0.6354581515669068,
+  "20.0": 0.6348726207094353
+ },
+ "val_events_per_hour": {
+  "1.0": 0.8,
+  "5.0": 4.8,
+  "20.0": 20.0
+ },
+ "old_thr5_true_val_rate": 6.0
+}

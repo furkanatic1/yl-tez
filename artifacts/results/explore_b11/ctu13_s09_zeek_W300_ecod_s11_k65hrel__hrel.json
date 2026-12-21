@@ -11,45 +11,45 @@
  "n_hosts": 1114,
  "n_episodes": 10,
  "fa": {
-  "events": 334,
+  "events": 325,
   "true": 278,
   "ignore": 0,
-  "false": 56,
-  "fa_per_hour": 18.77094972067039,
-  "warm_share": 0.25,
-  "fa_per_hour_nowarm": 14.078212290502792,
+  "false": 47,
+  "fa_per_hour": 15.754189944134078,
+  "warm_share": 0.23404255319148937,
+  "fa_per_hour_nowarm": 12.067039106145252,
   "collateral_share": 0.0,
-  "hosts_with_false": 9,
-  "top5_host_share": 0.8928571428571429,
+  "hosts_with_false": 10,
+  "top5_host_share": 0.8723404255319149,
   "by_day": {
-   "s09": 18.88
+   "s09": 15.84
   },
-  "exceed_val": 0.00036856848002358837,
-  "exceed_test_benign": 0.001684537206603945,
-  "exceed_ratio": 4.570486348957823
+  "exceed_val": 0.00025799793601651185,
+  "exceed_test_benign": 0.0014259153118141277,
+  "exceed_ratio": 5.5268477485915595
  },
  "cal": {
   "det_rate": 1.0,
-  "rmst60_min": 4.461666666666667,
+  "rmst60_min": 4.361666666666666,
   "det_in_subject_warmup_share": 0.9,
   "episodes_starting_in_warmup_share": 1.0
  },
  "perm_cal": {
   "n_hosts": 1114,
   "obs_det": 1.0,
-  "perm_det_mean": 0.016300000000000005,
+  "perm_det_mean": 0.016900000000000002,
   "perm_det_p95": 0.1,
   "p_det": 0.000999000999000999,
-  "obs_rmst60_min": 4.461666666666667,
-  "perm_rmst60_mean_min": 59.38424333333333,
+  "obs_rmst60_min": 4.361666666666666,
+  "perm_rmst60_mean_min": 59.394549999999995,
   "p_rmst": 0.000999000999000999
  },
  "oracle": {
-  "threshold": 22.760907833082,
+  "threshold": 23.490727907016453,
   "exact": true,
   "fa_per_hour": 4.692737430167598,
   "det_rate": 1.0,
-  "rmst60_min": 20.16166666666667
+  "rmst60_min": 22.66166666666667
  },
  "perm_oracle": {
   "n_hosts": 1114,
@@ -57,8 +57,8 @@
   "perm_det_mean": 0.008700000000000001,
   "perm_det_p95": 0.1,
   "p_det": 0.000999000999000999,
-  "obs_rmst60_min": 20.16166666666667,
-  "perm_rmst60_mean_min": 59.674571666666665,
+  "obs_rmst60_min": 22.66166666666667,
+  "perm_rmst60_mean_min": 59.69397166666666,
   "p_rmst": 0.000999000999000999
  }
 }

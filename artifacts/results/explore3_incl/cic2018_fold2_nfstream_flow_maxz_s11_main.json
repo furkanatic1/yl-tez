@@ -24,9 +24,9 @@
   "by_day": {
    "Friday-02-03-2018": 2.76
   },
-  "exceed_val": 2.8188388638951843e-05,
-  "exceed_test_benign": 3.47965479787534e-05,
-  "exceed_ratio": 1.2344284174750642
+  "exceed_val": 1.6400517026299255e-05,
+  "exceed_test_benign": 2.4612192472776792e-05,
+  "exceed_ratio": 1.5006961325249444
  },
  "cal": {
   "det_rate": 0.0,

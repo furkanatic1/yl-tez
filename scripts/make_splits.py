@@ -90,6 +90,9 @@ def in_intervals(t, intervals):
     return m
 
 
+LEGACY_GRID = False  # --legacy-grid: mevcut deneylerin bölme kuralı (K84)
+
+
 def assign(t, ok, role, lo_t, reason_bad, W=None):
     """role 'test' -> hepsi test. Değilse uygun satırlar aralıklı bloklarla train/val; W verilirse pencere purge'u."""
     n = len(t)
@@ -100,9 +103,14 @@ def assign(t, ok, role, lo_t, reason_bad, W=None):
     split = np.full(n, "excluded", dtype=object)
     reason = reason_bad.copy()
     blk = np.floor((t - lo_t) / BLOCK)
-    is_val = (blk % VAL_EVERY) == (VAL_EVERY - 1)
-    split[ok & ~is_val] = "train"
+    # K74/K84: ızgara başlangıcından önceki birkaç kayıt (blk = -1) eskiden -1 % 5 = 4 ile doğrulamaya düşüyordu. Yeni bölmelerde
+    # bunlar "excluded" (neden pre_grid): eğitime de doğrulamaya da girmez. Mevcut deneylerin bölmeleri eski kuralla üretildi
+    # (bu kayıtlar doğrulama kaybına girmiş olabilir; eşik kalibrasyonundan K73 ile çıkarıldı). Eski davranış: --legacy-grid.
+    grid = (blk >= 0) | LEGACY_GRID
+    is_val = grid & ((blk % VAL_EVERY) == (VAL_EVERY - 1))
+    split[ok & grid & ~is_val] = "train"
     split[ok & is_val] = "val"
+    reason[ok & ~grid] = "pre_grid"
     if W is not None:
         block_start = lo_t + blk * BLOCK
         pg = ok & is_val & ((t - W) < block_start)
@@ -117,9 +125,13 @@ def main():
     ap.add_argument("--folds", default=None, help="virgüllü kat listesi (varsayılan: hepsi)")
     ap.add_argument("--suffix", default="", help="kat dizini son eki (ör. _g30: güvenlik payı duyarlılığı)")
     ap.add_argument("--no-exclusion", action="store_true", help="K65 B7: etiket destekli dışlama yok (kirli eğitim)")
+    ap.add_argument("--legacy-grid", action="store_true", help="K84: mevcut deneylerin bölmeleri (ızgara öncesi kayıtlar doğrulamada)")
     a = ap.parse_args()
+    global LEGACY_GRID
+    LEGACY_GRID = a.legacy_grid
     d = dsdir(a.ds)
     rep = {}
+    rep["legacy_grid"] = bool(a.legacy_grid)  # K90: bölme protokolü kayda geçer
     ctx = {day: day_context(a.ds, day, a.guard) for day in DAYS[a.ds]} if a.ds == "cic2018" else \
           {day: (set(), set(), []) for day in DAYS[a.ds]}
     for fold, spec in FOLDS[a.ds].items():

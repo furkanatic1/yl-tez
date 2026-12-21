@@ -119,6 +119,8 @@ def host_perm(hits, eps, population, n_perm, seed):
 def explore(rd, budget, n_perm, thr_file=None, out_dir="explore"):
     cfg = json.loads((rd / "config.json").read_text())
     rep = json.loads((rd / "report.json").read_text())
+    if thr_file is None and (rd / "recal.json").exists():
+        thr_file = "recal.json"  # K72
     if thr_file:
         rep["thresholds"] = json.loads((rd / thr_file).read_text())["thresholds"]
     refr = float(cfg.get("refractory", 300.0))

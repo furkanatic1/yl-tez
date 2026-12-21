@@ -68,7 +68,7 @@ def jobs(stage):
                     for seed in seeds:
                         J.append(T(ds, fold, s, "window", det, seed, "k65cf", stage, extra=("--common",)))
     elif stage == "k65_nxprep":
-        J.append(rm.cjob("k65_nx_splits", [rm.py("make_splits.py", "cic2018", "--folds", "fold1,fold2", "--suffix", "_nx",
+        J.append(rm.cjob("k65_nx_splits", [rm.py("make_splits.py", "--legacy-grid", "cic2018", "--folds", "fold1,fold2", "--suffix", "_nx",
                                                  "--no-exclusion")], stage, est=30))
     elif stage == "k65_nx":
         for fold in ("fold1_nx", "fold2_nx"):
@@ -182,13 +182,7 @@ def main():
             if f.exists() and not a.dry_run:
                 f.unlink()
                 print(f"işaret silindi (eksik B11 koşusu): {f.name}")
-    post = jobs("post") if "post" in stages else []
-    J, seen = [], set()
-    for st in [x for x in stages if x != "post"]:
-        J += sorted(jobs(st), key=lambda j: -j["est"])
-        seen.add(st)
-        J += [j for j in post if j["after"] <= seen and j not in J]
-    J += [j for j in post if j not in J]
+    J = rm.order_jobs(stages, jobs)
     todo = [j for j in J if not rm.done(j["id"])]
     tot = sum(j["est"] for j in todo)
     print(f"K65 Faz 2: {len(J)} iş, {len(J) - len(todo)} tamam, {len(todo)} kalan; kaba tahmin {tot / 60:.0f} sa iş / "

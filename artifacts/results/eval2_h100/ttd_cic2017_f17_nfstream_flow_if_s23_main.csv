@@ -143,7 +143,7 @@ tuesday|SSH-Patator|192.168.10.50|2,False,inf,363.6647961139679,main,20.0,first,
 wednesday|DoS GoldenEye|192.168.10.50|1,False,inf,965.6839649677277,main,20.0,first,DoS GoldenEye,192.168.10.50,Wednesday-workingHours,1
 wednesday|DoS Hulk|192.168.10.50|1,False,inf,1460.2073090076447,main,20.0,first,DoS Hulk,192.168.10.50,Wednesday-workingHours,1
 wednesday|DoS Slowhttptest|192.168.10.50|1,False,inf,1586.4798889160156,main,20.0,first,DoS Slowhttptest,192.168.10.50,Wednesday-workingHours,1
-wednesday|DoS Slowloris|192.168.10.50|1,True,1463.9607799053192,1688.070188999176,main,20.0,first,DoS Slowloris,192.168.10.50,Wednesday-workingHours,1
+wednesday|DoS Slowloris|192.168.10.50|1,False,inf,1688.070188999176,main,20.0,first,DoS Slowloris,192.168.10.50,Wednesday-workingHours,1
 wednesday|Heartbleed|192.168.10.51|1,True,600.6791889667511,1587.6436440944672,main,20.0,first,Heartbleed,192.168.10.51,Wednesday-workingHours,1
 thursday|Infiltration|192.168.10.25|1,True,299.99901008605957,769.4826591014862,main,20.0,first,Infiltration,192.168.10.25,Thursday-WorkingHours,1
 thursday|Infiltration|192.168.10.51|1,False,inf,374.0221321582794,main,20.0,first,Infiltration,192.168.10.51,Thursday-WorkingHours,1
@@ -166,7 +166,7 @@ tuesday|SSH-Patator|192.168.10.50|2,False,inf,363.6647961139679,main,20.0,oper,S
 wednesday|DoS GoldenEye|192.168.10.50|1,False,inf,965.6839649677277,main,20.0,oper,DoS GoldenEye,192.168.10.50,Wednesday-workingHours,1
 wednesday|DoS Hulk|192.168.10.50|1,False,inf,1460.2073090076447,main,20.0,oper,DoS Hulk,192.168.10.50,Wednesday-workingHours,1
 wednesday|DoS Slowhttptest|192.168.10.50|1,False,inf,1586.4798889160156,main,20.0,oper,DoS Slowhttptest,192.168.10.50,Wednesday-workingHours,1
-wednesday|DoS Slowloris|192.168.10.50|1,True,1463.9607799053192,1688.070188999176,main,20.0,oper,DoS Slowloris,192.168.10.50,Wednesday-workingHours,1
+wednesday|DoS Slowloris|192.168.10.50|1,False,inf,1688.070188999176,main,20.0,oper,DoS Slowloris,192.168.10.50,Wednesday-workingHours,1
 wednesday|Heartbleed|192.168.10.51|1,True,600.6791889667511,1587.6436440944672,main,20.0,oper,Heartbleed,192.168.10.51,Wednesday-workingHours,1
 thursday|Infiltration|192.168.10.25|1,True,299.99901008605957,769.4826591014862,main,20.0,oper,Infiltration,192.168.10.25,Thursday-WorkingHours,1
 thursday|Infiltration|192.168.10.51|1,False,inf,374.0221321582794,main,20.0,oper,Infiltration,192.168.10.51,Thursday-WorkingHours,1
@@ -189,7 +189,7 @@ tuesday|SSH-Patator|192.168.10.50|2,False,inf,363.6647961139679,main,20.0,wide,S
 wednesday|DoS GoldenEye|192.168.10.50|1,False,inf,965.6839649677277,main,20.0,wide,DoS GoldenEye,192.168.10.50,Wednesday-workingHours,1
 wednesday|DoS Hulk|192.168.10.50|1,False,inf,1460.2073090076447,main,20.0,wide,DoS Hulk,192.168.10.50,Wednesday-workingHours,1
 wednesday|DoS Slowhttptest|192.168.10.50|1,False,inf,1586.4798889160156,main,20.0,wide,DoS Slowhttptest,192.168.10.50,Wednesday-workingHours,1
-wednesday|DoS Slowloris|192.168.10.50|1,True,1463.9607799053192,1688.070188999176,main,20.0,wide,DoS Slowloris,192.168.10.50,Wednesday-workingHours,1
+wednesday|DoS Slowloris|192.168.10.50|1,False,inf,1688.070188999176,main,20.0,wide,DoS Slowloris,192.168.10.50,Wednesday-workingHours,1
 wednesday|Heartbleed|192.168.10.51|1,True,600.6791889667511,1587.6436440944672,main,20.0,wide,Heartbleed,192.168.10.51,Wednesday-workingHours,1
 thursday|Infiltration|192.168.10.25|1,True,299.99901008605957,769.4826591014862,main,20.0,wide,Infiltration,192.168.10.25,Thursday-WorkingHours,1
 thursday|Infiltration|192.168.10.51|1,False,inf,374.0221321582794,main,20.0,wide,Infiltration,192.168.10.51,Thursday-WorkingHours,1

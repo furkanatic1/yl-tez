@@ -11,29 +11,29 @@
  "n_hosts": 15,
  "n_episodes": 23,
  "fa": {
-  "events": 368,
+  "events": 363,
   "true": 75,
   "ignore": 3,
-  "false": 293,
-  "fa_per_hour": 8.874305906108027,
-  "warm_share": 0.2593856655290102,
-  "fa_per_hour_nowarm": 6.57243816254417,
-  "collateral_share": 0.9419795221843004,
+  "false": 288,
+  "fa_per_hour": 8.722867238768298,
+  "warm_share": 0.2569444444444444,
+  "fa_per_hour_nowarm": 6.481574962140333,
+  "collateral_share": 0.9409722222222222,
   "hosts_with_false": 13,
-  "top5_host_share": 0.5870307167235495,
+  "top5_host_share": 0.5902777777777778,
   "by_day": {
-   "Wednesday-workingHours": 11.24,
-   "Tuesday-WorkingHours": 8.79,
-   "Friday-WorkingHours": 7.88,
-   "Thursday-WorkingHours": 7.49
+   "Wednesday-workingHours": 11.12,
+   "Tuesday-WorkingHours": 8.67,
+   "Friday-WorkingHours": 7.64,
+   "Thursday-WorkingHours": 7.36
   },
-  "exceed_val": 0.00033564411396408607,
-  "exceed_test_benign": 0.0005805785591554715,
-  "exceed_ratio": 1.7297444972253957
+  "exceed_val": 0.0003227347249654674,
+  "exceed_test_benign": 0.0005353160627895277,
+  "exceed_ratio": 1.6586875268746073
  },
  "cal": {
   "det_rate": 0.6086956521739131,
-  "rmst60_min": 26.601599671702452,
+  "rmst60_min": 26.638362633145373,
   "det_in_subject_warmup_share": 0.0,
   "episodes_starting_in_warmup_share": 0.13043478260869565
  },
@@ -43,8 +43,8 @@
   "perm_det_mean": 0.30869565217391304,
   "perm_det_p95": 0.5239130434782608,
   "p_det": 0.047619047619047616,
-  "obs_rmst60_min": 26.601599671702452,
-  "perm_rmst60_mean_min": 45.611952083387244,
+  "obs_rmst60_min": 26.638362633145373,
+  "perm_rmst60_mean_min": 45.617503823430646,
   "p_rmst": 0.047619047619047616
  },
  "oracle": {

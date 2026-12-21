@@ -1,0 +1,244 @@
+ep_id,detected,ttd,span,arm,budget,variant,group,subject,day,n_hosts
+tuesday|FTP-Patator|192.168.10.50|1,False,inf,4017.022724866867,main,1.0,first,FTP-Patator,192.168.10.50,Tuesday-WorkingHours,1
+tuesday|SSH-Patator|192.168.10.50|1,False,inf,4105.053987979889,main,1.0,first,SSH-Patator,192.168.10.50,Tuesday-WorkingHours,1
+tuesday|SSH-Patator|192.168.10.50|2,False,inf,363.6647961139679,main,1.0,first,SSH-Patator,192.168.10.50,Tuesday-WorkingHours,1
+wednesday|DoS GoldenEye|192.168.10.50|1,False,inf,965.6839649677277,main,1.0,first,DoS GoldenEye,192.168.10.50,Wednesday-workingHours,1
+wednesday|DoS Hulk|192.168.10.50|1,False,inf,1460.2073090076447,main,1.0,first,DoS Hulk,192.168.10.50,Wednesday-workingHours,1
+wednesday|DoS Slowhttptest|192.168.10.50|1,False,inf,1586.4798889160156,main,1.0,first,DoS Slowhttptest,192.168.10.50,Wednesday-workingHours,1
+wednesday|DoS Slowloris|192.168.10.50|1,False,inf,1688.070188999176,main,1.0,first,DoS Slowloris,192.168.10.50,Wednesday-workingHours,1
+wednesday|Heartbleed|192.168.10.51|1,True,1232.6436440944672,1587.6436440944672,main,1.0,first,Heartbleed,192.168.10.51,Wednesday-workingHours,1
+thursday|Infiltration|192.168.10.25|1,False,inf,769.4826591014862,main,1.0,first,Infiltration,192.168.10.25,Thursday-WorkingHours,1
+thursday|Infiltration|192.168.10.51|1,False,inf,374.0221321582794,main,1.0,first,Infiltration,192.168.10.51,Thursday-WorkingHours,1
+thursday|Infiltration|192.168.10.8|1,False,inf,402.6661009788513,main,1.0,first,Infiltration,192.168.10.8,Thursday-WorkingHours,1
+thursday|Infiltration|192.168.10.8|2,False,inf,1235.2674720287323,main,1.0,first,Infiltration,192.168.10.8,Thursday-WorkingHours,2
+thursday|Infiltration|192.168.10.8|3,False,inf,2863.85000705719,main,1.0,first,Infiltration,192.168.10.8,Thursday-WorkingHours,12
+thursday|Web Attack - Brute Force|192.168.10.50|1,False,inf,2803.961588859558,main,1.0,first,Web Attack - Brute Force,192.168.10.50,Thursday-WorkingHours,1
+thursday|Web Attack - SQL Injection|192.168.10.50|1,False,inf,789.5873339176178,main,1.0,first,Web Attack - SQL Injection,192.168.10.50,Thursday-WorkingHours,1
+thursday|Web Attack - XSS|192.168.10.50|1,False,inf,1504.7384898662567,main,1.0,first,Web Attack - XSS,192.168.10.50,Thursday-WorkingHours,1
+friday|Botnet|192.168.10.14|1,False,inf,2594.0853810310364,main,1.0,first,Botnet,192.168.10.14,Friday-WorkingHours,1
+friday|Botnet|192.168.10.15|1,False,inf,3663.650288105011,main,1.0,first,Botnet,192.168.10.15,Friday-WorkingHours,1
+friday|Botnet|192.168.10.5|1,False,inf,2323.083522796631,main,1.0,first,Botnet,192.168.10.5,Friday-WorkingHours,1
+friday|Botnet|192.168.10.8|1,False,inf,1911.9838881492615,main,1.0,first,Botnet,192.168.10.8,Friday-WorkingHours,1
+friday|Botnet|192.168.10.9|1,False,inf,3809.639039039612,main,1.0,first,Botnet,192.168.10.9,Friday-WorkingHours,1
+friday|DDoS|192.168.10.50|1,False,inf,1540.4201290607452,main,1.0,first,DDoS,192.168.10.50,Friday-WorkingHours,1
+friday|Portscan|192.168.10.50|1,False,inf,664.2995910644531,main,1.0,first,Portscan,192.168.10.50,Friday-WorkingHours,1
+friday|Portscan|192.168.10.50|2,False,inf,483.1337888240814,main,1.0,first,Portscan,192.168.10.50,Friday-WorkingHours,1
+friday|Portscan|192.168.10.50|3,False,inf,614.9215331077576,main,1.0,first,Portscan,192.168.10.50,Friday-WorkingHours,1
+friday|Portscan|192.168.10.50|4,False,inf,1067.4477829933167,main,1.0,first,Portscan,192.168.10.50,Friday-WorkingHours,1
+friday|Portscan|192.168.10.50|5,False,inf,515.8725140094757,main,1.0,first,Portscan,192.168.10.50,Friday-WorkingHours,1
+tuesday|FTP-Patator|192.168.10.50|1,False,inf,4017.022724866867,main,1.0,oper,FTP-Patator,192.168.10.50,Tuesday-WorkingHours,1
+tuesday|SSH-Patator|192.168.10.50|1,False,inf,4105.053987979889,main,1.0,oper,SSH-Patator,192.168.10.50,Tuesday-WorkingHours,1
+tuesday|SSH-Patator|192.168.10.50|2,False,inf,363.6647961139679,main,1.0,oper,SSH-Patator,192.168.10.50,Tuesday-WorkingHours,1
+wednesday|DoS GoldenEye|192.168.10.50|1,False,inf,965.6839649677277,main,1.0,oper,DoS GoldenEye,192.168.10.50,Wednesday-workingHours,1
+wednesday|DoS Hulk|192.168.10.50|1,False,inf,1460.2073090076447,main,1.0,oper,DoS Hulk,192.168.10.50,Wednesday-workingHours,1
+wednesday|DoS Slowhttptest|192.168.10.50|1,False,inf,1586.4798889160156,main,1.0,oper,DoS Slowhttptest,192.168.10.50,Wednesday-workingHours,1
+wednesday|DoS Slowloris|192.168.10.50|1,False,inf,1688.070188999176,main,1.0,oper,DoS Slowloris,192.168.10.50,Wednesday-workingHours,1
+wednesday|Heartbleed|192.168.10.51|1,True,1232.6436440944672,1587.6436440944672,main,1.0,oper,Heartbleed,192.168.10.51,Wednesday-workingHours,1
+thursday|Infiltration|192.168.10.25|1,False,inf,769.4826591014862,main,1.0,oper,Infiltration,192.168.10.25,Thursday-WorkingHours,1
+thursday|Infiltration|192.168.10.51|1,False,inf,374.0221321582794,main,1.0,oper,Infiltration,192.168.10.51,Thursday-WorkingHours,1
+thursday|Infiltration|192.168.10.8|1,False,inf,402.6661009788513,main,1.0,oper,Infiltration,192.168.10.8,Thursday-WorkingHours,1
+thursday|Infiltration|192.168.10.8|2,False,inf,1235.2674720287323,main,1.0,oper,Infiltration,192.168.10.8,Thursday-WorkingHours,2
+thursday|Infiltration|192.168.10.8|3,False,inf,2863.85000705719,main,1.0,oper,Infiltration,192.168.10.8,Thursday-WorkingHours,12
+thursday|Web Attack - Brute Force|192.168.10.50|1,False,inf,2803.961588859558,main,1.0,oper,Web Attack - Brute Force,192.168.10.50,Thursday-WorkingHours,1
+thursday|Web Attack - SQL Injection|192.168.10.50|1,False,inf,789.5873339176178,main,1.0,oper,Web Attack - SQL Injection,192.168.10.50,Thursday-WorkingHours,1
+thursday|Web Attack - XSS|192.168.10.50|1,False,inf,1504.7384898662567,main,1.0,oper,Web Attack - XSS,192.168.10.50,Thursday-WorkingHours,1
+friday|Botnet|192.168.10.14|1,False,inf,2594.0853810310364,main,1.0,oper,Botnet,192.168.10.14,Friday-WorkingHours,1
+friday|Botnet|192.168.10.15|1,False,inf,3663.650288105011,main,1.0,oper,Botnet,192.168.10.15,Friday-WorkingHours,1
+friday|Botnet|192.168.10.5|1,False,inf,2323.083522796631,main,1.0,oper,Botnet,192.168.10.5,Friday-WorkingHours,1
+friday|Botnet|192.168.10.8|1,False,inf,1911.9838881492615,main,1.0,oper,Botnet,192.168.10.8,Friday-WorkingHours,1
+friday|Botnet|192.168.10.9|1,False,inf,3809.639039039612,main,1.0,oper,Botnet,192.168.10.9,Friday-WorkingHours,1
+friday|DDoS|192.168.10.50|1,False,inf,1540.4201290607452,main,1.0,oper,DDoS,192.168.10.50,Friday-WorkingHours,1
+friday|Portscan|192.168.10.50|1,False,inf,664.2995910644531,main,1.0,oper,Portscan,192.168.10.50,Friday-WorkingHours,1
+friday|Portscan|192.168.10.50|2,False,inf,483.1337888240814,main,1.0,oper,Portscan,192.168.10.50,Friday-WorkingHours,1
+friday|Portscan|192.168.10.50|3,False,inf,614.9215331077576,main,1.0,oper,Portscan,192.168.10.50,Friday-WorkingHours,1
+friday|Portscan|192.168.10.50|4,False,inf,1067.4477829933167,main,1.0,oper,Portscan,192.168.10.50,Friday-WorkingHours,1
+friday|Portscan|192.168.10.50|5,False,inf,515.8725140094757,main,1.0,oper,Portscan,192.168.10.50,Friday-WorkingHours,1
+tuesday|FTP-Patator|192.168.10.50|1,False,inf,4017.022724866867,main,1.0,wide,FTP-Patator,192.168.10.50,Tuesday-WorkingHours,1
+tuesday|SSH-Patator|192.168.10.50|1,False,inf,4105.053987979889,main,1.0,wide,SSH-Patator,192.168.10.50,Tuesday-WorkingHours,1
+tuesday|SSH-Patator|192.168.10.50|2,False,inf,363.6647961139679,main,1.0,wide,SSH-Patator,192.168.10.50,Tuesday-WorkingHours,1
+wednesday|DoS GoldenEye|192.168.10.50|1,False,inf,965.6839649677277,main,1.0,wide,DoS GoldenEye,192.168.10.50,Wednesday-workingHours,1
+wednesday|DoS Hulk|192.168.10.50|1,False,inf,1460.2073090076447,main,1.0,wide,DoS Hulk,192.168.10.50,Wednesday-workingHours,1
+wednesday|DoS Slowhttptest|192.168.10.50|1,False,inf,1586.4798889160156,main,1.0,wide,DoS Slowhttptest,192.168.10.50,Wednesday-workingHours,1
+wednesday|DoS Slowloris|192.168.10.50|1,False,inf,1688.070188999176,main,1.0,wide,DoS Slowloris,192.168.10.50,Wednesday-workingHours,1
+wednesday|Heartbleed|192.168.10.51|1,True,1232.6436440944672,1587.6436440944672,main,1.0,wide,Heartbleed,192.168.10.51,Wednesday-workingHours,1
+thursday|Infiltration|192.168.10.25|1,False,inf,769.4826591014862,main,1.0,wide,Infiltration,192.168.10.25,Thursday-WorkingHours,1
+thursday|Infiltration|192.168.10.51|1,False,inf,374.0221321582794,main,1.0,wide,Infiltration,192.168.10.51,Thursday-WorkingHours,1
+thursday|Infiltration|192.168.10.8|1,False,inf,402.6661009788513,main,1.0,wide,Infiltration,192.168.10.8,Thursday-WorkingHours,1
+thursday|Infiltration|192.168.10.8|2,False,inf,1235.2674720287323,main,1.0,wide,Infiltration,192.168.10.8,Thursday-WorkingHours,2
+thursday|Infiltration|192.168.10.8|3,False,inf,2863.85000705719,main,1.0,wide,Infiltration,192.168.10.8,Thursday-WorkingHours,12
+thursday|Web Attack - Brute Force|192.168.10.50|1,False,inf,2803.961588859558,main,1.0,wide,Web Attack - Brute Force,192.168.10.50,Thursday-WorkingHours,1
+thursday|Web Attack - SQL Injection|192.168.10.50|1,False,inf,789.5873339176178,main,1.0,wide,Web Attack - SQL Injection,192.168.10.50,Thursday-WorkingHours,1
+thursday|Web Attack - XSS|192.168.10.50|1,False,inf,1504.7384898662567,main,1.0,wide,Web Attack - XSS,192.168.10.50,Thursday-WorkingHours,1
+friday|Botnet|192.168.10.14|1,False,inf,2594.0853810310364,main,1.0,wide,Botnet,192.168.10.14,Friday-WorkingHours,1
+friday|Botnet|192.168.10.15|1,False,inf,3663.650288105011,main,1.0,wide,Botnet,192.168.10.15,Friday-WorkingHours,1
+friday|Botnet|192.168.10.5|1,False,inf,2323.083522796631,main,1.0,wide,Botnet,192.168.10.5,Friday-WorkingHours,1
+friday|Botnet|192.168.10.8|1,False,inf,1911.9838881492615,main,1.0,wide,Botnet,192.168.10.8,Friday-WorkingHours,1
+friday|Botnet|192.168.10.9|1,False,inf,3809.639039039612,main,1.0,wide,Botnet,192.168.10.9,Friday-WorkingHours,1
+friday|DDoS|192.168.10.50|1,False,inf,1540.4201290607452,main,1.0,wide,DDoS,192.168.10.50,Friday-WorkingHours,1
+friday|Portscan|192.168.10.50|1,False,inf,664.2995910644531,main,1.0,wide,Portscan,192.168.10.50,Friday-WorkingHours,1
+friday|Portscan|192.168.10.50|2,False,inf,483.1337888240814,main,1.0,wide,Portscan,192.168.10.50,Friday-WorkingHours,1
+friday|Portscan|192.168.10.50|3,False,inf,614.9215331077576,main,1.0,wide,Portscan,192.168.10.50,Friday-WorkingHours,1
+friday|Portscan|192.168.10.50|4,False,inf,1067.4477829933167,main,1.0,wide,Portscan,192.168.10.50,Friday-WorkingHours,1
+friday|Portscan|192.168.10.50|5,False,inf,515.8725140094757,main,1.0,wide,Portscan,192.168.10.50,Friday-WorkingHours,1
+tuesday|FTP-Patator|192.168.10.50|1,False,inf,4017.022724866867,main,5.0,first,FTP-Patator,192.168.10.50,Tuesday-WorkingHours,1
+tuesday|SSH-Patator|192.168.10.50|1,True,2625.1029579639435,4105.053987979889,main,5.0,first,SSH-Patator,192.168.10.50,Tuesday-WorkingHours,1
+tuesday|SSH-Patator|192.168.10.50|2,False,inf,363.6647961139679,main,5.0,first,SSH-Patator,192.168.10.50,Tuesday-WorkingHours,1
+wednesday|DoS GoldenEye|192.168.10.50|1,True,240.06580090522766,965.6839649677277,main,5.0,first,DoS GoldenEye,192.168.10.50,Wednesday-workingHours,1
+wednesday|DoS Hulk|192.168.10.50|1,True,90.60519671440125,1460.2073090076447,main,5.0,first,DoS Hulk,192.168.10.50,Wednesday-workingHours,1
+wednesday|DoS Slowhttptest|192.168.10.50|1,True,234.7551290988922,1586.4798889160156,main,5.0,first,DoS Slowhttptest,192.168.10.50,Wednesday-workingHours,1
+wednesday|DoS Slowloris|192.168.10.50|1,True,29.10245990753174,1688.070188999176,main,5.0,first,DoS Slowloris,192.168.10.50,Wednesday-workingHours,1
+wednesday|Heartbleed|192.168.10.51|1,True,390.0072588920593,1587.6436440944672,main,5.0,first,Heartbleed,192.168.10.51,Wednesday-workingHours,1
+thursday|Infiltration|192.168.10.25|1,False,inf,769.4826591014862,main,5.0,first,Infiltration,192.168.10.25,Thursday-WorkingHours,1
+thursday|Infiltration|192.168.10.51|1,False,inf,374.0221321582794,main,5.0,first,Infiltration,192.168.10.51,Thursday-WorkingHours,1
+thursday|Infiltration|192.168.10.8|1,True,205.75659799575806,402.6661009788513,main,5.0,first,Infiltration,192.168.10.8,Thursday-WorkingHours,1
+thursday|Infiltration|192.168.10.8|2,True,381.43391394615173,1235.2674720287323,main,5.0,first,Infiltration,192.168.10.8,Thursday-WorkingHours,2
+thursday|Infiltration|192.168.10.8|3,True,365.7757377624512,2863.85000705719,main,5.0,first,Infiltration,192.168.10.8,Thursday-WorkingHours,12
+thursday|Web Attack - Brute Force|192.168.10.50|1,True,160.52332282066345,2803.961588859558,main,5.0,first,Web Attack - Brute Force,192.168.10.50,Thursday-WorkingHours,1
+thursday|Web Attack - SQL Injection|192.168.10.50|1,False,inf,789.5873339176178,main,5.0,first,Web Attack - SQL Injection,192.168.10.50,Thursday-WorkingHours,1
+thursday|Web Attack - XSS|192.168.10.50|1,False,inf,1504.7384898662567,main,5.0,first,Web Attack - XSS,192.168.10.50,Thursday-WorkingHours,1
+friday|Botnet|192.168.10.14|1,True,45.88341808319092,2594.0853810310364,main,5.0,first,Botnet,192.168.10.14,Friday-WorkingHours,1
+friday|Botnet|192.168.10.15|1,True,1141.502221107483,3663.650288105011,main,5.0,first,Botnet,192.168.10.15,Friday-WorkingHours,1
+friday|Botnet|192.168.10.5|1,True,25.716092824935913,2323.083522796631,main,5.0,first,Botnet,192.168.10.5,Friday-WorkingHours,1
+friday|Botnet|192.168.10.8|1,True,65.98894000053406,1911.9838881492615,main,5.0,first,Botnet,192.168.10.8,Friday-WorkingHours,1
+friday|Botnet|192.168.10.9|1,True,877.2208099365234,3809.639039039612,main,5.0,first,Botnet,192.168.10.9,Friday-WorkingHours,1
+friday|DDoS|192.168.10.50|1,True,368.58546209335327,1540.4201290607452,main,5.0,first,DDoS,192.168.10.50,Friday-WorkingHours,1
+friday|Portscan|192.168.10.50|1,False,inf,664.2995910644531,main,5.0,first,Portscan,192.168.10.50,Friday-WorkingHours,1
+friday|Portscan|192.168.10.50|2,False,inf,483.1337888240814,main,5.0,first,Portscan,192.168.10.50,Friday-WorkingHours,1
+friday|Portscan|192.168.10.50|3,False,inf,614.9215331077576,main,5.0,first,Portscan,192.168.10.50,Friday-WorkingHours,1
+friday|Portscan|192.168.10.50|4,False,inf,1067.4477829933167,main,5.0,first,Portscan,192.168.10.50,Friday-WorkingHours,1
+friday|Portscan|192.168.10.50|5,False,inf,515.8725140094757,main,5.0,first,Portscan,192.168.10.50,Friday-WorkingHours,1
+tuesday|FTP-Patator|192.168.10.50|1,False,inf,4017.022724866867,main,5.0,oper,FTP-Patator,192.168.10.50,Tuesday-WorkingHours,1
+tuesday|SSH-Patator|192.168.10.50|1,True,2625.1029579639435,4105.053987979889,main,5.0,oper,SSH-Patator,192.168.10.50,Tuesday-WorkingHours,1
+tuesday|SSH-Patator|192.168.10.50|2,False,inf,363.6647961139679,main,5.0,oper,SSH-Patator,192.168.10.50,Tuesday-WorkingHours,1
+wednesday|DoS GoldenEye|192.168.10.50|1,True,240.06580090522766,965.6839649677277,main,5.0,oper,DoS GoldenEye,192.168.10.50,Wednesday-workingHours,1
+wednesday|DoS Hulk|192.168.10.50|1,True,90.60519671440125,1460.2073090076447,main,5.0,oper,DoS Hulk,192.168.10.50,Wednesday-workingHours,1
+wednesday|DoS Slowhttptest|192.168.10.50|1,True,234.7551290988922,1586.4798889160156,main,5.0,oper,DoS Slowhttptest,192.168.10.50,Wednesday-workingHours,1
+wednesday|DoS Slowloris|192.168.10.50|1,True,29.10245990753174,1688.070188999176,main,5.0,oper,DoS Slowloris,192.168.10.50,Wednesday-workingHours,1
+wednesday|Heartbleed|192.168.10.51|1,True,390.0072588920593,1587.6436440944672,main,5.0,oper,Heartbleed,192.168.10.51,Wednesday-workingHours,1
+thursday|Infiltration|192.168.10.25|1,False,inf,769.4826591014862,main,5.0,oper,Infiltration,192.168.10.25,Thursday-WorkingHours,1
+thursday|Infiltration|192.168.10.51|1,False,inf,374.0221321582794,main,5.0,oper,Infiltration,192.168.10.51,Thursday-WorkingHours,1
+thursday|Infiltration|192.168.10.8|1,True,205.75659799575806,402.6661009788513,main,5.0,oper,Infiltration,192.168.10.8,Thursday-WorkingHours,1
+thursday|Infiltration|192.168.10.8|2,True,381.43391394615173,1235.2674720287323,main,5.0,oper,Infiltration,192.168.10.8,Thursday-WorkingHours,2
+thursday|Infiltration|192.168.10.8|3,True,365.7757377624512,2863.85000705719,main,5.0,oper,Infiltration,192.168.10.8,Thursday-WorkingHours,12
+thursday|Web Attack - Brute Force|192.168.10.50|1,True,160.52332282066345,2803.961588859558,main,5.0,oper,Web Attack - Brute Force,192.168.10.50,Thursday-WorkingHours,1
+thursday|Web Attack - SQL Injection|192.168.10.50|1,False,inf,789.5873339176178,main,5.0,oper,Web Attack - SQL Injection,192.168.10.50,Thursday-WorkingHours,1
+thursday|Web Attack - XSS|192.168.10.50|1,False,inf,1504.7384898662567,main,5.0,oper,Web Attack - XSS,192.168.10.50,Thursday-WorkingHours,1
+friday|Botnet|192.168.10.14|1,True,45.88341808319092,2594.0853810310364,main,5.0,oper,Botnet,192.168.10.14,Friday-WorkingHours,1
+friday|Botnet|192.168.10.15|1,True,1141.502221107483,3663.650288105011,main,5.0,oper,Botnet,192.168.10.15,Friday-WorkingHours,1
+friday|Botnet|192.168.10.5|1,True,25.716092824935913,2323.083522796631,main,5.0,oper,Botnet,192.168.10.5,Friday-WorkingHours,1
+friday|Botnet|192.168.10.8|1,True,65.98894000053406,1911.9838881492615,main,5.0,oper,Botnet,192.168.10.8,Friday-WorkingHours,1
+friday|Botnet|192.168.10.9|1,True,877.2208099365234,3809.639039039612,main,5.0,oper,Botnet,192.168.10.9,Friday-WorkingHours,1
+friday|DDoS|192.168.10.50|1,True,368.58546209335327,1540.4201290607452,main,5.0,oper,DDoS,192.168.10.50,Friday-WorkingHours,1
+friday|Portscan|192.168.10.50|1,False,inf,664.2995910644531,main,5.0,oper,Portscan,192.168.10.50,Friday-WorkingHours,1
+friday|Portscan|192.168.10.50|2,False,inf,483.1337888240814,main,5.0,oper,Portscan,192.168.10.50,Friday-WorkingHours,1
+friday|Portscan|192.168.10.50|3,False,inf,614.9215331077576,main,5.0,oper,Portscan,192.168.10.50,Friday-WorkingHours,1
+friday|Portscan|192.168.10.50|4,False,inf,1067.4477829933167,main,5.0,oper,Portscan,192.168.10.50,Friday-WorkingHours,1
+friday|Portscan|192.168.10.50|5,False,inf,515.8725140094757,main,5.0,oper,Portscan,192.168.10.50,Friday-WorkingHours,1
+tuesday|FTP-Patator|192.168.10.50|1,False,inf,4017.022724866867,main,5.0,wide,FTP-Patator,192.168.10.50,Tuesday-WorkingHours,1
+tuesday|SSH-Patator|192.168.10.50|1,True,2625.1029579639435,4105.053987979889,main,5.0,wide,SSH-Patator,192.168.10.50,Tuesday-WorkingHours,1
+tuesday|SSH-Patator|192.168.10.50|2,False,inf,363.6647961139679,main,5.0,wide,SSH-Patator,192.168.10.50,Tuesday-WorkingHours,1
+wednesday|DoS GoldenEye|192.168.10.50|1,True,240.06580090522766,965.6839649677277,main,5.0,wide,DoS GoldenEye,192.168.10.50,Wednesday-workingHours,1
+wednesday|DoS Hulk|192.168.10.50|1,True,90.60519671440125,1460.2073090076447,main,5.0,wide,DoS Hulk,192.168.10.50,Wednesday-workingHours,1
+wednesday|DoS Slowhttptest|192.168.10.50|1,True,234.7551290988922,1586.4798889160156,main,5.0,wide,DoS Slowhttptest,192.168.10.50,Wednesday-workingHours,1
+wednesday|DoS Slowloris|192.168.10.50|1,True,29.10245990753174,1688.070188999176,main,5.0,wide,DoS Slowloris,192.168.10.50,Wednesday-workingHours,1
+wednesday|Heartbleed|192.168.10.51|1,True,390.0072588920593,1587.6436440944672,main,5.0,wide,Heartbleed,192.168.10.51,Wednesday-workingHours,1
+thursday|Infiltration|192.168.10.25|1,False,inf,769.4826591014862,main,5.0,wide,Infiltration,192.168.10.25,Thursday-WorkingHours,1
+thursday|Infiltration|192.168.10.51|1,False,inf,374.0221321582794,main,5.0,wide,Infiltration,192.168.10.51,Thursday-WorkingHours,1
+thursday|Infiltration|192.168.10.8|1,True,205.75659799575806,402.6661009788513,main,5.0,wide,Infiltration,192.168.10.8,Thursday-WorkingHours,1
+thursday|Infiltration|192.168.10.8|2,True,295.35513401031494,1235.2674720287323,main,5.0,wide,Infiltration,192.168.10.8,Thursday-WorkingHours,2
+thursday|Infiltration|192.168.10.8|3,True,55.98652696609497,2863.85000705719,main,5.0,wide,Infiltration,192.168.10.8,Thursday-WorkingHours,12
+thursday|Web Attack - Brute Force|192.168.10.50|1,True,160.52332282066345,2803.961588859558,main,5.0,wide,Web Attack - Brute Force,192.168.10.50,Thursday-WorkingHours,1
+thursday|Web Attack - SQL Injection|192.168.10.50|1,False,inf,789.5873339176178,main,5.0,wide,Web Attack - SQL Injection,192.168.10.50,Thursday-WorkingHours,1
+thursday|Web Attack - XSS|192.168.10.50|1,False,inf,1504.7384898662567,main,5.0,wide,Web Attack - XSS,192.168.10.50,Thursday-WorkingHours,1
+friday|Botnet|192.168.10.14|1,True,45.88341808319092,2594.0853810310364,main,5.0,wide,Botnet,192.168.10.14,Friday-WorkingHours,1
+friday|Botnet|192.168.10.15|1,True,1141.502221107483,3663.650288105011,main,5.0,wide,Botnet,192.168.10.15,Friday-WorkingHours,1
+friday|Botnet|192.168.10.5|1,True,25.716092824935913,2323.083522796631,main,5.0,wide,Botnet,192.168.10.5,Friday-WorkingHours,1
+friday|Botnet|192.168.10.8|1,True,65.98894000053406,1911.9838881492615,main,5.0,wide,Botnet,192.168.10.8,Friday-WorkingHours,1
+friday|Botnet|192.168.10.9|1,True,877.2208099365234,3809.639039039612,main,5.0,wide,Botnet,192.168.10.9,Friday-WorkingHours,1
+friday|DDoS|192.168.10.50|1,True,368.58546209335327,1540.4201290607452,main,5.0,wide,DDoS,192.168.10.50,Friday-WorkingHours,1
+friday|Portscan|192.168.10.50|1,False,inf,664.2995910644531,main,5.0,wide,Portscan,192.168.10.50,Friday-WorkingHours,1
+friday|Portscan|192.168.10.50|2,False,inf,483.1337888240814,main,5.0,wide,Portscan,192.168.10.50,Friday-WorkingHours,1
+friday|Portscan|192.168.10.50|3,False,inf,614.9215331077576,main,5.0,wide,Portscan,192.168.10.50,Friday-WorkingHours,1
+friday|Portscan|192.168.10.50|4,False,inf,1067.4477829933167,main,5.0,wide,Portscan,192.168.10.50,Friday-WorkingHours,1
+friday|Portscan|192.168.10.50|5,False,inf,515.8725140094757,main,5.0,wide,Portscan,192.168.10.50,Friday-WorkingHours,1
+tuesday|FTP-Patator|192.168.10.50|1,True,1026.194725036621,4017.022724866867,main,20.0,first,FTP-Patator,192.168.10.50,Tuesday-WorkingHours,1
+tuesday|SSH-Patator|192.168.10.50|1,True,2625.1020789146423,4105.053987979889,main,20.0,first,SSH-Patator,192.168.10.50,Tuesday-WorkingHours,1
+tuesday|SSH-Patator|192.168.10.50|2,False,inf,363.6647961139679,main,20.0,first,SSH-Patator,192.168.10.50,Tuesday-WorkingHours,1
+wednesday|DoS GoldenEye|192.168.10.50|1,True,144.9690489768982,965.6839649677277,main,20.0,first,DoS GoldenEye,192.168.10.50,Wednesday-workingHours,1
+wednesday|DoS Hulk|192.168.10.50|1,True,6.089513063430786,1460.2073090076447,main,20.0,first,DoS Hulk,192.168.10.50,Wednesday-workingHours,1
+wednesday|DoS Slowhttptest|192.168.10.50|1,True,107.78101396560669,1586.4798889160156,main,20.0,first,DoS Slowhttptest,192.168.10.50,Wednesday-workingHours,1
+wednesday|DoS Slowloris|192.168.10.50|1,True,29.10245990753174,1688.070188999176,main,20.0,first,DoS Slowloris,192.168.10.50,Wednesday-workingHours,1
+wednesday|Heartbleed|192.168.10.51|1,True,390.0072588920593,1587.6436440944672,main,20.0,first,Heartbleed,192.168.10.51,Wednesday-workingHours,1
+thursday|Infiltration|192.168.10.25|1,True,414.4821801185608,769.4826591014862,main,20.0,first,Infiltration,192.168.10.25,Thursday-WorkingHours,1
+thursday|Infiltration|192.168.10.51|1,False,inf,374.0221321582794,main,20.0,first,Infiltration,192.168.10.51,Thursday-WorkingHours,1
+thursday|Infiltration|192.168.10.8|1,True,113.1042902469635,402.6661009788513,main,20.0,first,Infiltration,192.168.10.8,Thursday-WorkingHours,1
+thursday|Infiltration|192.168.10.8|2,True,212.30008101463318,1235.2674720287323,main,20.0,first,Infiltration,192.168.10.8,Thursday-WorkingHours,2
+thursday|Infiltration|192.168.10.8|3,True,221.12381792068481,2863.85000705719,main,20.0,first,Infiltration,192.168.10.8,Thursday-WorkingHours,12
+thursday|Web Attack - Brute Force|192.168.10.50|1,True,9.139388084411621,2803.961588859558,main,20.0,first,Web Attack - Brute Force,192.168.10.50,Thursday-WorkingHours,1
+thursday|Web Attack - SQL Injection|192.168.10.50|1,False,inf,789.5873339176178,main,20.0,first,Web Attack - SQL Injection,192.168.10.50,Thursday-WorkingHours,1
+thursday|Web Attack - XSS|192.168.10.50|1,False,inf,1504.7384898662567,main,20.0,first,Web Attack - XSS,192.168.10.50,Thursday-WorkingHours,1
+friday|Botnet|192.168.10.14|1,True,45.88341808319092,2594.0853810310364,main,20.0,first,Botnet,192.168.10.14,Friday-WorkingHours,1
+friday|Botnet|192.168.10.15|1,True,77.36473727226257,3663.650288105011,main,20.0,first,Botnet,192.168.10.15,Friday-WorkingHours,1
+friday|Botnet|192.168.10.5|1,True,25.716092824935913,2323.083522796631,main,20.0,first,Botnet,192.168.10.5,Friday-WorkingHours,1
+friday|Botnet|192.168.10.8|1,True,41.78247094154358,1911.9838881492615,main,20.0,first,Botnet,192.168.10.8,Friday-WorkingHours,1
+friday|Botnet|192.168.10.9|1,True,25.601558923721313,3809.639039039612,main,20.0,first,Botnet,192.168.10.9,Friday-WorkingHours,1
+friday|DDoS|192.168.10.50|1,True,29.593043088912964,1540.4201290607452,main,20.0,first,DDoS,192.168.10.50,Friday-WorkingHours,1
+friday|Portscan|192.168.10.50|1,False,inf,664.2995910644531,main,20.0,first,Portscan,192.168.10.50,Friday-WorkingHours,1
+friday|Portscan|192.168.10.50|2,False,inf,483.1337888240814,main,20.0,first,Portscan,192.168.10.50,Friday-WorkingHours,1
+friday|Portscan|192.168.10.50|3,False,inf,614.9215331077576,main,20.0,first,Portscan,192.168.10.50,Friday-WorkingHours,1
+friday|Portscan|192.168.10.50|4,True,12.39980673789978,1067.4477829933167,main,20.0,first,Portscan,192.168.10.50,Friday-WorkingHours,1
+friday|Portscan|192.168.10.50|5,False,inf,515.8725140094757,main,20.0,first,Portscan,192.168.10.50,Friday-WorkingHours,1
+tuesday|FTP-Patator|192.168.10.50|1,True,1026.194725036621,4017.022724866867,main,20.0,oper,FTP-Patator,192.168.10.50,Tuesday-WorkingHours,1
+tuesday|SSH-Patator|192.168.10.50|1,True,2625.1020789146423,4105.053987979889,main,20.0,oper,SSH-Patator,192.168.10.50,Tuesday-WorkingHours,1
+tuesday|SSH-Patator|192.168.10.50|2,False,inf,363.6647961139679,main,20.0,oper,SSH-Patator,192.168.10.50,Tuesday-WorkingHours,1
+wednesday|DoS GoldenEye|192.168.10.50|1,True,144.9690489768982,965.6839649677277,main,20.0,oper,DoS GoldenEye,192.168.10.50,Wednesday-workingHours,1
+wednesday|DoS Hulk|192.168.10.50|1,True,127.79564690589905,1460.2073090076447,main,20.0,oper,DoS Hulk,192.168.10.50,Wednesday-workingHours,1
+wednesday|DoS Slowhttptest|192.168.10.50|1,True,107.78101396560669,1586.4798889160156,main,20.0,oper,DoS Slowhttptest,192.168.10.50,Wednesday-workingHours,1
+wednesday|DoS Slowloris|192.168.10.50|1,True,299.86518573760986,1688.070188999176,main,20.0,oper,DoS Slowloris,192.168.10.50,Wednesday-workingHours,1
+wednesday|Heartbleed|192.168.10.51|1,True,390.0072588920593,1587.6436440944672,main,20.0,oper,Heartbleed,192.168.10.51,Wednesday-workingHours,1
+thursday|Infiltration|192.168.10.25|1,True,414.4821801185608,769.4826591014862,main,20.0,oper,Infiltration,192.168.10.25,Thursday-WorkingHours,1
+thursday|Infiltration|192.168.10.51|1,False,inf,374.0221321582794,main,20.0,oper,Infiltration,192.168.10.51,Thursday-WorkingHours,1
+thursday|Infiltration|192.168.10.8|1,True,113.1042902469635,402.6661009788513,main,20.0,oper,Infiltration,192.168.10.8,Thursday-WorkingHours,1
+thursday|Infiltration|192.168.10.8|2,True,212.30008101463318,1235.2674720287323,main,20.0,oper,Infiltration,192.168.10.8,Thursday-WorkingHours,2
+thursday|Infiltration|192.168.10.8|3,True,221.12381792068481,2863.85000705719,main,20.0,oper,Infiltration,192.168.10.8,Thursday-WorkingHours,12
+thursday|Web Attack - Brute Force|192.168.10.50|1,True,160.52332282066345,2803.961588859558,main,20.0,oper,Web Attack - Brute Force,192.168.10.50,Thursday-WorkingHours,1
+thursday|Web Attack - SQL Injection|192.168.10.50|1,False,inf,789.5873339176178,main,20.0,oper,Web Attack - SQL Injection,192.168.10.50,Thursday-WorkingHours,1
+thursday|Web Attack - XSS|192.168.10.50|1,False,inf,1504.7384898662567,main,20.0,oper,Web Attack - XSS,192.168.10.50,Thursday-WorkingHours,1
+friday|Botnet|192.168.10.14|1,True,136.87030291557312,2594.0853810310364,main,20.0,oper,Botnet,192.168.10.14,Friday-WorkingHours,1
+friday|Botnet|192.168.10.15|1,True,919.2662301063538,3663.650288105011,main,20.0,oper,Botnet,192.168.10.15,Friday-WorkingHours,1
+friday|Botnet|192.168.10.5|1,True,200.62786889076233,2323.083522796631,main,20.0,oper,Botnet,192.168.10.5,Friday-WorkingHours,1
+friday|Botnet|192.168.10.8|1,True,41.78247094154358,1911.9838881492615,main,20.0,oper,Botnet,192.168.10.8,Friday-WorkingHours,1
+friday|Botnet|192.168.10.9|1,True,25.601558923721313,3809.639039039612,main,20.0,oper,Botnet,192.168.10.9,Friday-WorkingHours,1
+friday|DDoS|192.168.10.50|1,True,29.593043088912964,1540.4201290607452,main,20.0,oper,DDoS,192.168.10.50,Friday-WorkingHours,1
+friday|Portscan|192.168.10.50|1,False,inf,664.2995910644531,main,20.0,oper,Portscan,192.168.10.50,Friday-WorkingHours,1
+friday|Portscan|192.168.10.50|2,False,inf,483.1337888240814,main,20.0,oper,Portscan,192.168.10.50,Friday-WorkingHours,1
+friday|Portscan|192.168.10.50|3,False,inf,614.9215331077576,main,20.0,oper,Portscan,192.168.10.50,Friday-WorkingHours,1
+friday|Portscan|192.168.10.50|4,True,12.39980673789978,1067.4477829933167,main,20.0,oper,Portscan,192.168.10.50,Friday-WorkingHours,1
+friday|Portscan|192.168.10.50|5,False,inf,515.8725140094757,main,20.0,oper,Portscan,192.168.10.50,Friday-WorkingHours,1
+tuesday|FTP-Patator|192.168.10.50|1,True,1026.194725036621,4017.022724866867,main,20.0,wide,FTP-Patator,192.168.10.50,Tuesday-WorkingHours,1
+tuesday|SSH-Patator|192.168.10.50|1,True,2625.1020789146423,4105.053987979889,main,20.0,wide,SSH-Patator,192.168.10.50,Tuesday-WorkingHours,1
+tuesday|SSH-Patator|192.168.10.50|2,False,inf,363.6647961139679,main,20.0,wide,SSH-Patator,192.168.10.50,Tuesday-WorkingHours,1
+wednesday|DoS GoldenEye|192.168.10.50|1,True,144.9690489768982,965.6839649677277,main,20.0,wide,DoS GoldenEye,192.168.10.50,Wednesday-workingHours,1
+wednesday|DoS Hulk|192.168.10.50|1,True,6.089513063430786,1460.2073090076447,main,20.0,wide,DoS Hulk,192.168.10.50,Wednesday-workingHours,1
+wednesday|DoS Slowhttptest|192.168.10.50|1,True,107.78101396560669,1586.4798889160156,main,20.0,wide,DoS Slowhttptest,192.168.10.50,Wednesday-workingHours,1
+wednesday|DoS Slowloris|192.168.10.50|1,True,29.10245990753174,1688.070188999176,main,20.0,wide,DoS Slowloris,192.168.10.50,Wednesday-workingHours,1
+wednesday|Heartbleed|192.168.10.51|1,True,390.0072588920593,1587.6436440944672,main,20.0,wide,Heartbleed,192.168.10.51,Wednesday-workingHours,1
+thursday|Infiltration|192.168.10.25|1,True,414.4821801185608,769.4826591014862,main,20.0,wide,Infiltration,192.168.10.25,Thursday-WorkingHours,1
+thursday|Infiltration|192.168.10.51|1,False,inf,374.0221321582794,main,20.0,wide,Infiltration,192.168.10.51,Thursday-WorkingHours,1
+thursday|Infiltration|192.168.10.8|1,True,113.1042902469635,402.6661009788513,main,20.0,wide,Infiltration,192.168.10.8,Thursday-WorkingHours,1
+thursday|Infiltration|192.168.10.8|2,True,212.30008101463318,1235.2674720287323,main,20.0,wide,Infiltration,192.168.10.8,Thursday-WorkingHours,2
+thursday|Infiltration|192.168.10.8|3,True,55.98652696609497,2863.85000705719,main,20.0,wide,Infiltration,192.168.10.8,Thursday-WorkingHours,12
+thursday|Web Attack - Brute Force|192.168.10.50|1,True,9.139388084411621,2803.961588859558,main,20.0,wide,Web Attack - Brute Force,192.168.10.50,Thursday-WorkingHours,1
+thursday|Web Attack - SQL Injection|192.168.10.50|1,False,inf,789.5873339176178,main,20.0,wide,Web Attack - SQL Injection,192.168.10.50,Thursday-WorkingHours,1
+thursday|Web Attack - XSS|192.168.10.50|1,False,inf,1504.7384898662567,main,20.0,wide,Web Attack - XSS,192.168.10.50,Thursday-WorkingHours,1
+friday|Botnet|192.168.10.14|1,True,45.88341808319092,2594.0853810310364,main,20.0,wide,Botnet,192.168.10.14,Friday-WorkingHours,1
+friday|Botnet|192.168.10.15|1,True,77.36473727226257,3663.650288105011,main,20.0,wide,Botnet,192.168.10.15,Friday-WorkingHours,1
+friday|Botnet|192.168.10.5|1,True,25.716092824935913,2323.083522796631,main,20.0,wide,Botnet,192.168.10.5,Friday-WorkingHours,1
+friday|Botnet|192.168.10.8|1,True,41.78247094154358,1911.9838881492615,main,20.0,wide,Botnet,192.168.10.8,Friday-WorkingHours,1
+friday|Botnet|192.168.10.9|1,True,25.601558923721313,3809.639039039612,main,20.0,wide,Botnet,192.168.10.9,Friday-WorkingHours,1
+friday|DDoS|192.168.10.50|1,True,29.593043088912964,1540.4201290607452,main,20.0,wide,DDoS,192.168.10.50,Friday-WorkingHours,1
+friday|Portscan|192.168.10.50|1,False,inf,664.2995910644531,main,20.0,wide,Portscan,192.168.10.50,Friday-WorkingHours,1
+friday|Portscan|192.168.10.50|2,False,inf,483.1337888240814,main,20.0,wide,Portscan,192.168.10.50,Friday-WorkingHours,1
+friday|Portscan|192.168.10.50|3,False,inf,614.9215331077576,main,20.0,wide,Portscan,192.168.10.50,Friday-WorkingHours,1
+friday|Portscan|192.168.10.50|4,True,12.39980673789978,1067.4477829933167,main,20.0,wide,Portscan,192.168.10.50,Friday-WorkingHours,1
+friday|Portscan|192.168.10.50|5,False,inf,515.8725140094757,main,20.0,wide,Portscan,192.168.10.50,Friday-WorkingHours,1

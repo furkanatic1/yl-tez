@@ -1,5 +1,6 @@
 {
  "run_id": "cic2017_f17_nfstream_W300_if_s23_main",
+ "definition": "K73",
  "per100": 5.0,
  "n_hosts": 15,
  "scale": 0.15,

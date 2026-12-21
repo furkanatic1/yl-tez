@@ -11,52 +11,54 @@
  "n_hosts": 1114,
  "n_episodes": 10,
  "fa": {
-  "events": 30,
-  "true": 0,
+  "events": 136,
+  "true": 94,
   "ignore": 0,
-  "false": 30,
-  "fa_per_hour": 10.05586592178771,
-  "warm_share": 0.36666666666666664,
-  "fa_per_hour_nowarm": 6.368715083798882,
+  "false": 42,
+  "fa_per_hour": 14.078212290502792,
+  "warm_share": 0.2619047619047619,
+  "fa_per_hour_nowarm": 10.391061452513966,
   "collateral_share": 0.0,
-  "hosts_with_false": 18,
-  "top5_host_share": 0.5666666666666667,
+  "hosts_with_false": 19,
+  "top5_host_share": 0.6666666666666666,
   "by_day": {
-   "s09": 10.11
+   "s09": 14.16
   },
   "exceed_val": 0.0002948547840188707,
-  "exceed_test_benign": 0.0006011211608628185,
-  "exceed_ratio": 2.038702417066249
+  "exceed_test_benign": 0.0010065284553982079,
+  "exceed_ratio": 3.413641256483022
  },
  "cal": {
-  "det_rate": 0.0,
-  "rmst60_min": 60.0
+  "det_rate": 0.4,
+  "rmst60_min": 43.54333333333333,
+  "det_in_subject_warmup_share": 0.5,
+  "episodes_starting_in_warmup_share": 1.0
  },
  "perm_cal": {
   "n_hosts": 1114,
-  "obs_det": 0.0,
-  "perm_det_mean": 0.0107,
+  "obs_det": 0.4,
+  "perm_det_mean": 0.0149,
   "perm_det_p95": 0.1,
-  "p_det": 1.0,
-  "obs_rmst60_min": 60.0,
-  "perm_rmst60_mean_min": 59.93510666666668,
-  "p_rmst": 1.0
+  "p_det": 0.000999000999000999,
+  "obs_rmst60_min": 43.54333333333333,
+  "perm_rmst60_mean_min": 59.81305833333333,
+  "p_rmst": 0.000999000999000999
  },
  "oracle": {
-  "threshold": 34.116477292504754,
+  "threshold": 32.41266834681507,
   "exact": true,
   "fa_per_hour": 4.692737430167598,
-  "det_rate": 0.0,
-  "rmst60_min": 60.0
+  "det_rate": 0.4,
+  "rmst60_min": 44.443333333333335
  },
  "perm_oracle": {
   "n_hosts": 1114,
-  "obs_det": 0.0,
-  "perm_det_mean": 0.0068000000000000005,
+  "obs_det": 0.4,
+  "perm_det_mean": 0.005600000000000001,
   "perm_det_p95": 0.1,
-  "p_det": 1.0,
-  "obs_rmst60_min": 60.0,
-  "perm_rmst60_mean_min": 60.0,
-  "p_rmst": 1.0
+  "p_det": 0.000999000999000999,
+  "obs_rmst60_min": 44.443333333333335,
+  "perm_rmst60_mean_min": 59.891254999999994,
+  "p_rmst": 0.000999000999000999
  }
 }

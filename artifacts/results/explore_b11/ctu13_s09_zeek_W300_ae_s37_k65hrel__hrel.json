@@ -11,54 +11,54 @@
  "n_hosts": 1114,
  "n_episodes": 10,
  "fa": {
-  "events": 115,
-  "true": 109,
+  "events": 304,
+  "true": 244,
   "ignore": 0,
-  "false": 6,
-  "fa_per_hour": 2.011173184357542,
-  "warm_share": 0.0,
-  "fa_per_hour_nowarm": 2.011173184357542,
+  "false": 60,
+  "fa_per_hour": 20.11173184357542,
+  "warm_share": 0.18333333333333332,
+  "fa_per_hour_nowarm": 16.424581005586592,
   "collateral_share": 0.0,
-  "hosts_with_false": 3,
-  "top5_host_share": 1.0,
+  "hosts_with_false": 34,
+  "top5_host_share": 0.5166666666666667,
   "by_day": {
-   "s09": 2.02
+   "s09": 20.22
   },
-  "exceed_val": 0.00025799793601651185,
-  "exceed_test_benign": 9.785693316371466e-05,
-  "exceed_ratio": 0.37929347294255805
+  "exceed_val": 7.371369600471768e-05,
+  "exceed_test_benign": 0.0011952525407853717,
+  "exceed_ratio": 16.214795968294354
  },
  "cal": {
   "det_rate": 1.0,
-  "rmst60_min": 49.69166666666667,
-  "det_in_subject_warmup_share": 0.1,
+  "rmst60_min": 11.661666666666667,
+  "det_in_subject_warmup_share": 0.9,
   "episodes_starting_in_warmup_share": 1.0
  },
  "perm_cal": {
   "n_hosts": 1114,
   "obs_det": 1.0,
-  "perm_det_mean": 0.010100000000000001,
+  "perm_det_mean": 0.032,
   "perm_det_p95": 0.1,
   "p_det": 0.000999000999000999,
-  "obs_rmst60_min": 49.69166666666667,
-  "perm_rmst60_mean_min": 59.862370000000006,
+  "obs_rmst60_min": 11.661666666666667,
+  "perm_rmst60_mean_min": 59.504978333333334,
   "p_rmst": 0.000999000999000999
  },
  "oracle": {
-  "threshold": 65.20255420645013,
+  "threshold": 78.50023818230008,
   "exact": true,
   "fa_per_hour": 4.692737430167598,
   "det_rate": 1.0,
-  "rmst60_min": 24.461666666666666
+  "rmst60_min": 29.295
  },
  "perm_oracle": {
   "n_hosts": 1114,
   "obs_det": 1.0,
-  "perm_det_mean": 0.014600000000000002,
+  "perm_det_mean": 0.014,
   "perm_det_p95": 0.1,
   "p_det": 0.000999000999000999,
-  "obs_rmst60_min": 24.461666666666666,
-  "perm_rmst60_mean_min": 59.64306333333333,
+  "obs_rmst60_min": 29.295,
+  "perm_rmst60_mean_min": 59.693333333333335,
   "p_rmst": 0.000999000999000999
  }
 }

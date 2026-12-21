@@ -1,5 +1,6 @@
 {
  "run_id": "cic2018_fold2_nfstream_W300_ae_s37_main",
+ "definition": "K73",
  "per100": 5.0,
  "n_hosts": 450,
  "scale": 4.5,

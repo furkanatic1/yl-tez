@@ -186,7 +186,9 @@ def nodelay_times(sc, cfg):
 def evaluate(run_dir, arms, n_chance=200, thr_file=None, out="eval", delta=900, nodelay=False):
     cfg = json.loads((run_dir / "config.json").read_text())
     rep = json.loads((run_dir / "report.json").read_text())
-    if thr_file:  # K55: düzeltilmiş doğrulama süresiyle yeniden kalibre edilmiş eşikler (recalibrate.py)
+    if thr_file is None and (run_dir / "recal.json").exists():
+        thr_file = "recal.json"  # K72: yeniden kalibre edilmiş eşik varsa varsayılan odur
+    if thr_file:  # K55/K72: düzeltilmiş doğrulama süresiyle yeniden kalibre edilmiş eşikler (recalibrate.py)
         rep["thresholds"] = json.loads((run_dir / thr_file).read_text())["thresholds"]
     sc = pd.read_parquet(run_dir / "scores_test.parquet").reset_index(drop=True)
     if nodelay:
@@ -267,7 +269,7 @@ def main():
     ap.add_argument("--n-chance", type=int, default=200)
     ap.add_argument("--summary", default="summary.csv", help="özet dosya adı (paralel süreçler farklı ad kullanmalı)")
     ap.add_argument("--skip-done", action="store_true", help="eval/<run_id>.json varsa yeniden hesaplama (devam etme)")
-    ap.add_argument("--thr-file", default=None, help="koşu dizinindeki eşik dosyası (ör. recal.json); yoksa report.json")
+    ap.add_argument("--thr-file", default=None, help="koşu dizinindeki eşik dosyası; verilmezse recal.json (varsa), yoksa report.json")
     ap.add_argument("--out", default="eval", help="çıktı dizini (/data/results/<out>)")
     ap.add_argument("--delta", type=int, default=900, help="epizod boşluğu Δ (duyarlılık 5: 300 / 1800)")
     ap.add_argument("--nodelay", action="store_true", help="dışa verme gecikmesi kapalı (yalnız akış koşuları)")

@@ -1,0 +1,27 @@
+{
+ "run_id": "cic2018_fold2_zeek_flow_ae_s37_dport",
+ "definition": "K73",
+ "support": {
+  "n_blocks": 11,
+  "n_dropped_blocks": 2,
+  "n_dropped_rows": 12340
+ },
+ "val_hours": 4.5,
+ "val_hours_old": 5.5,
+ "thresholds": {
+  "1.0": 1.411978841244477,
+  "5.0": 1.269357444029346,
+  "20.0": 0.752511144853902
+ },
+ "thresholds_old": {
+  "1.0": 1.3735839130837415,
+  "5.0": 1.2160758981706579,
+  "20.0": 0.7341132178860512
+ },
+ "val_events_per_hour": {
+  "1.0": 0.8888888888888888,
+  "5.0": 4.888888888888889,
+  "20.0": 20.0
+ },
+ "old_thr5_true_val_rate": 6.0
+}

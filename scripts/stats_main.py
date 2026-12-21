@@ -227,7 +227,7 @@ def main():
     if V is not None:
       V.groupby(["variant", "sensor", "context", "det"])["ttd"].agg(
         det_rate=lambda x: float(np.isfinite(x).mean()), rmst60_min=lambda x: rmst(x.to_numpy(float), TAU60) / 60
-      ).reset_index().to_csv(od / "variants.csv", index=False)
+      ).reset_index().to_csv(od / f"variants{a.suffix}.csv", index=False)
     # ×4 bütçe (tohum 11): aynı yapılandırma, ana kol tohum 11 ile
     try:
         if not main_analysis:
@@ -240,7 +240,7 @@ def main():
             n_ep=len(g), det_ep50=float(np.isfinite(g["ttd_ep50"]).mean()), det_ep200=float(np.isfinite(g["ttd_ep200"]).mean()),
             rmst60_ep50=rmst(g["ttd_ep50"].to_numpy(float), TAU60) / 60, rmst60_ep200=rmst(g["ttd_ep200"].to_numpy(float), TAU60) / 60)),
             include_groups=False).reset_index()
-        SE.to_csv(od / "sens_epochs.csv", index=False)
+        SE.to_csv(od / f"sens_epochs{a.suffix}.csv", index=False)
     except (ValueError, FileNotFoundError, KeyError) as e:
         SE = None
         print(f"×4 bütçe karşılaştırması yapılamadı: {e!r}")

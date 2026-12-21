@@ -1,0 +1,27 @@
+{
+ "run_id": "cic2018_fold2_g120_nfstream_flow_if_s11_guard",
+ "definition": "K73",
+ "support": {
+  "n_blocks": 11,
+  "n_dropped_blocks": 2,
+  "n_dropped_rows": 12083
+ },
+ "val_hours": 4.5,
+ "val_hours_old": 5.5,
+ "thresholds": {
+  "1.0": 0.6413818665377381,
+  "5.0": 0.6390021642120621,
+  "20.0": 0.6381351483986271
+ },
+ "thresholds_old": {
+  "1.0": 0.6413818665066376,
+  "5.0": 0.639002164145333,
+  "20.0": 0.6381351481614793
+ },
+ "val_events_per_hour": {
+  "1.0": 0.8888888888888888,
+  "5.0": 4.888888888888889,
+  "20.0": 20.0
+ },
+ "old_thr5_true_val_rate": 6.0
+}

@@ -45,3 +45,11 @@ def test_post_jobs_need_selected_stages():
     ev3 = next(j for j in post if j["id"] == "post_eval3")
     assert ev3["after"] == {"main"}
     assert "recalibrate.py" in ev3["cmd"][-1].split(";")[0] or "recalibrate.py" in " ".join(ev3["cmd"])
+
+
+def test_order_jobs_skips_post_of_unselected_stages(capsys):
+    jobs = rm.order_jobs(["main", "post"], rm.jobs_for)
+    ids = {j["id"] for j in jobs}
+    assert {"post_eval3", "post_h100", "post_verify"} <= ids
+    assert not ids & {"post_lodo", "post_xcal", "post_abl", "post_L"}
+    assert "atlandı" in capsys.readouterr().out

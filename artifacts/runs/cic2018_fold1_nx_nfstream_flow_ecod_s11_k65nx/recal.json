@@ -1,0 +1,27 @@
+{
+ "run_id": "cic2018_fold1_nx_nfstream_flow_ecod_s11_k65nx",
+ "definition": "K73",
+ "support": {
+  "n_blocks": 6,
+  "n_dropped_blocks": 1,
+  "n_dropped_rows": 169973
+ },
+ "val_hours": 2.5,
+ "val_hours_old": 3.0,
+ "thresholds": {
+  "1.0": 207.76314386104812,
+  "5.0": 190.79184281356456,
+  "20.0": 180.5593368694658
+ },
+ "thresholds_old": {
+  "1.0": 209.8581384451721,
+  "5.0": 194.78744057181848,
+  "20.0": 184.14728418543908
+ },
+ "val_events_per_hour": {
+  "1.0": 0.8,
+  "5.0": 4.8,
+  "20.0": 20.0
+ },
+ "old_thr5_true_val_rate": 2.4
+}

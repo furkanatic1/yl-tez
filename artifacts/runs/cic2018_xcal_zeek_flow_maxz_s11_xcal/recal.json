@@ -1,0 +1,27 @@
+{
+ "run_id": "cic2018_xcal_zeek_flow_maxz_s11_xcal",
+ "definition": "K73",
+ "support": {
+  "n_blocks": 6,
+  "n_dropped_blocks": 1,
+  "n_dropped_rows": 6169
+ },
+ "val_hours": 2.5,
+ "val_hours_old": 3.0,
+ "thresholds": {
+  "1.0": 10.000811202525455,
+  "5.0": 10.000744147537324,
+  "20.0": 10.00068044172739
+ },
+ "thresholds_old": {
+  "1.0": 10.000810135229976,
+  "5.0": 10.00073647427225,
+  "20.0": 10.000669772265367
+ },
+ "val_events_per_hour": {
+  "1.0": 0.8,
+  "5.0": 4.8,
+  "20.0": 20.0
+ },
+ "old_thr5_true_val_rate": 5.6
+}

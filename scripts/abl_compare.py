@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Ablasyon karşılaştırması (plan §3; betimsel, Holm yok): beacon (yok / naif ↔ düzeltilmiş) ve pencere uzunluğu
-(W = 60 / 900 ↔ 300). Referans: ana koşular (W=300, beacon düzeltilmiş; /data/results/eval2, K55 eşikleri).
+(W = 60 / 900 ↔ 300). Referans: ana koşular (W=300, beacon düzeltilmiş; /data/results/eval3, K55 eşikleri; pencere koşularında eval2 ile aynı).
 Ablasyon koşuları: /data/results/eval_abl (evaluate_runs.py '*_abl' --out eval_abl; eşikler report.json, K55 sonrası kod).
 Birim epizod; tohum medyanı TTD; eşleştirilmiş RMST₆₀ farkı (ablasyon − referans) + epizod bootstrap %95 GA.
 Ayrıca derin katman (Botnet + Infiltration) ve 2018 Bot tespit oranı (C2 bulgusunun beacon özniteliklerine bağımlılığı).
@@ -51,7 +51,7 @@ def main():
     ap.add_argument("--budget", type=float, default=5.0)
     ap.add_argument("--boot", type=int, default=10000)
     a = ap.parse_args()
-    Er, Fr = load("eval2", "main", a.budget)
+    Er, Fr = load("eval3", "main", a.budget)  # eval2 ile pencere koşularında aynı (K59 yalnız akış FA paydası)
     Ea, Fa = load("eval_abl", "abl", a.budget)
     E = pd.concat([Er, Ea], ignore_index=True)
     F = pd.concat([Fr, Fa])

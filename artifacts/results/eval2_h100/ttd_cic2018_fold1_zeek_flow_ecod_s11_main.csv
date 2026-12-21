@@ -1,7 +1,7 @@
 ep_id,detected,ttd,span,arm,budget,variant,group,subject,day,n_hosts
-Thursday-01-03-2018|Infiltration|172.31.69.13|1,True,16765.26671910286,21050.20583510399,main,1.0,first,Infiltration,172.31.69.13,Thursday-01-03-2018,23
-Thursday-01-03-2018|Infiltration|172.31.69.13|1,True,16765.26671910286,21050.20583510399,main,1.0,oper,Infiltration,172.31.69.13,Thursday-01-03-2018,23
-Thursday-01-03-2018|Infiltration|172.31.69.13|1,True,16765.26671910286,21050.20583510399,main,1.0,wide,Infiltration,172.31.69.13,Thursday-01-03-2018,23
+Thursday-01-03-2018|Infiltration|172.31.69.13|1,False,inf,21050.20583510399,main,1.0,first,Infiltration,172.31.69.13,Thursday-01-03-2018,23
+Thursday-01-03-2018|Infiltration|172.31.69.13|1,False,inf,21050.20583510399,main,1.0,oper,Infiltration,172.31.69.13,Thursday-01-03-2018,23
+Thursday-01-03-2018|Infiltration|172.31.69.13|1,False,inf,21050.20583510399,main,1.0,wide,Infiltration,172.31.69.13,Thursday-01-03-2018,23
 Thursday-01-03-2018|Infiltration|172.31.69.13|1,True,365.1530930995941,21050.20583510399,main,5.0,first,Infiltration,172.31.69.13,Thursday-01-03-2018,23
 Thursday-01-03-2018|Infiltration|172.31.69.13|1,True,365.1530930995941,21050.20583510399,main,5.0,oper,Infiltration,172.31.69.13,Thursday-01-03-2018,23
 Thursday-01-03-2018|Infiltration|172.31.69.13|1,True,365.1530930995941,21050.20583510399,main,5.0,wide,Infiltration,172.31.69.13,Thursday-01-03-2018,23

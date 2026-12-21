@@ -1,0 +1,27 @@
+{
+ "run_id": "cic2017_f17_nfstream_flow_ae_s23_dport",
+ "definition": "K73",
+ "support": {
+  "n_blocks": 4,
+  "n_dropped_blocks": 1,
+  "n_dropped_rows": 358
+ },
+ "val_hours": 1.5,
+ "val_hours_old": 2.0,
+ "thresholds": {
+  "1.0": 0.7010043865994524,
+  "5.0": 0.21224629910118534,
+  "20.0": 0.09527780872266318
+ },
+ "thresholds_old": {
+  "1.0": 0.437396287935244,
+  "5.0": 0.16878448478864247,
+  "20.0": 0.09193667027257142
+ },
+ "val_events_per_hour": {
+  "1.0": 0.0,
+  "5.0": 4.666666666666667,
+  "20.0": 20.0
+ },
+ "old_thr5_true_val_rate": 6.666666666666667
+}

@@ -8,10 +8,11 @@ cd /data/projects/yl-tez || exit 1
 PY=".venv/bin/python -u -I"
 L=/data/results/k65/logs
 mkdir -p "$L"
+FAILED=()
 step() {
   local name=$1; shift
   echo "=== $(date '+%F %T') $name"
-  if "$@" > "$L/$name.log" 2>&1; then echo "OK   $name"; else echo "HATA $name (bkz. $L/$name.log)"; fi
+  if "$@" > "$L/$name.log" 2>&1; then echo "OK   $name"; else echo "HATA $name (bkz. $L/$name.log)"; FAILED+=("$name"); fi
 }
 # A1: kâhin eşikte (testte FA = 5/sa) birincil testlerin eşleştirilmiş sürümü (explore3 ttdx_ tabloları)
 step A1_oracle          $PY scripts/stats_main.py --eval-dir eval3 --ttd-dir explore3 --ttd-prefix ttdx_ --variant oracle --out stats3 --suffix _oracle
@@ -29,4 +30,5 @@ step A9_telemetry       $PY scripts/k65_telemetry.py --out k65
 # A3: alarm sınıf kırılımı (en uzun adım; 174 koşu)
 step A3_alarm_breakdown $PY scripts/k65_alarm_breakdown.py '*_main' --out k65
 echo "=== $(date '+%F %T') BİTTİ"
-grep -l "Traceback" "$L"/*.log 2>/dev/null && echo "UYARI: yukarıdaki loglarda Traceback var" || echo "Traceback yok"
+if ((${#FAILED[@]})); then echo "HATA: ${#FAILED[@]} adım başarısız: ${FAILED[*]}"; exit 1; fi
+echo "Bütün adımlar başarılı"

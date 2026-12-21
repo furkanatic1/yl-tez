@@ -11,41 +11,41 @@
  "n_hosts": 15,
  "n_episodes": 23,
  "fa": {
-  "events": 108,
-  "true": 18,
+  "events": 55,
+  "true": 7,
   "ignore": 0,
-  "false": 90,
-  "fa_per_hour": 2.7466937945066126,
-  "warm_share": 0.35555555555555557,
-  "fa_per_hour_nowarm": 1.770091556459817,
-  "collateral_share": 0.8777777777777778,
-  "hosts_with_false": 12,
-  "top5_host_share": 0.7666666666666667,
+  "false": 48,
+  "fa_per_hour": 1.4649033570701933,
+  "warm_share": 0.3958333333333333,
+  "fa_per_hour_nowarm": 0.8850457782299085,
+  "collateral_share": 0.8541666666666666,
+  "hosts_with_false": 7,
+  "top5_host_share": 0.9583333333333334,
   "by_day": {
-   "Wednesday-workingHours": 4.02,
-   "Tuesday-WorkingHours": 3.45,
-   "Friday-WorkingHours": 1.99,
-   "Thursday-WorkingHours": 1.48
+   "Tuesday-WorkingHours": 1.97,
+   "Wednesday-workingHours": 1.77,
+   "Friday-WorkingHours": 1.24,
+   "Thursday-WorkingHours": 0.87
   },
-  "exceed_val": 0.0004015741707493374,
-  "exceed_test_benign": 0.0003366982034616558,
-  "exceed_ratio": 0.8384458662602153
+  "exceed_val": 0.00032125933659946993,
+  "exceed_test_benign": 0.000241662420226511,
+  "exceed_ratio": 0.7522346985600721
  },
  "cal": {
-  "det_rate": 0.43478260869565216,
-  "rmst60_min": 39.21554035190223,
-  "det_in_subject_warmup_share": 0.1,
+  "det_rate": 0.17391304347826086,
+  "rmst60_min": 53.483452636953714,
+  "det_in_subject_warmup_share": 0.0,
   "episodes_starting_in_warmup_share": 0.13043478260869565
  },
  "perm_cal": {
   "n_hosts": 15,
-  "obs_det": 0.43478260869565216,
-  "perm_det_mean": 0.1424782608695652,
-  "perm_det_p95": 0.30434782608695654,
-  "p_det": 0.004995004995004995,
-  "obs_rmst60_min": 39.21554035190223,
-  "perm_rmst60_mean_min": 53.3243325443755,
-  "p_rmst": 0.004995004995004995
+  "obs_det": 0.17391304347826086,
+  "perm_det_mean": 0.08182608695652172,
+  "perm_det_p95": 0.17391304347826086,
+  "p_det": 0.07992007992007992,
+  "obs_rmst60_min": 53.483452636953714,
+  "perm_rmst60_mean_min": 56.04201045303294,
+  "p_rmst": 0.14685314685314685
  },
  "oracle": {
   "threshold": 0.6292751234926254,

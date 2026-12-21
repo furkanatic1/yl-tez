@@ -1,0 +1,27 @@
+{
+ "run_id": "cic2018_fold1_zeek_flow_ae_s11_xaif",
+ "definition": "K73",
+ "support": {
+  "n_blocks": 6,
+  "n_dropped_blocks": 1,
+  "n_dropped_rows": 6169
+ },
+ "val_hours": 2.5,
+ "val_hours_old": 3.0,
+ "thresholds": {
+  "1.0": 1.09754443227946,
+  "5.0": 0.9390600929643249,
+  "20.0": 0.842322529400478
+ },
+ "thresholds_old": {
+  "1.0": 1.09754443227946,
+  "5.0": 0.9259726414541004,
+  "20.0": 0.8311491015310043
+ },
+ "val_events_per_hour": {
+  "1.0": 0.8,
+  "5.0": 4.8,
+  "20.0": 20.0
+ },
+ "old_thr5_true_val_rate": 5.6
+}

@@ -1,0 +1,27 @@
+{
+ "run_id": "cic2018_xcal_nfstream_flow_ae_s41_xcal",
+ "definition": "K73",
+ "support": {
+  "n_blocks": 6,
+  "n_dropped_blocks": 1,
+  "n_dropped_rows": 6095
+ },
+ "val_hours": 2.5,
+ "val_hours_old": 3.0,
+ "thresholds": {
+  "1.0": 1.1802954679068538,
+  "5.0": 0.6458900573203092,
+  "20.0": 0.43951794602183364
+ },
+ "thresholds_old": {
+  "1.0": 1.1448392876014288,
+  "5.0": 0.6320684564665705,
+  "20.0": 0.40642839689732163
+ },
+ "val_events_per_hour": {
+  "1.0": 0.8,
+  "5.0": 4.8,
+  "20.0": 20.0
+ },
+ "old_thr5_true_val_rate": 6.0
+}

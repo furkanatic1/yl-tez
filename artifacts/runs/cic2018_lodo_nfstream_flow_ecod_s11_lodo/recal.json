@@ -1,0 +1,27 @@
+{
+ "run_id": "cic2018_lodo_nfstream_flow_ecod_s11_lodo",
+ "definition": "K73",
+ "support": {
+  "n_blocks": 10,
+  "n_dropped_blocks": 2,
+  "n_dropped_rows": 11868
+ },
+ "val_hours": 4.0,
+ "val_hours_old": 5.0,
+ "thresholds": {
+  "1.0": 205.84251209611406,
+  "5.0": 188.74742016529964,
+  "20.0": 182.15832356745682
+ },
+ "thresholds_old": {
+  "1.0": 198.84956687947658,
+  "5.0": 187.878076406036,
+  "20.0": 180.33324591239028
+ },
+ "val_events_per_hour": {
+  "1.0": 1.0,
+  "5.0": 5.0,
+  "20.0": 20.0
+ },
+ "old_thr5_true_val_rate": 6.25
+}

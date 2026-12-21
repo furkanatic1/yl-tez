@@ -130,6 +130,24 @@ def same(a, b):
         return bool(np.all((np.isinf(a) & np.isinf(b)) | (np.abs(a - b) < 1e-6)))
 
 
+def ref_support(v, context, W, block=1800.0, gap=3600.0):
+    """K73 için bağımsız referans: gün içinde > gap boşlukla ayrılan bloklar; gözlenen süresi yarım bloktan kısa olanlar
+    (blok ızgarası öncesi kırıntı) hem kayıtlardan hem süreden çıkarılır. yltez.evaluate.validation_support'u kullanmaz."""
+    per = block - (W if context == "window" else 0.0)
+    keep, n = [], 0
+    for _, g in v.groupby("day" if "day" in v.columns else np.zeros(len(v))):
+        g = g.sort_values("t", kind="mergesort")
+        t = g["t"].to_numpy(float)
+        start = 0
+        for i in range(1, len(t) + 1):
+            if i == len(t) or t[i] - t[i - 1] > gap:
+                if t[i - 1] - t[start] >= 0.5 * per:
+                    keep.extend(g.index[start:i])
+                    n += 1
+                start = i
+    return v.loc[sorted(keep)], n * per / 3600.0
+
+
 def check_run(rd, n_eps, n_chance, seed):
     rep = json.loads((rd / "report.json").read_text())
     v = pd.read_parquet(rd / "scores_val.parquet")
@@ -147,15 +165,16 @@ def check_run(rd, n_eps, n_chance, seed):
         rep["thresholds"], rep["val_hours"] = rr["thresholds"], rr["val_hours"]
     thr = {float(b): float(t) for b, t in rep["thresholds"].items()}
     hours = float(rep["val_hours"])
-    # C0 (K55 dersi): kullanılan doğrulama süresi = blok tabanlı süre
-    res["C0_val_hours"] = abs(hours - val_hours(v, cfg["context"], float(cfg.get("W", 300)))) < 1e-6
-    # C1
+    # C0 (K55/K73): kullanılan doğrulama süresi = BAĞIMSIZ referans destekten blok tabanlı süre
+    vs, ref_h = ref_support(v, cfg["context"], float(cfg.get("W", 300)))
+    res["C0_val_hours"] = abs(hours - ref_h) < 1e-6
+    # C1 (K73): eşik, süreyle AYNI destekteki kayıtlar üzerinde saatte B olay veren en küçük skor
     c1 = []
-    scores = np.unique(v["score"].to_numpy())
+    scores = np.unique(vs["score"].to_numpy())
     for B, t in thr.items():
-        eph = events_per_hour(v, t, hours, REFR)
+        eph = events_per_hour(vs, t, hours, REFR)
         lower = scores[scores < t]
-        eph_lo = events_per_hour(v, float(lower.max()), hours, REFR) if len(lower) else math.inf
+        eph_lo = events_per_hour(vs, float(lower.max()), hours, REFR) if len(lower) else math.inf
         c1.append(eph <= B + 1e-9 and eph_lo > B)
     res["C1_calibration"] = all(c1)
     # C2

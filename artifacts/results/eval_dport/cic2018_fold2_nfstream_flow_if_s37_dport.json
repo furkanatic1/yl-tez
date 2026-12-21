@@ -24,11 +24,11 @@
    },
    "budgets": {
     "1.0": {
-     "events": 23,
+     "events": 22,
      "true": 0,
      "ignore": 0,
-     "false": 23,
-     "fa_per_hour": 1.8498659517426272,
+     "false": 22,
+     "fa_per_hour": 1.769436997319035,
      "det_rate": 0.0,
      "rmst_15": 900.0,
      "rmst_60": 3600.0,
@@ -64,11 +64,11 @@
      }
     },
     "5.0": {
-     "events": 72,
+     "events": 65,
      "true": 0,
      "ignore": 0,
-     "false": 72,
-     "fa_per_hour": 5.79088471849866,
+     "false": 65,
+     "fa_per_hour": 5.2278820375335116,
      "det_rate": 0.0,
      "rmst_15": 900.0,
      "rmst_60": 3600.0,
@@ -104,11 +104,11 @@
      }
     },
     "20.0": {
-     "events": 321,
+     "events": 263,
      "true": 0,
      "ignore": 0,
-     "false": 321,
-     "fa_per_hour": 25.81769436997319,
+     "false": 263,
+     "fa_per_hour": 21.152815013404826,
      "det_rate": 0.0,
      "rmst_15": 900.0,
      "rmst_60": 3600.0,

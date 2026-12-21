@@ -8,33 +8,33 @@
  "presence_cols": [],
  "val_hours": 0.4166666666666667,
  "thresholds": {
-  "1.0": 0.7371297376375283,
-  "5.0": 0.7326547891175716,
-  "20.0": 0.7147199338173295
+  "1.0": 0.7442382642623263,
+  "5.0": 0.74145712111655,
+  "20.0": 0.7257334111165905
  },
  "val_events_per_hour": {
   "1.0": 0.0,
   "5.0": 4.8,
   "20.0": 19.2
  },
- "t_load_s": 1.8,
- "t_fit_s": 1.4,
+ "t_load_s": 1.7,
+ "t_fit_s": 1.5,
  "t_score_val_s": 0.4,
- "score_val_per_s": 61918,
- "peak_rss_mb": 622,
+ "score_val_per_s": 64917,
+ "peak_rss_mb": 630,
  "epochs_run": null,
  "max_epochs": null,
  "patience": null,
  "mkl_instructions": "SSE4_2",
  "torch_version": null,
  "val_loss_history": null,
- "tie_eps": 3.8762877599369564e-10,
+ "tie_eps": 3.8985321312697576e-10,
  "val_score_q": {
-  "p50": 0.34950096183053975,
-  "p99": 0.6316142322385163,
-  "p999": 0.7244986269812662
+  "p50": 0.35438505132249193,
+  "p99": 0.6384233235633641,
+  "p999": 0.7325494107856254
  },
  "test_n": 144472,
- "t_test_s": 5.8,
- "peak_rss_mb_total": 853
+ "t_test_s": 5.2,
+ "peak_rss_mb_total": 877
 }

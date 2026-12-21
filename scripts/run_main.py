@@ -92,10 +92,10 @@ def ext_jobs(stage):
     J = []
     seeds_of = lambda det: SEEDS if det in ("if", "ae", "lstm") else (11,)  # noqa: E731
     if stage == "prep":
-        J.append(cjob("prep_splits", [py("make_splits.py", "cic2018", "--folds", "lodo,xcal"),
-                                      py("make_splits.py", "cic2018", "--folds", "fold1,fold2", "--guard", "0", "--suffix", "_g0"),
-                                      py("make_splits.py", "cic2018", "--folds", "fold1,fold2", "--guard", "1800", "--suffix", "_g30"),
-                                      py("make_splits.py", "cic2018", "--folds", "fold1,fold2", "--guard", "7200", "--suffix", "_g120")],
+        J.append(cjob("prep_splits", [py("make_splits.py", "--legacy-grid", "cic2018", "--folds", "lodo,xcal"),
+                                      py("make_splits.py", "--legacy-grid", "cic2018", "--folds", "fold1,fold2", "--guard", "0", "--suffix", "_g0"),
+                                      py("make_splits.py", "--legacy-grid", "cic2018", "--folds", "fold1,fold2", "--guard", "1800", "--suffix", "_g30"),
+                                      py("make_splits.py", "--legacy-grid", "cic2018", "--folds", "fold1,fold2", "--guard", "7200", "--suffix", "_g120")],
                       "prep", est=40))
     elif stage in ("lodo", "xcal"):        # plan §10.9 LODO; §11.7 A4 günler arası kalibrasyon
         for s in SENSORS:
@@ -157,13 +157,20 @@ def ext_jobs(stage):
                                   py("explore_runs.py", "*_main", "--thr-file", "recal.json", "--out", "explore3",
                                      "--summary", "explore_all.csv", "--skip-done"),
                                   py("explore_summary.py", "explore3")], "post", after=("main",), est=600),
-              cjob("post_lodo", [ev("cic2018_lodo_*_lodo", "eval_lodo", "--n-chance", "200")], "post", after=("lodo",), est=60),
+              cjob("post_lodo", [ev("cic2018_lodo_*_lodo", "eval_lodo", "--n-chance", "200"),
+                                 py("compare_ext.py", "--only", "lodo")], "post", after=("lodo",), est=60),
               cjob("post_xcal", [ev("cic2018_xcal_*_xcal", "eval_xcal_val", "--n-chance", "0"),
-                                 ev("cic2018_xcal_*_xcal", "eval_xcal_cal", "--n-chance", "0", "--thr-file", "cal.json")],
-                   "post", after=("xcal",), est=60),
+                                 ev("cic2018_xcal_*_xcal", "eval_xcal_cal", "--n-chance", "0", "--thr-file", "cal.json"),
+                                 py("compare_ext.py", "--only", "xcal")], "post", after=("xcal",), est=60),
               cjob("post_xai", [py("xai_summary.py")], "post", after=("xai",), est=10, heavy=False),
-              cjob("post_dport", [ev("*_flow_*_dport", "eval_dport", "--n-chance", "0")], "post", after=("abl_dport",), est=60),
-              cjob("post_guard", [ev("cic2018_fold*_g*_guard", "eval_guard", "--n-chance", "0")], "post", after=("sens_guard",), est=60),
+              cjob("post_dport", [ev("*_flow_*_dport", "eval_dport", "--n-chance", "0"), py("compare_ext.py", "--only", "dport")],
+                   "post", after=("abl_dport",), est=60),
+              cjob("post_guard", [ev("cic2018_fold*_g*_guard", "eval_guard", "--n-chance", "0"), py("compare_ext.py", "--only", "guard")],
+                   "post", after=("sens_guard",), est=60),
+              # ablasyonlar (beacon, W): eşikler report.json (K55 sonrası kod), referans eval3 (pencere koşularında eval2 ile aynı)
+              cjob("post_abl", [py("evaluate_runs.py", "*_abl", "--out", "eval_abl", "--summary", "summary_abl.csv",
+                                   "--n-chance", "0", "--skip-done"),
+                                py("abl_compare.py")], "post", after=("abl_beacon", "abl_W", "main"), est=120),
               cjob("post_L", [ev("*_W300L[15]0_lstm_*_abl", "eval_L", "--n-chance", "0"),
                               py("compare_ext.py", "--only", "L")], "post", after=("abl_L",), est=30),
               cjob("post_xaif", [py("xai_faith_summary.py")], "post", after=("xai_faith",), est=5, heavy=False)]
@@ -197,6 +204,22 @@ def jobs_for(stage):
                         J.append(dict(id=rid, args=args, heavy=(ds == "cic2018" and ctx == "flow"), stage=stage,
                                       est=est_min(ds, fold, ctx, det, mult), after=set()))
     return J
+
+
+def order_jobs(stages, make):
+    """Aşama sırasıyla iş listesi; her post işi ön koşul aşaması(ları)nın hemen arkasına. Ön koşul aşaması seçilmemiş post
+    işleri listeye alınmaz (seçilmemiş aşama "tamam" sayılmasın) ve ekrana yazılır. run_main ve run_k65 ortak kullanır."""
+    post = make("post") if "post" in stages else []
+    jobs, seen = [], set()
+    for st in [x for x in stages if x != "post"]:
+        jobs += sorted(make(st), key=lambda j: -j["est"])
+        seen.add(st)
+        jobs += [j for j in post if j["after"] <= seen and j not in jobs]
+    skipped = [j for j in post if j not in jobs and not j["after"] <= set(stages)]
+    jobs += [j for j in post if j not in jobs and j not in skipped]
+    if skipped:
+        print("atlandı (ön koşul aşaması seçilmedi): " + ", ".join(f"{j['id']}<-{sorted(j['after'])}" for j in skipped))
+    return jobs
 
 
 def done(rid):
@@ -332,20 +355,8 @@ def main():
     if a.require_enabled and not (OUT / "ENABLED").exists():
         print("ENABLED yok; çıkılıyor.")
         return 0
-    jobs = []
     stages = a.stages.split(",")
-    post = jobs_for("post") if "post" in stages else []
-    seen = set()
-    for st in [x for x in stages if x != "post"]:
-        jobs += sorted(jobs_for(st), key=lambda j: -j["est"])
-        seen.add(st)
-        # değerlendirme işleri bağlı oldukları aşamanın hemen arkasına (sonuçlar kuyruk bitmeden çıksın)
-        ready = [j for j in post if j["after"] <= seen and j not in jobs]
-        jobs += ready
-    skipped = [j for j in post if j not in jobs and not j["after"] <= set(stages)]
-    jobs += [j for j in post if j not in jobs and j not in skipped]
-    if skipped:
-        print("atlandı (ön koşul aşaması seçilmedi): " + ", ".join(f"{j['id']}<-{sorted(j['after'])}" for j in skipped))
+    jobs = order_jobs(stages, jobs_for)
     todo = [j for j in jobs if not done(j["id"])]
     tot = sum(j["est"] for j in todo)
     print(f"iş: {len(jobs)} toplam, {len(jobs) - len(todo)} tamam, {len(todo)} kalan; "

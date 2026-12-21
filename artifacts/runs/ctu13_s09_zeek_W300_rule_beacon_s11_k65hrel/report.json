@@ -8,33 +8,33 @@
  "presence_cols": [],
  "val_hours": 0.4166666666666667,
  "thresholds": {
-  "1.0": 59.01000001510176,
-  "5.0": 58.01000001830009,
-  "20.0": 8.010000048819313
+  "1.0": 55.01000001407809,
+  "5.0": 54.01000001705962,
+  "20.0": 8.009666674176598
  },
  "val_events_per_hour": {
   "1.0": 0.0,
   "5.0": 4.8,
   "20.0": 19.2
  },
- "t_load_s": 1.9,
+ "t_load_s": 1.7,
  "t_fit_s": 0.0,
  "t_score_val_s": 0.0,
- "score_val_per_s": 237083034,
- "peak_rss_mb": 633,
+ "score_val_per_s": 278921216,
+ "peak_rss_mb": 647,
  "epochs_run": null,
  "max_epochs": null,
  "patience": null,
  "mkl_instructions": "SSE4_2",
  "torch_version": null,
  "val_loss_history": null,
- "tie_eps": 5.9010000000000004e-08,
+ "tie_eps": 5.501e-08,
  "val_score_q": {
-  "p50": 3.5422837376230386e-08,
-  "p99": 2.0099483462714267,
-  "p999": 8.010000054367953
+  "p50": 3.066844348912403e-08,
+  "p99": 2.008685006155215,
+  "p999": 8.010000029455362
  },
  "test_n": 144472,
  "t_test_s": 1.0,
- "peak_rss_mb_total": 633
+ "peak_rss_mb_total": 647
 }

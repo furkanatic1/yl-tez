@@ -142,3 +142,30 @@ def test_test_hours_robust_to_outlier_timestamps():
     t = np.arange(100000.0, 100000.0 + 2 * 3600, 5.0)
     sc = pd.DataFrame({"day": "d", "t": np.r_[t, 100000.0 - 86400]})
     assert test_hours(sc) == pytest.approx(2.0 + 1 / 60, abs=0.02)
+
+
+def test_val_hours_ignores_fragment_before_block_grid():
+    """K72: a few records before the block grid start (blk = -1 -> -1 % 5 == 4 -> 'val') must not count as a block."""
+    from yltez.evaluate import val_hours
+    t0 = 36000.0
+    frag = np.arange(t0 - 30, t0, 5.0)                          # 30 s fragment
+    blocks = [np.arange(t0 + k * 9000 + 7200, t0 + k * 9000 + 9000, 5.0) for k in range(3)]  # 3 real 30-min blocks
+    v = pd.DataFrame({"day": "d", "t": np.concatenate([frag] + blocks)})
+    assert val_hours(v, "flow") == pytest.approx(1.5)
+    assert val_hours(v, "flow", min_span=None) == pytest.approx(2.0)   # legacy K55 behaviour
+
+
+def test_validation_support_excludes_fragment_records_from_calibration():
+    """K73: fragment records are removed from BOTH the duration and the calibration set, so a high score in the
+    fragment cannot consume the alarm budget."""
+    from yltez.evaluate import validation_support
+    t0 = 36000.0
+    frag = pd.DataFrame({"day": "d", "t": np.arange(t0 - 30, t0, 5.0), "score": 100.0, "h1": "x", "h2": None, "cls": "benign"})
+    blk = pd.DataFrame({"day": "d", "t": np.arange(t0 + 7200, t0 + 9000, 5.0), "score": 0.0, "h1": "y", "h2": None, "cls": "benign"})
+    blk.loc[blk.index[[10, 200]], "score"] = [5.0, 4.0]
+    v = pd.concat([frag, blk], ignore_index=True)
+    vc, hours, diag = validation_support(v, "flow")
+    assert hours == pytest.approx(0.5) and diag["n_dropped_blocks"] == 1 and diag["n_dropped_rows"] == len(frag)
+    assert (vc["score"] < 100).all()
+    th = calibrate_threshold(vc, budget=4.0, hours=hours)           # 2 events allowed in 0.5 h
+    assert th <= 4.0 + 1e-9                                         # both block alarms fit; the fragment is not spent

@@ -138,7 +138,7 @@ friday|DDoS|192.168.10.50|1,False,inf,1540.4201290607452,main,5.0,wide,DDoS,192.
 friday|Portscan|192.168.10.50|1,False,inf,1591.9812779426575,main,5.0,wide,Portscan,192.168.10.50,Friday-WorkingHours,1
 friday|Portscan|192.168.10.50|2,False,inf,2296.248706102371,main,5.0,wide,Portscan,192.168.10.50,Friday-WorkingHours,1
 tuesday|FTP-Patator|192.168.10.50|1,False,inf,4017.022724866867,main,20.0,first,FTP-Patator,192.168.10.50,Tuesday-WorkingHours,1
-tuesday|SSH-Patator|192.168.10.50|1,True,2848.12038397789,4105.053987979889,main,20.0,first,SSH-Patator,192.168.10.50,Tuesday-WorkingHours,1
+tuesday|SSH-Patator|192.168.10.50|1,False,inf,4105.053987979889,main,20.0,first,SSH-Patator,192.168.10.50,Tuesday-WorkingHours,1
 tuesday|SSH-Patator|192.168.10.50|2,False,inf,363.6647961139679,main,20.0,first,SSH-Patator,192.168.10.50,Tuesday-WorkingHours,1
 wednesday|DoS GoldenEye|192.168.10.50|1,False,inf,965.6839649677277,main,20.0,first,DoS GoldenEye,192.168.10.50,Wednesday-workingHours,1
 wednesday|DoS Hulk|192.168.10.50|1,False,inf,1460.2073090076447,main,20.0,first,DoS Hulk,192.168.10.50,Wednesday-workingHours,1
@@ -161,7 +161,7 @@ friday|DDoS|192.168.10.50|1,False,inf,1540.4201290607452,main,20.0,first,DDoS,19
 friday|Portscan|192.168.10.50|1,False,inf,1591.9812779426575,main,20.0,first,Portscan,192.168.10.50,Friday-WorkingHours,1
 friday|Portscan|192.168.10.50|2,False,inf,2296.248706102371,main,20.0,first,Portscan,192.168.10.50,Friday-WorkingHours,1
 tuesday|FTP-Patator|192.168.10.50|1,False,inf,4017.022724866867,main,20.0,oper,FTP-Patator,192.168.10.50,Tuesday-WorkingHours,1
-tuesday|SSH-Patator|192.168.10.50|1,True,2848.12038397789,4105.053987979889,main,20.0,oper,SSH-Patator,192.168.10.50,Tuesday-WorkingHours,1
+tuesday|SSH-Patator|192.168.10.50|1,False,inf,4105.053987979889,main,20.0,oper,SSH-Patator,192.168.10.50,Tuesday-WorkingHours,1
 tuesday|SSH-Patator|192.168.10.50|2,False,inf,363.6647961139679,main,20.0,oper,SSH-Patator,192.168.10.50,Tuesday-WorkingHours,1
 wednesday|DoS GoldenEye|192.168.10.50|1,False,inf,965.6839649677277,main,20.0,oper,DoS GoldenEye,192.168.10.50,Wednesday-workingHours,1
 wednesday|DoS Hulk|192.168.10.50|1,False,inf,1460.2073090076447,main,20.0,oper,DoS Hulk,192.168.10.50,Wednesday-workingHours,1
@@ -184,7 +184,7 @@ friday|DDoS|192.168.10.50|1,False,inf,1540.4201290607452,main,20.0,oper,DDoS,192
 friday|Portscan|192.168.10.50|1,False,inf,1591.9812779426575,main,20.0,oper,Portscan,192.168.10.50,Friday-WorkingHours,1
 friday|Portscan|192.168.10.50|2,False,inf,2296.248706102371,main,20.0,oper,Portscan,192.168.10.50,Friday-WorkingHours,1
 tuesday|FTP-Patator|192.168.10.50|1,False,inf,4017.022724866867,main,20.0,wide,FTP-Patator,192.168.10.50,Tuesday-WorkingHours,1
-tuesday|SSH-Patator|192.168.10.50|1,True,2848.12038397789,4105.053987979889,main,20.0,wide,SSH-Patator,192.168.10.50,Tuesday-WorkingHours,1
+tuesday|SSH-Patator|192.168.10.50|1,False,inf,4105.053987979889,main,20.0,wide,SSH-Patator,192.168.10.50,Tuesday-WorkingHours,1
 tuesday|SSH-Patator|192.168.10.50|2,False,inf,363.6647961139679,main,20.0,wide,SSH-Patator,192.168.10.50,Tuesday-WorkingHours,1
 wednesday|DoS GoldenEye|192.168.10.50|1,False,inf,965.6839649677277,main,20.0,wide,DoS GoldenEye,192.168.10.50,Wednesday-workingHours,1
 wednesday|DoS Hulk|192.168.10.50|1,False,inf,1460.2073090076447,main,20.0,wide,DoS Hulk,192.168.10.50,Wednesday-workingHours,1

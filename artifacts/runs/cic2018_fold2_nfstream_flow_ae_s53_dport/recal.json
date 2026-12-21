@@ -1,0 +1,27 @@
+{
+ "run_id": "cic2018_fold2_nfstream_flow_ae_s53_dport",
+ "definition": "K73",
+ "support": {
+  "n_blocks": 11,
+  "n_dropped_blocks": 2,
+  "n_dropped_rows": 12153
+ },
+ "val_hours": 4.5,
+ "val_hours_old": 5.5,
+ "thresholds": {
+  "1.0": 0.8789264561418682,
+  "5.0": 0.5886171465850042,
+  "20.0": 0.32535791422318794
+ },
+ "thresholds_old": {
+  "1.0": 0.864214480576682,
+  "5.0": 0.560729028196564,
+  "20.0": 0.28819254087761015
+ },
+ "val_events_per_hour": {
+  "1.0": 0.8888888888888888,
+  "5.0": 4.888888888888889,
+  "20.0": 20.0
+ },
+ "old_thr5_true_val_rate": 6.0
+}

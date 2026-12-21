@@ -24,9 +24,9 @@
   "by_day": {
    "s09": 3.37
   },
-  "exceed_val": 0.00011057054400707652,
-  "exceed_test_benign": 0.0002166832091482253,
-  "exceed_ratio": 1.9596829435365495
+  "exceed_val": 0.00025799793601651185,
+  "exceed_test_benign": 0.0002446423329092866,
+  "exceed_ratio": 0.9482336823563949
  },
  "cal": {
   "det_rate": 0.0,
@@ -39,11 +39,11 @@
   "perm_det_p95": 0.0,
   "p_det": 1.0,
   "obs_rmst60_min": 60.0,
-  "perm_rmst60_mean_min": 59.94015,
+  "perm_rmst60_mean_min": 59.942350000000005,
   "p_rmst": 1.0
  },
  "oracle": {
-  "threshold": 0.7265135310387256,
+  "threshold": 0.7359012876379676,
   "exact": true,
   "fa_per_hour": 4.692737430167598,
   "det_rate": 0.0,
@@ -56,7 +56,7 @@
   "perm_det_p95": 0.0,
   "p_det": 1.0,
   "obs_rmst60_min": 60.0,
-  "perm_rmst60_mean_min": 59.96754833333334,
+  "perm_rmst60_mean_min": 59.97354833333334,
   "p_rmst": 1.0
  }
 }

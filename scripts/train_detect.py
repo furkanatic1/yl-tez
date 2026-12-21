@@ -45,7 +45,7 @@ REPO = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
 from yltez.prep import Prep  # noqa: E402
 from yltez import detectors  # noqa: E402
-from yltez.evaluate import alarm_events, calibrate_threshold, val_hours  # noqa: E402
+from yltez.evaluate import alarm_events, calibrate_threshold, val_hours, validation_support  # noqa: E402
 from yltez.xai_faith import deletion_test  # noqa: E402
 
 NETS = {"cic2017": ipaddress.ip_network("192.168.10.0/24"), "cic2018": ipaddress.ip_network("172.31.64.0/18"),
@@ -134,7 +134,9 @@ def load_day(a, day, root=None):
     else:
         w["split"] = "test"
     bp = froot / f"features/beacon/{d}/{a.sensor}/{day}.parquet"
-    if a.beacon != "none" and bp.exists():
+    if a.beacon != "none" and not bp.is_file():  # Y8: istenen beacon öznitelikleri yoksa sessizce devam etme
+        raise FileNotFoundError(f"beacon öznitelikleri yok: {bp} (--beacon {a.beacon})")
+    if a.beacon != "none":
         b = pd.read_parquet(bp)
         keep = {"ext": [c for c in b.columns if c.startswith("b_ext_")],
                 "naive": ["b_best_score", "b_best_med_iat", "b_best_cv", "b_best_n", "b_n_periodic"],
@@ -336,12 +338,12 @@ def main():
     s_val = s_val + eps * np.random.default_rng(a.seed + 1000).random(len(s_val))
     mv = meta.iloc[va_idx].copy()
     mv["score"] = s_val
-    hours = val_hours(mv, a.context, a.W)  # K55: blok tabanlı süre
+    mv_cal, hours, _sup = validation_support(mv, a.context, a.W)  # K55 + K73: blok tabanlı süre, kayıtlar aynı destekten
     thr, ev_rate = {}, {}
     for B in BUDGETS:
-        th = calibrate_threshold(mv, budget=B, hours=hours, refractory=REFRACTORY)
+        th = calibrate_threshold(mv_cal, budget=B, hours=hours, refractory=REFRACTORY)
         thr[str(B)] = th
-        ev_rate[str(B)] = len(alarm_events(mv, th, REFRACTORY)) / hours
+        ev_rate[str(B)] = len(alarm_events(mv_cal, th, REFRACTORY)) / hours
     mv.drop(columns=[c for c in ("split",) if c in mv]).to_parquet(od / "scores_val.parquet", index=False)
     if a.last_step:  # K65 V23: son pencere skoruyla eşikler doğrulamada yeniden kalibre edilir
         eps_last = tie_eps(s_val_last)

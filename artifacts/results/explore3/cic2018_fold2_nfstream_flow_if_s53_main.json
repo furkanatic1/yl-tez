@@ -24,9 +24,9 @@
   "by_day": {
    "Friday-02-03-2018": 2.7
   },
-  "exceed_val": 1.9475613968730365e-05,
-  "exceed_test_benign": 2.495167098964268e-05,
-  "exceed_ratio": 1.2811750648634008
+  "exceed_val": 1.4350452398011847e-05,
+  "exceed_test_benign": 2.1217407304117924e-05,
+  "exceed_ratio": 1.478518357167433
  },
  "cal": {
   "det_rate": 0.0,
@@ -39,7 +39,7 @@
   "perm_det_p95": 0.1,
   "p_det": 1.0,
   "obs_rmst60_min": 60.0,
-  "perm_rmst60_mean_min": 59.85448700765331,
+  "perm_rmst60_mean_min": 59.85455519932071,
   "p_rmst": 1.0
  },
  "oracle": {

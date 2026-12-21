@@ -111,13 +111,13 @@
   "C6_classes": true,
   "C7_rmst": true,
   "C8_chance": {
-   "observed": 0.06,
-   "chance_mean": 0.057766666666666654,
-   "tol": 0.08484523680320835,
+   "observed": 0.05333333333333334,
+   "chance_mean": 0.053899999999999997,
+   "tol": 0.08189162495760506,
    "ok": true
   },
   "n_val": 74706,
-  "det_rate_B5_random_episodes": 0.06
+  "det_rate_B5_random_episodes": 0.05333333333333334
  },
  "cic2017_f17_nfstream_flow_ecod_s11_main": {
   "ok": true,
@@ -131,13 +131,13 @@
   "C6_classes": true,
   "C7_rmst": true,
   "C8_chance": {
-   "observed": 0.07333333333333333,
-   "chance_mean": 0.05786666666666667,
-   "tol": 0.09020212866914505,
+   "observed": 0.05,
+   "chance_mean": 0.04223333333333334,
+   "tol": 0.08033222956847166,
    "ok": true
   },
   "n_val": 74706,
-  "det_rate_B5_random_episodes": 0.07333333333333333
+  "det_rate_B5_random_episodes": 0.05
  },
  "cic2017_f17_nfstream_flow_if_s11_main": {
   "ok": true,
@@ -151,13 +151,13 @@
   "C6_classes": true,
   "C7_rmst": true,
   "C8_chance": {
-   "observed": 0.04666666666666667,
-   "chance_mean": 0.04446666666666666,
-   "tol": 0.07871078669802758,
+   "observed": 0.03333333333333333,
+   "chance_mean": 0.02943333333333333,
+   "tol": 0.07145501801372806,
    "ok": true
   },
   "n_val": 74706,
-  "det_rate_B5_random_episodes": 0.04666666666666667
+  "det_rate_B5_random_episodes": 0.03333333333333333
  },
  "cic2017_f17_nfstream_flow_maxz_s11_main": {
   "ok": true,
@@ -171,13 +171,13 @@
   "C6_classes": true,
   "C7_rmst": true,
   "C8_chance": {
-   "observed": 0.03333333333333333,
-   "chance_mean": 0.03643333333333334,
-   "tol": 0.07145501801372806,
+   "observed": 0.02,
+   "chance_mean": 0.02873333333333333,
+   "tol": 0.06233161507461904,
    "ok": true
   },
   "n_val": 74706,
-  "det_rate_B5_random_episodes": 0.03333333333333333
+  "det_rate_B5_random_episodes": 0.02
  },
  "cic2017_f17_zeek_W300L30_lstm_s11_main": {
   "ok": true,
@@ -291,13 +291,13 @@
   "C6_classes": true,
   "C7_rmst": true,
   "C8_chance": {
-   "observed": 0.05,
-   "chance_mean": 0.0539,
-   "tol": 0.08033222956847166,
+   "observed": 0.03333333333333333,
+   "chance_mean": 0.0339,
+   "tol": 0.07145501801372806,
    "ok": true
   },
   "n_val": 77463,
-  "det_rate_B5_random_episodes": 0.05
+  "det_rate_B5_random_episodes": 0.03333333333333333
  },
  "cic2017_f17_zeek_flow_ecod_s11_main": {
   "ok": true,
@@ -311,13 +311,13 @@
   "C6_classes": true,
   "C7_rmst": true,
   "C8_chance": {
-   "observed": 0.06666666666666667,
-   "chance_mean": 0.05313333333333334,
-   "tol": 0.08760658398584764,
+   "observed": 0.04666666666666667,
+   "chance_mean": 0.04086666666666666,
+   "tol": 0.07871078669802758,
    "ok": true
   },
   "n_val": 77463,
-  "det_rate_B5_random_episodes": 0.06666666666666667
+  "det_rate_B5_random_episodes": 0.04666666666666667
  },
  "cic2017_f17_zeek_flow_if_s11_main": {
   "ok": true,
@@ -331,13 +331,13 @@
   "C6_classes": true,
   "C7_rmst": true,
   "C8_chance": {
-   "observed": 0.03,
-   "chance_mean": 0.05776666666666666,
-   "tol": 0.06939543120718442,
+   "observed": 0.03333333333333333,
+   "chance_mean": 0.06409999999999999,
+   "tol": 0.07145501801372806,
    "ok": true
   },
   "n_val": 77463,
-  "det_rate_B5_random_episodes": 0.03
+  "det_rate_B5_random_episodes": 0.03333333333333333
  },
  "cic2017_f17_zeek_flow_maxz_s11_main": {
   "ok": true,
@@ -472,7 +472,7 @@
   "C7_rmst": true,
   "C8_chance": {
    "observed": 0.0,
-   "chance_mean": 0.0014999999999999996,
+   "chance_mean": 0.0013333333333333333,
    "tol": 0.053094010767585034,
    "ok": true
   },
@@ -492,7 +492,7 @@
   "C7_rmst": true,
   "C8_chance": {
    "observed": 0.01,
-   "chance_mean": 0.003166666666666667,
+   "chance_mean": 0.003033333333333334,
    "tol": 0.053094010767585034,
    "ok": true
   },
@@ -512,7 +512,7 @@
   "C7_rmst": true,
   "C8_chance": {
    "observed": 0.0,
-   "chance_mean": 0.0012999999999999997,
+   "chance_mean": 0.0011666666666666665,
    "tol": 0.053094010767585034,
    "ok": true
   },
@@ -532,7 +532,7 @@
   "C7_rmst": true,
   "C8_chance": {
    "observed": 0.0,
-   "chance_mean": 0.0007333333333333333,
+   "chance_mean": 0.0006666666666666666,
    "tol": 0.053094010767585034,
    "ok": true
   },
@@ -652,7 +652,7 @@
   "C7_rmst": true,
   "C8_chance": {
    "observed": 0.0033333333333333335,
-   "chance_mean": 0.0011333333333333332,
+   "chance_mean": 0.001,
    "tol": 0.053094010767585034,
    "ok": true
   },
@@ -672,7 +672,7 @@
   "C7_rmst": true,
   "C8_chance": {
    "observed": 0.0,
-   "chance_mean": 0.0009,
+   "chance_mean": 0.0004666666666666666,
    "tol": 0.053094010767585034,
    "ok": true
   },
@@ -692,7 +692,7 @@
   "C7_rmst": true,
   "C8_chance": {
    "observed": 0.0,
-   "chance_mean": 0.0007666666666666666,
+   "chance_mean": 0.0006,
    "tol": 0.053094010767585034,
    "ok": true
   },
@@ -712,7 +712,7 @@
   "C7_rmst": true,
   "C8_chance": {
    "observed": 0.0,
-   "chance_mean": 0.0019666666666666665,
+   "chance_mean": 0.0014666666666666667,
    "tol": 0.053094010767585034,
    "ok": true
   },
@@ -832,7 +832,7 @@
   "C7_rmst": true,
   "C8_chance": {
    "observed": 0.0,
-   "chance_mean": 0.001,
+   "chance_mean": 0.0009,
    "tol": 0.053094010767585034,
    "ok": true
   },
@@ -852,7 +852,7 @@
   "C7_rmst": true,
   "C8_chance": {
    "observed": 0.0,
-   "chance_mean": 0.0005666666666666667,
+   "chance_mean": 0.00023333333333333333,
    "tol": 0.053094010767585034,
    "ok": true
   },
@@ -892,7 +892,7 @@
   "C7_rmst": true,
   "C8_chance": {
    "observed": 0.0,
-   "chance_mean": 0.0005666666666666666,
+   "chance_mean": 0.00046666666666666666,
    "tol": 0.053094010767585034,
    "ok": true
   },
@@ -1012,7 +1012,7 @@
   "C7_rmst": true,
   "C8_chance": {
    "observed": 0.0033333333333333335,
-   "chance_mean": 0.0019666666666666665,
+   "chance_mean": 0.0017000000000000001,
    "tol": 0.053094010767585034,
    "ok": true
   },
@@ -1032,7 +1032,7 @@
   "C7_rmst": true,
   "C8_chance": {
    "observed": 0.006666666666666667,
-   "chance_mean": 0.0011333333333333332,
+   "chance_mean": 0.0007666666666666666,
    "tol": 0.053094010767585034,
    "ok": true
   },
@@ -1052,7 +1052,7 @@
   "C7_rmst": true,
   "C8_chance": {
    "observed": 0.0033333333333333335,
-   "chance_mean": 0.0015999999999999999,
+   "chance_mean": 0.0015333333333333336,
    "tol": 0.053094010767585034,
    "ok": true
   },
@@ -1072,7 +1072,7 @@
   "C7_rmst": true,
   "C8_chance": {
    "observed": 0.006666666666666667,
-   "chance_mean": 0.0019666666666666665,
+   "chance_mean": 0.0016,
    "tol": 0.053094010767585034,
    "ok": true
   },

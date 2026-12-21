@@ -52,6 +52,11 @@ events per hour at a validation-calibrated budget of B alarm events/hour/network
 
 ## Reproducing the main results
 
+The published experiments used the original split rule, in which a few records before the first block of a training day
+fell into validation; reproduce them with `make_splits.py ... --legacy-grid` (recorded as `legacy_grid` in the split
+report). Without the flag these records are excluded (`pre_grid`, K84). Either way they are removed from threshold
+calibration (K73).
+
 ```bash
 uv sync
 .venv/bin/python -I scripts/run_main.py --dry-run   # job list and the post jobs that would be skipped
@@ -97,6 +102,10 @@ bash scripts/run_ctu13.sh s09 all
 .venv/bin/python -u -I scripts/run_k65.py --stages k65_hrel,k65_hrel_post,k65_hrel_cmp --workers 2
 # LSTM warm-up / common-support check of the LSTM - dense AE comparison (K71)
 .venv/bin/python -u -I scripts/check_common_support.py
+# K72/K73/K72b recomputation of all evaluations after the validation-support and CTU-13 destination fixes
+# (archives K55-era outputs to /data/results_k55; no retraining except CTU-13); it also reproduces the plan section 10
+# sensitivity analyses of the robustness table (stats3/primary_tests_<arm|budget|variant>.csv)
+bash ops/k72_recompute.sh
 # oracle-threshold diagnostic (non-monotone FA count; see deviation log)
 .venv/bin/python -u -I scripts/check_oracle.py 'cic*_main' --explore-dir explore3 --thr-file recal.json
 ```

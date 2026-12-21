@@ -8,41 +8,41 @@
  "presence_cols": [],
  "val_hours": 0.4166666666666667,
  "thresholds": {
-  "1.0": 15.695830590105027,
-  "5.0": 14.79353738889549,
-  "20.0": 10.376011833568946
+  "1.0": 15.21053336822488,
+  "5.0": 13.920832562750656,
+  "20.0": 9.11974311427764
  },
  "val_events_per_hour": {
   "1.0": 0.0,
   "5.0": 4.8,
   "20.0": 19.2
  },
- "t_load_s": 1.8,
- "t_fit_s": 0.2,
+ "t_load_s": 1.6,
+ "t_fit_s": 0.1,
  "t_score_val_s": 0.3,
- "score_val_per_s": 94977,
- "peak_rss_mb": 631,
+ "score_val_per_s": 96936,
+ "peak_rss_mb": 629,
  "epochs_run": null,
  "max_epochs": null,
  "patience": null,
  "mkl_instructions": "SSE4_2",
  "torch_version": null,
  "val_loss_history": null,
- "tie_eps": 2.4294606059211018e-08,
+ "tie_eps": 2.2739920976696342e-08,
  "val_score_q": {
-  "p50": 3.5144656100048604e-08,
-  "p99": 4.934692880069954,
-  "p999": 10.857299504938396
+  "p50": 3.335864879835675e-08,
+  "p99": 4.757212996597464,
+  "p999": 9.365513968668848
  },
  "test_n": 144472,
- "t_test_s": 4.6,
- "peak_rss_mb_total": 1127,
+ "t_test_s": 4.1,
+ "peak_rss_mb_total": 1112,
  "parent_run": "ctu13_s09_zeek_W300_ecod_s11_k65hrel",
  "scoring": "host_relative",
  "host_rel": {
-  "gmed": 6.719817533836095,
-  "gmad": 1.9769421347390528,
-  "delta": 3.0623318963391397,
+  "gmed": 6.234582016609385,
+  "gmad": 1.7515003439515568,
+  "delta": 3.2152435425829298,
   "n_hosts": 1035,
   "n_pooled": 6
  }

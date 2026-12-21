@@ -1,0 +1,27 @@
+{
+ "run_id": "cic2018_lodo_zeek_flow_if_s11_lodo",
+ "definition": "K73",
+ "support": {
+  "n_blocks": 10,
+  "n_dropped_blocks": 2,
+  "n_dropped_rows": 12075
+ },
+ "val_hours": 4.0,
+ "val_hours_old": 5.0,
+ "thresholds": {
+  "1.0": 0.6886357498000744,
+  "5.0": 0.68233445713901,
+  "20.0": 0.6732816381003985
+ },
+ "thresholds_old": {
+  "1.0": 0.6884804600304852,
+  "5.0": 0.681653514644012,
+  "20.0": 0.673281638055295
+ },
+ "val_events_per_hour": {
+  "1.0": 1.0,
+  "5.0": 5.0,
+  "20.0": 20.0
+ },
+ "old_thr5_true_val_rate": 6.25
+}

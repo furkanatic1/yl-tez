@@ -70,8 +70,11 @@ def main():
         rep = json.loads((rd / "report.json").read_text())
         ev_js = ROOT / f"results/{a.eval}/{rd.name}.json"
         ex_js = ROOT / f"results/{a.explore}/{rd.name}.json"
-        E = json.loads(ev_js.read_text()) if ev_js.exists() else {}
-        X = json.loads(ex_js.read_text()) if ex_js.exists() else {}
+        miss = [str(x) for x in (ev_js, ex_js) if not x.exists()]
+        if miss:  # K76: eksik değerlendirmeyle rapor üretilmez
+            raise SystemExit(f"HATA: {rd.name} için değerlendirme dosyası yok: {miss}")
+        E = json.loads(ev_js.read_text())
+        X = json.loads(ex_js.read_text())
         sc = pd.read_parquet(rd / "scores_test.parquet")
         sc = sc[np.isfinite(sc["score"])].reset_index(drop=True)
         thr = float(rep["thresholds"][bk])

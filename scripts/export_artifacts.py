@@ -21,11 +21,11 @@ OUT = FINAL.with_name("artifacts.tmp")  # built here; replaces FINAL only after 
 MAX_BYTES = 5_000_000
 MAX_ROWS = 50_000  # larger Parquet tables (e.g. flow-level labels) are not exported
 TEXT = {".csv", ".json", ".md", ".txt"}
-RUN_FILES = ("config.json", "recal.json", "recal_h100.json", "report.json")
+RUN_FILES = ("config.json", "recal.json", "recal_k55.json", "recal_h100.json", "recal_h100_k55.json", "report.json")
 # outputs the article depends on: (glob relative to the export, minimum number of files); a shortfall aborts the export
 REQUIRED = (("results/eval3/ttd_*_main.csv", 174), ("results/explore3/ttdx_*_main.csv", 174),
             ("results/stats3/primary_tests.csv", 1), ("results/explore3/oracle_check.csv", 1),
-            ("results/stats3/common_support_summary.csv", 1),
+            ("results/stats3/common_support_summary.csv", 1), ("results/threshold_manifest.csv", 1),
             ("runs/*_main/recal.json", 174), ("labels/episodes/*.csv", 1))
 
 skipped, n = [], 0
@@ -82,13 +82,33 @@ for sub in ("labels/episodes", "labels/ctu13", "splits"):
 
 size = sum(f.stat().st_size for f in OUT.rglob("*") if f.is_file())
 missing = [(g, len(list(OUT.glob(g))), k) for g, k in REQUIRED if len(list(OUT.glob(g))) < k]
+# run-ID consistency: every main run with scores must have its threshold file and both TTD tables (no stale extras)
+main_ids = {p.name for p in (res / "runs").glob("*_main") if (p / "scores_test.parquet").exists()}
+for label, ids in (("runs/*_main/recal.json", {p.parent.name for p in OUT.glob("runs/*_main/recal.json")}),
+                   ("results/eval3/ttd_*_main.csv", {p.stem[4:] for p in OUT.glob("results/eval3/ttd_*_main.csv")}),
+                   ("results/explore3/ttdx_*_main.csv", {p.stem[5:] for p in OUT.glob("results/explore3/ttdx_*_main.csv")})):
+    if ids != main_ids:
+        missing.append((f"{label} run-ID set", len(ids & main_ids), len(main_ids)))
+for rel, nrows in (("results/stats3/primary_tests.csv", 15), ("results/stats3/common_support_episodes.csv", 68)):
+    f = OUT / rel
+    if f.exists() and len(pd.read_csv(f)) != nrows:
+        missing.append((f"{rel} rows", len(pd.read_csv(f)), nrows))
+tm = OUT / "results/threshold_manifest.csv"   # K81: eşik sürümü (akış koşuları K73)
+if tm.exists():
+    T = pd.read_csv(tm)
+    flow_main = T[(T["file"] == "recal.json") & (T["context"] == "flow") & T["run_id"].str.endswith("_main")]
+    if len(flow_main) != 72 or (flow_main["definition"] != "K73").any():
+        missing.append(("flow main recal.json with definition K73", int((flow_main["definition"] == "K73").sum()), 72))
+empty = [str(f.relative_to(OUT)) for f in OUT.rglob("*.csv") if f.stat().st_size == 0]
+if empty:
+    missing.append((f"empty CSV files ({empty[:3]})", 0, 1))
 print(f"export: {n} files, {size/1e6:.1f} MB in {OUT}")
 print(f"skipped (> {MAX_BYTES/1e6:.0f} MB or > {MAX_ROWS} rows): {len(skipped)}")
 for s_ in skipped[:50]:
     print("  ", s_)
 if missing:
     for g, have, k in missing:
-        print(f"MISSING {g}: {have} < {k}")
+        print(f"MISSING {g}: {have} vs {k}")
     sys.exit(f"ABORT: required artefacts missing; {FINAL} left unchanged, partial export in {OUT}")
 prev = FINAL.with_name("artifacts.prev")
 if prev.exists():

@@ -11,22 +11,22 @@
  "n_hosts": 455,
  "n_episodes": 1,
  "fa": {
-  "events": 114,
+  "events": 98,
   "true": 0,
   "ignore": 0,
-  "false": 114,
-  "fa_per_hour": 9.94186046511628,
-  "warm_share": 0.14035087719298245,
-  "fa_per_hour_nowarm": 8.546511627906977,
+  "false": 98,
+  "fa_per_hour": 8.546511627906977,
+  "warm_share": 0.1326530612244898,
+  "fa_per_hour_nowarm": 7.412790697674419,
   "collateral_share": 0.0,
-  "hosts_with_false": 43,
-  "top5_host_share": 0.2631578947368421,
+  "hosts_with_false": 37,
+  "top5_host_share": 0.29591836734693877,
   "by_day": {
-   "Thursday-01-03-2018": 9.92
+   "Thursday-01-03-2018": 8.53
   },
-  "exceed_val": 2.2626482034573264e-05,
-  "exceed_test_benign": 2.656630506973655e-05,
-  "exceed_ratio": 1.1741244188620767
+  "exceed_val": 1.9541052666222364e-05,
+  "exceed_test_benign": 2.2380099422384126e-05,
+  "exceed_ratio": 1.145286275240903
  },
  "cal": {
   "det_rate": 0.0,

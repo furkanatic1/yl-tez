@@ -1,0 +1,27 @@
+{
+ "run_id": "cic2018_fold1_nfstream_flow_dsvdd_s11_k65dsvdd",
+ "definition": "K73",
+ "support": {
+  "n_blocks": 6,
+  "n_dropped_blocks": 1,
+  "n_dropped_rows": 6095
+ },
+ "val_hours": 2.5,
+ "val_hours_old": 3.0,
+ "thresholds": {
+  "1.0": 0.003628794109977432,
+  "5.0": 0.0004909269112156513,
+  "20.0": 0.00019276402715744266
+ },
+ "thresholds_old": {
+  "1.0": 0.003256593833448519,
+  "5.0": 0.00040986816866174107,
+  "20.0": 0.00015999858721430077
+ },
+ "val_events_per_hour": {
+  "1.0": 0.8,
+  "5.0": 4.8,
+  "20.0": 20.0
+ },
+ "old_thr5_true_val_rate": 6.0
+}

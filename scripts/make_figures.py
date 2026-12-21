@@ -165,12 +165,16 @@ def main():
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 9})
     names = {"1": ("fig1_detection_curves", fig1), "2": ("fig2_c2_permutation", fig2), "3": ("fig3_xcal", fig3),
              "4": ("fig4_beacon_xai", fig4)}
+    missing = []
     for k in a.only.split(","):
         n, f = names[k]
         try:
             save(f(T[a.lang]), n, a.lang)
         except FileNotFoundError as e:
-            print(f"ATLA {n}: {e}")
+            print(f"EKSİK {n}: {e}")
+            missing.append(n)
+    if missing:
+        raise SystemExit(f"HATA: {len(missing)} şekil üretilemedi (girdi yok): {', '.join(missing)}")
 
 
 if __name__ == "__main__":

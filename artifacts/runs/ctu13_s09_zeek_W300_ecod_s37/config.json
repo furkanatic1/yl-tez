@@ -17,6 +17,7 @@
  "common": false,
  "test_variants": "",
  "last_step": false,
+ "host_rel": false,
  "budgets": [
   1.0,
   5.0,

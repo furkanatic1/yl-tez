@@ -1,0 +1,27 @@
+{
+ "run_id": "cic2018_fold2_g0_zeek_flow_ecod_s11_guard",
+ "definition": "K73",
+ "support": {
+  "n_blocks": 11,
+  "n_dropped_blocks": 2,
+  "n_dropped_rows": 12453
+ },
+ "val_hours": 4.5,
+ "val_hours_old": 5.5,
+ "thresholds": {
+  "1.0": 123.69177117392857,
+  "5.0": 113.85652995616277,
+  "20.0": 91.45579521910159
+ },
+ "thresholds_old": {
+  "1.0": 122.34575411129944,
+  "5.0": 112.95054804926524,
+  "20.0": 90.02655319227148
+ },
+ "val_events_per_hour": {
+  "1.0": 0.8888888888888888,
+  "5.0": 4.888888888888889,
+  "20.0": 20.0
+ },
+ "old_thr5_true_val_rate": 6.0
+}

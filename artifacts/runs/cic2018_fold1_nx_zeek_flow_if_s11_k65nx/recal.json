@@ -1,0 +1,27 @@
+{
+ "run_id": "cic2018_fold1_nx_zeek_flow_if_s11_k65nx",
+ "definition": "K73",
+ "support": {
+  "n_blocks": 6,
+  "n_dropped_blocks": 1,
+  "n_dropped_rows": 218300
+ },
+ "val_hours": 2.5,
+ "val_hours_old": 3.0,
+ "thresholds": {
+  "1.0": 0.6862793437957772,
+  "5.0": 0.6807347423202215,
+  "20.0": 0.6703041027744717
+ },
+ "thresholds_old": {
+  "1.0": 0.6862793437441795,
+  "5.0": 0.6794442575072961,
+  "20.0": 0.670304102762784
+ },
+ "val_events_per_hour": {
+  "1.0": 0.8,
+  "5.0": 4.8,
+  "20.0": 19.6
+ },
+ "old_thr5_true_val_rate": 6.0
+}

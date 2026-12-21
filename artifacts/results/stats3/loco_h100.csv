@@ -1,0 +1,241 @@
+family,test,left_out,n_ep,diff_min,full_diff_min,sign_same
+AS1,Zeek − NFStream | akış if,Friday-02-03-2018|Botnet,24,3.213547161055936,2.2683862313336016,True
+AS1,Zeek − NFStream | akış if,Friday-WorkingHours|Botnet,29,3.2854888132248803,2.2683862313336016,True
+AS1,Zeek − NFStream | akış if,Friday-WorkingHours|DDoS,33,2.3371252080406806,2.2683862313336016,True
+AS1,Zeek − NFStream | akış if,Friday-WorkingHours|Portscan,32,2.4101603707919517,2.2683862313336016,True
+AS1,Zeek − NFStream | akış if,Thursday-01-03-2018|Infiltration,33,2.3371252080406806,2.2683862313336016,True
+AS1,Zeek − NFStream | akış if,Thursday-WorkingHours|Infiltration,30,1.0611545488569472,2.2683862313336016,True
+AS1,Zeek − NFStream | akış if,Thursday-WorkingHours|Web Attack - Brute Force,33,2.3371252080406806,2.2683862313336016,True
+AS1,Zeek − NFStream | akış if,Thursday-WorkingHours|Web Attack - SQL Injection,33,2.3371252080406806,2.2683862313336016,True
+AS1,Zeek − NFStream | akış if,Thursday-WorkingHours|Web Attack - XSS,33,2.3371252080406806,2.2683862313336016,True
+AS1,Zeek − NFStream | akış if,Tuesday-WorkingHours|FTP-Patator,33,2.3371252080406806,2.2683862313336016,True
+AS1,Zeek − NFStream | akış if,Tuesday-WorkingHours|SSH-Patator,32,2.4101603707919517,2.2683862313336016,True
+AS1,Zeek − NFStream | akış if,Wednesday-workingHours|DoS GoldenEye,33,2.3371252080406806,2.2683862313336016,True
+AS1,Zeek − NFStream | akış if,Wednesday-workingHours|DoS Hulk,33,2.3371252080406806,2.2683862313336016,True
+AS1,Zeek − NFStream | akış if,Wednesday-workingHours|DoS Slowhttptest,33,2.3371252080406806,2.2683862313336016,True
+AS1,Zeek − NFStream | akış if,Wednesday-workingHours|DoS Slowloris,33,2.3371252080406806,2.2683862313336016,True
+AS1,Zeek − NFStream | akış if,Wednesday-workingHours|Heartbleed,33,0.8223167176198477,2.2683862313336016,True
+AS1,Zeek − NFStream | akış ecod,Friday-02-03-2018|Botnet,24,8.157921184102694,8.54104541680392,True
+AS1,Zeek − NFStream | akış ecod,Friday-WorkingHours|Botnet,29,7.975457108705894,8.54104541680392,True
+AS1,Zeek − NFStream | akış ecod,Friday-WorkingHours|DDoS,33,8.799864974888889,8.54104541680392,True
+AS1,Zeek − NFStream | akış ecod,Friday-WorkingHours|Portscan,32,9.074860755354166,8.54104541680392,True
+AS1,Zeek − NFStream | akış ecod,Thursday-01-03-2018|Infiltration,33,8.779462813728989,8.54104541680392,True
+AS1,Zeek − NFStream | akış ecod,Thursday-WorkingHours|Infiltration,30,7.312842520740298,8.54104541680392,True
+AS1,Zeek − NFStream | akış ecod,Thursday-WorkingHours|Web Attack - Brute Force,33,8.799864974888889,8.54104541680392,True
+AS1,Zeek − NFStream | akış ecod,Thursday-WorkingHours|Web Attack - SQL Injection,33,8.799864974888889,8.54104541680392,True
+AS1,Zeek − NFStream | akış ecod,Thursday-WorkingHours|Web Attack - XSS,33,8.799864974888889,8.54104541680392,True
+AS1,Zeek − NFStream | akış ecod,Tuesday-WorkingHours|FTP-Patator,33,8.799864974888889,8.54104541680392,True
+AS1,Zeek − NFStream | akış ecod,Tuesday-WorkingHours|SSH-Patator,32,9.074860755354166,8.54104541680392,True
+AS1,Zeek − NFStream | akış ecod,Wednesday-workingHours|DoS GoldenEye,33,8.799864974888889,8.54104541680392,True
+AS1,Zeek − NFStream | akış ecod,Wednesday-workingHours|DoS Hulk,33,7.133197952641381,8.54104541680392,True
+AS1,Zeek − NFStream | akış ecod,Wednesday-workingHours|DoS Slowhttptest,33,8.799864974888889,8.54104541680392,True
+AS1,Zeek − NFStream | akış ecod,Wednesday-workingHours|DoS Slowloris,33,8.799864974888889,8.54104541680392,True
+AS1,Zeek − NFStream | akış ecod,Wednesday-workingHours|Heartbleed,33,8.496856829493938,8.54104541680392,True
+AS1,Zeek − NFStream | akış ae,Friday-02-03-2018|Botnet,24,-4.374787342382802,-0.6984849784888474,True
+AS1,Zeek − NFStream | akış ae,Friday-WorkingHours|Botnet,29,0.8175130756422021,-0.6984849784888474,False
+AS1,Zeek − NFStream | akış ae,Friday-WorkingHours|DDoS,33,-0.7196511899582063,-0.6984849784888474,True
+AS1,Zeek − NFStream | akış ae,Friday-WorkingHours|Portscan,32,-0.7421402896444003,-0.6984849784888474,True
+AS1,Zeek − NFStream | akış ae,Thursday-01-03-2018|Infiltration,33,-0.8771489439588606,-0.6984849784888474,True
+AS1,Zeek − NFStream | akış ae,Thursday-WorkingHours|Infiltration,30,-4.1118957167201575,-0.6984849784888474,True
+AS1,Zeek − NFStream | akış ae,Thursday-WorkingHours|Web Attack - Brute Force,33,-0.7196511899582063,-0.6984849784888474,True
+AS1,Zeek − NFStream | akış ae,Thursday-WorkingHours|Web Attack - SQL Injection,33,-0.7196511899582063,-0.6984849784888474,True
+AS1,Zeek − NFStream | akış ae,Thursday-WorkingHours|Web Attack - XSS,33,-0.7196511899582063,-0.6984849784888474,True
+AS1,Zeek − NFStream | akış ae,Tuesday-WorkingHours|FTP-Patator,33,-0.7196511899582063,-0.6984849784888474,True
+AS1,Zeek − NFStream | akış ae,Tuesday-WorkingHours|SSH-Patator,32,-0.7421402896444003,-0.6984849784888474,True
+AS1,Zeek − NFStream | akış ae,Wednesday-workingHours|DoS GoldenEye,33,0.7902306746954869,-0.6984849784888474,False
+AS1,Zeek − NFStream | akış ae,Wednesday-workingHours|DoS Hulk,33,-0.7196511899582063,-0.6984849784888474,True
+AS1,Zeek − NFStream | akış ae,Wednesday-workingHours|DoS Slowhttptest,33,-0.5887450499968095,-0.6984849784888474,True
+AS1,Zeek − NFStream | akış ae,Wednesday-workingHours|DoS Slowloris,33,1.0441169595477557,-0.6984849784888474,False
+AS1,Zeek − NFStream | akış ae,Wednesday-workingHours|Heartbleed,33,0.7953179853131073,-0.6984849784888474,False
+AS1,Zeek − NFStream | pencere if,Friday-02-03-2018|Botnet,24,1.25,-4.768574233382355,False
+AS1,Zeek − NFStream | pencere if,Friday-WorkingHours|Botnet,29,-5.590742204655176,-4.768574233382355,True
+AS1,Zeek − NFStream | pencere if,Friday-WorkingHours|DDoS,33,-4.913076482878791,-4.768574233382355,True
+AS1,Zeek − NFStream | pencere if,Friday-WorkingHours|Portscan,32,-5.066610122968753,-4.768574233382355,True
+AS1,Zeek − NFStream | pencere if,Thursday-01-03-2018|Infiltration,33,-5.8221673919697,-4.768574233382355,True
+AS1,Zeek − NFStream | pencere if,Thursday-WorkingHours|Infiltration,30,-5.40438413116667,-4.768574233382355,True
+AS1,Zeek − NFStream | pencere if,Thursday-WorkingHours|Web Attack - Brute Force,33,-4.913076482878791,-4.768574233382355,True
+AS1,Zeek − NFStream | pencere if,Thursday-WorkingHours|Web Attack - SQL Injection,33,-4.913076482878791,-4.768574233382355,True
+AS1,Zeek − NFStream | pencere if,Thursday-WorkingHours|Web Attack - XSS,33,-4.913076482878791,-4.768574233382355,True
+AS1,Zeek − NFStream | pencere if,Tuesday-WorkingHours|FTP-Patator,33,-4.913076482878791,-4.768574233382355,True
+AS1,Zeek − NFStream | pencere if,Tuesday-WorkingHours|SSH-Patator,32,-5.066610122968753,-4.768574233382355,True
+AS1,Zeek − NFStream | pencere if,Wednesday-workingHours|DoS GoldenEye,33,-4.913076482878791,-4.768574233382355,True
+AS1,Zeek − NFStream | pencere if,Wednesday-workingHours|DoS Hulk,33,-4.913076482878791,-4.768574233382355,True
+AS1,Zeek − NFStream | pencere if,Wednesday-workingHours|DoS Slowhttptest,33,-4.913076482878791,-4.768574233382355,True
+AS1,Zeek − NFStream | pencere if,Wednesday-workingHours|DoS Slowloris,33,-4.913076482878791,-4.768574233382355,True
+AS1,Zeek − NFStream | pencere if,Wednesday-workingHours|Heartbleed,33,-4.913076482878791,-4.768574233382355,True
+AS1,Zeek − NFStream | pencere ecod,Friday-02-03-2018|Botnet,24,2.0161074333720737,-4.453644369630252,False
+AS1,Zeek − NFStream | pencere ecod,Friday-WorkingHours|Botnet,29,-5.22151408853202,-4.453644369630252,True
+AS1,Zeek − NFStream | pencere ecod,Friday-WorkingHours|DDoS,33,-4.588603289922078,-4.453644369630252,True
+AS1,Zeek − NFStream | pencere ecod,Friday-WorkingHours|Portscan,32,-4.731997142732143,-4.453644369630252,True
+AS1,Zeek − NFStream | pencere ecod,Thursday-01-03-2018|Infiltration,33,-4.618906320225109,-4.453644369630252,True
+AS1,Zeek − NFStream | pencere ecod,Thursday-WorkingHours|Infiltration,30,-4.814130285580953,-4.453644369630252,True
+AS1,Zeek − NFStream | pencere ecod,Thursday-WorkingHours|Web Attack - Brute Force,33,-4.588603289922078,-4.453644369630252,True
+AS1,Zeek − NFStream | pencere ecod,Thursday-WorkingHours|Web Attack - SQL Injection,33,-4.588603289922078,-4.453644369630252,True
+AS1,Zeek − NFStream | pencere ecod,Thursday-WorkingHours|Web Attack - XSS,33,-4.588603289922078,-4.453644369630252,True
+AS1,Zeek − NFStream | pencere ecod,Tuesday-WorkingHours|FTP-Patator,33,-4.588603289922078,-4.453644369630252,True
+AS1,Zeek − NFStream | pencere ecod,Tuesday-WorkingHours|SSH-Patator,32,-4.731997142732143,-4.453644369630252,True
+AS1,Zeek − NFStream | pencere ecod,Wednesday-workingHours|DoS GoldenEye,33,-4.588603289922078,-4.453644369630252,True
+AS1,Zeek − NFStream | pencere ecod,Wednesday-workingHours|DoS Hulk,33,-6.236681423283587,-4.453644369630252,True
+AS1,Zeek − NFStream | pencere ecod,Wednesday-workingHours|DoS Slowhttptest,33,-4.588603289922078,-4.453644369630252,True
+AS1,Zeek − NFStream | pencere ecod,Wednesday-workingHours|DoS Slowloris,33,-4.588603289922078,-4.453644369630252,True
+AS1,Zeek − NFStream | pencere ecod,Wednesday-workingHours|Heartbleed,33,-4.588603289922078,-4.453644369630252,True
+AS1,Zeek − NFStream | pencere ae,Friday-02-03-2018|Botnet,24,16.414566102292802,13.145576072206685,True
+AS1,Zeek − NFStream | pencere ae,Friday-WorkingHours|Botnet,29,15.412054705345769,13.145576072206685,True
+AS1,Zeek − NFStream | pencere ae,Friday-WorkingHours|DDoS,33,11.830898106218589,13.145576072206685,True
+AS1,Zeek − NFStream | pencere ae,Friday-WorkingHours|Portscan,32,13.842174576719602,13.145576072206685,True
+AS1,Zeek − NFStream | pencere ae,Thursday-01-03-2018|Infiltration,33,13.362108680455371,13.145576072206685,True
+AS1,Zeek − NFStream | pencere ae,Thursday-WorkingHours|Infiltration,30,13.178067331843907,13.145576072206685,True
+AS1,Zeek − NFStream | pencere ae,Thursday-WorkingHours|Web Attack - Brute Force,33,11.923896273338434,13.145576072206685,True
+AS1,Zeek − NFStream | pencere ae,Thursday-WorkingHours|Web Attack - SQL Injection,33,13.543926862273555,13.145576072206685,True
+AS1,Zeek − NFStream | pencere ae,Thursday-WorkingHours|Web Attack - XSS,33,13.543926862273555,13.145576072206685,True
+AS1,Zeek − NFStream | pencere ae,Tuesday-WorkingHours|FTP-Patator,33,13.543926862273555,13.145576072206685,True
+AS1,Zeek − NFStream | pencere ae,Tuesday-WorkingHours|SSH-Patator,32,13.52912790166835,13.145576072206685,True
+AS1,Zeek − NFStream | pencere ae,Wednesday-workingHours|DoS GoldenEye,33,11.754415875853914,13.145576072206685,True
+AS1,Zeek − NFStream | pencere ae,Wednesday-workingHours|DoS Hulk,33,11.744333577396894,13.145576072206685,True
+AS1,Zeek − NFStream | pencere ae,Wednesday-workingHours|DoS Slowhttptest,33,12.312645645093436,13.145576072206685,True
+AS1,Zeek − NFStream | pencere ae,Wednesday-workingHours|DoS Slowloris,33,13.543926862273555,13.145576072206685,True
+AS1,Zeek − NFStream | pencere ae,Wednesday-workingHours|Heartbleed,33,12.051173927446808,13.145576072206685,True
+AS1,Zeek − NFStream | pencere lstm,Friday-02-03-2018|Botnet,24,-0.041666666666666664,-3.294117647058824,True
+AS1,Zeek − NFStream | pencere lstm,Friday-WorkingHours|Botnet,29,-3.862068965517241,-3.294117647058824,True
+AS1,Zeek − NFStream | pencere lstm,Friday-WorkingHours|DDoS,33,-3.3939393939393936,-3.294117647058824,True
+AS1,Zeek − NFStream | pencere lstm,Friday-WorkingHours|Portscan,32,-3.5,-3.294117647058824,True
+AS1,Zeek − NFStream | pencere lstm,Thursday-01-03-2018|Infiltration,33,-3.3939393939393936,-3.294117647058824,True
+AS1,Zeek − NFStream | pencere lstm,Thursday-WorkingHours|Infiltration,30,-3.7,-3.294117647058824,True
+AS1,Zeek − NFStream | pencere lstm,Thursday-WorkingHours|Web Attack - Brute Force,33,-3.3939393939393936,-3.294117647058824,True
+AS1,Zeek − NFStream | pencere lstm,Thursday-WorkingHours|Web Attack - SQL Injection,33,-3.3939393939393936,-3.294117647058824,True
+AS1,Zeek − NFStream | pencere lstm,Thursday-WorkingHours|Web Attack - XSS,33,-3.3939393939393936,-3.294117647058824,True
+AS1,Zeek − NFStream | pencere lstm,Tuesday-WorkingHours|FTP-Patator,33,-3.3939393939393936,-3.294117647058824,True
+AS1,Zeek − NFStream | pencere lstm,Tuesday-WorkingHours|SSH-Patator,32,-3.5,-3.294117647058824,True
+AS1,Zeek − NFStream | pencere lstm,Wednesday-workingHours|DoS GoldenEye,33,-3.3939393939393936,-3.294117647058824,True
+AS1,Zeek − NFStream | pencere lstm,Wednesday-workingHours|DoS Hulk,33,-3.3939393939393936,-3.294117647058824,True
+AS1,Zeek − NFStream | pencere lstm,Wednesday-workingHours|DoS Slowhttptest,33,-3.3939393939393936,-3.294117647058824,True
+AS1,Zeek − NFStream | pencere lstm,Wednesday-workingHours|DoS Slowloris,33,-3.3939393939393936,-3.294117647058824,True
+AS1,Zeek − NFStream | pencere lstm,Wednesday-workingHours|Heartbleed,33,-3.3939393939393936,-3.294117647058824,True
+AS2,Pencere − akış | zeek if (derin katman),Friday-02-03-2018|Botnet,10,0.7971623953183492,-14.64320911904176,False
+AS2,Pencere − akış | zeek if (derin katman),Friday-WorkingHours|Botnet,15,-20.73454840660095,-14.64320911904176,True
+AS2,Pencere − akış | zeek if (derin katman),Friday-WorkingHours|DDoS,20,-14.64320911904176,-14.64320911904176,True
+AS2,Pencere − akış | zeek if (derin katman),Friday-WorkingHours|Portscan,20,-14.64320911904176,-14.64320911904176,True
+AS2,Pencere − akış | zeek if (derin katman),Thursday-01-03-2018|Infiltration,19,-14.877987506096822,-14.64320911904176,True
+AS2,Pencere − akış | zeek if (derin katman),Thursday-WorkingHours|Infiltration,16,-18.3040113988022,-14.64320911904176,True
+AS2,Pencere − akış | zeek if (derin katman),Thursday-WorkingHours|Web Attack - Brute Force,20,-14.64320911904176,-14.64320911904176,True
+AS2,Pencere − akış | zeek if (derin katman),Thursday-WorkingHours|Web Attack - SQL Injection,20,-14.64320911904176,-14.64320911904176,True
+AS2,Pencere − akış | zeek if (derin katman),Thursday-WorkingHours|Web Attack - XSS,20,-14.64320911904176,-14.64320911904176,True
+AS2,Pencere − akış | zeek if (derin katman),Tuesday-WorkingHours|FTP-Patator,20,-14.64320911904176,-14.64320911904176,True
+AS2,Pencere − akış | zeek if (derin katman),Tuesday-WorkingHours|SSH-Patator,20,-14.64320911904176,-14.64320911904176,True
+AS2,Pencere − akış | zeek if (derin katman),Wednesday-workingHours|DoS GoldenEye,20,-14.64320911904176,-14.64320911904176,True
+AS2,Pencere − akış | zeek if (derin katman),Wednesday-workingHours|DoS Hulk,20,-14.64320911904176,-14.64320911904176,True
+AS2,Pencere − akış | zeek if (derin katman),Wednesday-workingHours|DoS Slowhttptest,20,-14.64320911904176,-14.64320911904176,True
+AS2,Pencere − akış | zeek if (derin katman),Wednesday-workingHours|DoS Slowloris,20,-14.64320911904176,-14.64320911904176,True
+AS2,Pencere − akış | zeek if (derin katman),Wednesday-workingHours|Heartbleed,20,-14.64320911904176,-14.64320911904176,True
+AS2,Pencere − akış | zeek ecod (derin katman),Friday-02-03-2018|Botnet,10,12.260392202933629,-8.161594215234121,False
+AS2,Pencere − akış | zeek ecod (derin katman),Friday-WorkingHours|Botnet,15,-18.003290328979492,-8.161594215234121,True
+AS2,Pencere − akış | zeek ecod (derin katman),Friday-WorkingHours|DDoS,20,-8.161594215234121,-8.161594215234121,True
+AS2,Pencere − akış | zeek ecod (derin katman),Friday-WorkingHours|Portscan,20,-8.161594215234121,-8.161594215234121,True
+AS2,Pencere − akış | zeek ecod (derin katman),Thursday-01-03-2018|Infiltration,19,-9.313872613404927,-8.161594215234121,True
+AS2,Pencere − akış | zeek ecod (derin katman),Thursday-WorkingHours|Infiltration,16,-10.330415022124846,-8.161594215234121,True
+AS2,Pencere − akış | zeek ecod (derin katman),Thursday-WorkingHours|Web Attack - Brute Force,20,-8.161594215234121,-8.161594215234121,True
+AS2,Pencere − akış | zeek ecod (derin katman),Thursday-WorkingHours|Web Attack - SQL Injection,20,-8.161594215234121,-8.161594215234121,True
+AS2,Pencere − akış | zeek ecod (derin katman),Thursday-WorkingHours|Web Attack - XSS,20,-8.161594215234121,-8.161594215234121,True
+AS2,Pencere − akış | zeek ecod (derin katman),Tuesday-WorkingHours|FTP-Patator,20,-8.161594215234121,-8.161594215234121,True
+AS2,Pencere − akış | zeek ecod (derin katman),Tuesday-WorkingHours|SSH-Patator,20,-8.161594215234121,-8.161594215234121,True
+AS2,Pencere − akış | zeek ecod (derin katman),Wednesday-workingHours|DoS GoldenEye,20,-8.161594215234121,-8.161594215234121,True
+AS2,Pencere − akış | zeek ecod (derin katman),Wednesday-workingHours|DoS Hulk,20,-8.161594215234121,-8.161594215234121,True
+AS2,Pencere − akış | zeek ecod (derin katman),Wednesday-workingHours|DoS Slowhttptest,20,-8.161594215234121,-8.161594215234121,True
+AS2,Pencere − akış | zeek ecod (derin katman),Wednesday-workingHours|DoS Slowloris,20,-8.161594215234121,-8.161594215234121,True
+AS2,Pencere − akış | zeek ecod (derin katman),Wednesday-workingHours|Heartbleed,20,-8.161594215234121,-8.161594215234121,True
+AS2,Pencere − akış | zeek ae (derin katman),Friday-02-03-2018|Botnet,10,-11.171895223458609,-27.211758282581965,True
+AS2,Pencere − akış | zeek ae (derin katman),Friday-WorkingHours|Botnet,15,-39.446102274258934,-27.211758282581965,True
+AS2,Pencere − akış | zeek ae (derin katman),Friday-WorkingHours|DDoS,20,-27.211758282581965,-27.211758282581965,True
+AS2,Pencere − akış | zeek ae (derin katman),Friday-WorkingHours|Portscan,20,-27.211758282581965,-27.211758282581965,True
+AS2,Pencere − akış | zeek ae (derin katman),Thursday-01-03-2018|Infiltration,19,-28.687157356320768,-27.211758282581965,True
+AS2,Pencere − akış | zeek ae (derin katman),Thursday-WorkingHours|Infiltration,16,-24.01493880227208,-27.211758282581965,True
+AS2,Pencere − akış | zeek ae (derin katman),Thursday-WorkingHours|Web Attack - Brute Force,20,-27.211758282581965,-27.211758282581965,True
+AS2,Pencere − akış | zeek ae (derin katman),Thursday-WorkingHours|Web Attack - SQL Injection,20,-27.211758282581965,-27.211758282581965,True
+AS2,Pencere − akış | zeek ae (derin katman),Thursday-WorkingHours|Web Attack - XSS,20,-27.211758282581965,-27.211758282581965,True
+AS2,Pencere − akış | zeek ae (derin katman),Tuesday-WorkingHours|FTP-Patator,20,-27.211758282581965,-27.211758282581965,True
+AS2,Pencere − akış | zeek ae (derin katman),Tuesday-WorkingHours|SSH-Patator,20,-27.211758282581965,-27.211758282581965,True
+AS2,Pencere − akış | zeek ae (derin katman),Wednesday-workingHours|DoS GoldenEye,20,-27.211758282581965,-27.211758282581965,True
+AS2,Pencere − akış | zeek ae (derin katman),Wednesday-workingHours|DoS Hulk,20,-27.211758282581965,-27.211758282581965,True
+AS2,Pencere − akış | zeek ae (derin katman),Wednesday-workingHours|DoS Slowhttptest,20,-27.211758282581965,-27.211758282581965,True
+AS2,Pencere − akış | zeek ae (derin katman),Wednesday-workingHours|DoS Slowloris,20,-27.211758282581965,-27.211758282581965,True
+AS2,Pencere − akış | zeek ae (derin katman),Wednesday-workingHours|Heartbleed,20,-27.211758282581965,-27.211758282581965,True
+AS2,Pencere − akış | nfstream if (derin katman),Friday-02-03-2018|Botnet,10,0.5108075634638468,-5.179810338219007,False
+AS2,Pencere − akış | nfstream if (derin katman),Friday-WorkingHours|Botnet,15,-6.90641378429201,-5.179810338219007,True
+AS2,Pencere − akış | nfstream if (derin katman),Friday-WorkingHours|DDoS,20,-5.179810338219007,-5.179810338219007,True
+AS2,Pencere − akış | nfstream if (derin katman),Friday-WorkingHours|Portscan,20,-5.179810338219007,-5.179810338219007,True
+AS2,Pencere − akış | nfstream if (derin katman),Thursday-01-03-2018|Infiltration,19,-3.337567736809714,-5.179810338219007,True
+AS2,Pencere − akış | nfstream if (derin katman),Thursday-WorkingHours|Infiltration,16,-9.305418885250885,-5.179810338219007,True
+AS2,Pencere − akış | nfstream if (derin katman),Thursday-WorkingHours|Web Attack - Brute Force,20,-5.179810338219007,-5.179810338219007,True
+AS2,Pencere − akış | nfstream if (derin katman),Thursday-WorkingHours|Web Attack - SQL Injection,20,-5.179810338219007,-5.179810338219007,True
+AS2,Pencere − akış | nfstream if (derin katman),Thursday-WorkingHours|Web Attack - XSS,20,-5.179810338219007,-5.179810338219007,True
+AS2,Pencere − akış | nfstream if (derin katman),Tuesday-WorkingHours|FTP-Patator,20,-5.179810338219007,-5.179810338219007,True
+AS2,Pencere − akış | nfstream if (derin katman),Tuesday-WorkingHours|SSH-Patator,20,-5.179810338219007,-5.179810338219007,True
+AS2,Pencere − akış | nfstream if (derin katman),Wednesday-workingHours|DoS GoldenEye,20,-5.179810338219007,-5.179810338219007,True
+AS2,Pencere − akış | nfstream if (derin katman),Wednesday-workingHours|DoS Hulk,20,-5.179810338219007,-5.179810338219007,True
+AS2,Pencere − akış | nfstream if (derin katman),Wednesday-workingHours|DoS Slowhttptest,20,-5.179810338219007,-5.179810338219007,True
+AS2,Pencere − akış | nfstream if (derin katman),Wednesday-workingHours|DoS Slowloris,20,-5.179810338219007,-5.179810338219007,True
+AS2,Pencere − akış | nfstream if (derin katman),Wednesday-workingHours|Heartbleed,20,-5.179810338219007,-5.179810338219007,True
+AS2,Pencere − akış | nfstream ecod (derin katman),Friday-02-03-2018|Botnet,10,25.93947499155998,13.398743315140406,True
+AS2,Pencere − akış | nfstream ecod (derin katman),Friday-WorkingHours|Botnet,15,6.803340510262384,13.398743315140406,True
+AS2,Pencere − akış | nfstream ecod (derin katman),Friday-WorkingHours|DDoS,20,13.398743315140406,13.398743315140406,True
+AS2,Pencere − akış | nfstream ecod (derin katman),Friday-WorkingHours|Portscan,20,13.398743315140406,13.398743315140406,True
+AS2,Pencere − akış | nfstream ecod (derin katman),Thursday-01-03-2018|Infiltration,19,13.398415770237905,13.398743315140406,True
+AS2,Pencere − akış | nfstream ecod (derin katman),Thursday-WorkingHours|Infiltration,16,11.744365106523038,13.398743315140406,True
+AS2,Pencere − akış | nfstream ecod (derin katman),Thursday-WorkingHours|Web Attack - Brute Force,20,13.398743315140406,13.398743315140406,True
+AS2,Pencere − akış | nfstream ecod (derin katman),Thursday-WorkingHours|Web Attack - SQL Injection,20,13.398743315140406,13.398743315140406,True
+AS2,Pencere − akış | nfstream ecod (derin katman),Thursday-WorkingHours|Web Attack - XSS,20,13.398743315140406,13.398743315140406,True
+AS2,Pencere − akış | nfstream ecod (derin katman),Tuesday-WorkingHours|FTP-Patator,20,13.398743315140406,13.398743315140406,True
+AS2,Pencere − akış | nfstream ecod (derin katman),Tuesday-WorkingHours|SSH-Patator,20,13.398743315140406,13.398743315140406,True
+AS2,Pencere − akış | nfstream ecod (derin katman),Wednesday-workingHours|DoS GoldenEye,20,13.398743315140406,13.398743315140406,True
+AS2,Pencere − akış | nfstream ecod (derin katman),Wednesday-workingHours|DoS Hulk,20,13.398743315140406,13.398743315140406,True
+AS2,Pencere − akış | nfstream ecod (derin katman),Wednesday-workingHours|DoS Slowhttptest,20,13.398743315140406,13.398743315140406,True
+AS2,Pencere − akış | nfstream ecod (derin katman),Wednesday-workingHours|DoS Slowloris,20,13.398743315140406,13.398743315140406,True
+AS2,Pencere − akış | nfstream ecod (derin katman),Wednesday-workingHours|Heartbleed,20,13.398743315140406,13.398743315140406,True
+AS2,Pencere − akış | nfstream ae (derin katman),Friday-02-03-2018|Botnet,10,-11.197707908153534,-25.812344277501104,True
+AS2,Pencere − akış | nfstream ae (derin katman),Friday-WorkingHours|Botnet,15,-34.416459036668144,-25.812344277501104,True
+AS2,Pencere − akış | nfstream ae (derin katman),Friday-WorkingHours|DDoS,20,-25.812344277501104,-25.812344277501104,True
+AS2,Pencere − akış | nfstream ae (derin katman),Friday-WorkingHours|Portscan,20,-25.812344277501104,-25.812344277501104,True
+AS2,Pencere − akış | nfstream ae (derin katman),Thursday-01-03-2018|Infiltration,19,-27.171849239499945,-25.812344277501104,True
+AS2,Pencere − akış | nfstream ae (derin katman),Thursday-WorkingHours|Infiltration,16,-25.26572227925062,-25.812344277501104,True
+AS2,Pencere − akış | nfstream ae (derin katman),Thursday-WorkingHours|Web Attack - Brute Force,20,-25.812344277501104,-25.812344277501104,True
+AS2,Pencere − akış | nfstream ae (derin katman),Thursday-WorkingHours|Web Attack - SQL Injection,20,-25.812344277501104,-25.812344277501104,True
+AS2,Pencere − akış | nfstream ae (derin katman),Thursday-WorkingHours|Web Attack - XSS,20,-25.812344277501104,-25.812344277501104,True
+AS2,Pencere − akış | nfstream ae (derin katman),Tuesday-WorkingHours|FTP-Patator,20,-25.812344277501104,-25.812344277501104,True
+AS2,Pencere − akış | nfstream ae (derin katman),Tuesday-WorkingHours|SSH-Patator,20,-25.812344277501104,-25.812344277501104,True
+AS2,Pencere − akış | nfstream ae (derin katman),Wednesday-workingHours|DoS GoldenEye,20,-25.812344277501104,-25.812344277501104,True
+AS2,Pencere − akış | nfstream ae (derin katman),Wednesday-workingHours|DoS Hulk,20,-25.812344277501104,-25.812344277501104,True
+AS2,Pencere − akış | nfstream ae (derin katman),Wednesday-workingHours|DoS Slowhttptest,20,-25.812344277501104,-25.812344277501104,True
+AS2,Pencere − akış | nfstream ae (derin katman),Wednesday-workingHours|DoS Slowloris,20,-25.812344277501104,-25.812344277501104,True
+AS2,Pencere − akış | nfstream ae (derin katman),Wednesday-workingHours|Heartbleed,20,-25.812344277501104,-25.812344277501104,True
+AS2,LSTM − DenseAE | zeek pencere,Friday-02-03-2018|Botnet,24,7.597017011708684,4.833188478853188,True
+AS2,LSTM − DenseAE | zeek pencere,Friday-WorkingHours|Botnet,29,5.666496837276152,4.833188478853188,True
+AS2,LSTM − DenseAE | zeek pencere,Friday-WorkingHours|DDoS,33,4.979648735788134,4.833188478853188,True
+AS2,LSTM − DenseAE | zeek pencere,Friday-WorkingHours|Portscan,32,3.4553406067192554,4.833188478853188,True
+AS2,LSTM − DenseAE | zeek pencere,Thursday-01-03-2018|Infiltration,33,4.646315402454801,4.833188478853188,True
+AS2,LSTM − DenseAE | zeek pencere,Thursday-WorkingHours|Infiltration,30,1.5585836288664077,4.833188478853188,True
+AS2,LSTM − DenseAE | zeek pencere,Thursday-WorkingHours|Web Attack - Brute Force,33,4.979648735788134,4.833188478853188,True
+AS2,LSTM − DenseAE | zeek pencere,Thursday-WorkingHours|Web Attack - SQL Injection,33,4.979648735788134,4.833188478853188,True
+AS2,LSTM − DenseAE | zeek pencere,Thursday-WorkingHours|Web Attack - XSS,33,4.979648735788134,4.833188478853188,True
+AS2,LSTM − DenseAE | zeek pencere,Tuesday-WorkingHours|FTP-Patator,33,4.979648735788134,4.833188478853188,True
+AS2,LSTM − DenseAE | zeek pencere,Tuesday-WorkingHours|SSH-Patator,32,5.135262758781512,4.833188478853188,True
+AS2,LSTM − DenseAE | zeek pencere,Wednesday-workingHours|DoS GoldenEye,33,4.979648735788134,4.833188478853188,True
+AS2,LSTM − DenseAE | zeek pencere,Wednesday-workingHours|DoS Hulk,33,4.979648735788134,4.833188478853188,True
+AS2,LSTM − DenseAE | zeek pencere,Wednesday-workingHours|DoS Slowhttptest,33,4.979648735788134,4.833188478853188,True
+AS2,LSTM − DenseAE | zeek pencere,Wednesday-workingHours|DoS Slowloris,33,4.979648735788134,4.833188478853188,True
+AS2,LSTM − DenseAE | zeek pencere,Wednesday-workingHours|Heartbleed,33,4.979648735788134,4.833188478853188,True
+AS2,LSTM − DenseAE | nfstream pencere,Friday-02-03-2018|Botnet,24,24.05324978066815,21.272882198118694,True
+AS2,LSTM − DenseAE | nfstream pencere,Friday-WorkingHours|Botnet,29,24.94062050813916,21.272882198118694,True
+AS2,LSTM − DenseAE | nfstream pencere,Friday-WorkingHours|DDoS,33,20.204486235946113,21.272882198118694,True
+AS2,LSTM − DenseAE | nfstream pencere,Friday-WorkingHours|Portscan,32,20.797515183438858,21.272882198118694,True
+AS2,LSTM − DenseAE | nfstream pencere,Thursday-01-03-2018|Infiltration,33,21.402363476849565,21.272882198118694,True
+AS2,LSTM − DenseAE | nfstream pencere,Thursday-WorkingHours|Infiltration,30,18.436650960710313,21.272882198118694,True
+AS2,LSTM − DenseAE | nfstream pencere,Thursday-WorkingHours|Web Attack - Brute Force,33,20.29748440306596,21.272882198118694,True
+AS2,LSTM − DenseAE | nfstream pencere,Thursday-WorkingHours|Web Attack - SQL Injection,33,21.91751499200108,21.272882198118694,True
+AS2,LSTM − DenseAE | nfstream pencere,Thursday-WorkingHours|Web Attack - XSS,33,21.91751499200108,21.272882198118694,True
+AS2,LSTM − DenseAE | nfstream pencere,Tuesday-WorkingHours|FTP-Patator,33,21.91751499200108,21.272882198118694,True
+AS2,LSTM − DenseAE | nfstream pencere,Tuesday-WorkingHours|SSH-Patator,32,22.16439066044986,21.272882198118694,True
+AS2,LSTM − DenseAE | nfstream pencere,Wednesday-workingHours|DoS GoldenEye,33,20.12800400558144,21.272882198118694,True
+AS2,LSTM − DenseAE | nfstream pencere,Wednesday-workingHours|DoS Hulk,33,20.11792170712442,21.272882198118694,True
+AS2,LSTM − DenseAE | nfstream pencere,Wednesday-workingHours|DoS Slowhttptest,33,20.686233774820963,21.272882198118694,True
+AS2,LSTM − DenseAE | nfstream pencere,Wednesday-workingHours|DoS Slowloris,33,21.91751499200108,21.272882198118694,True
+AS2,LSTM − DenseAE | nfstream pencere,Wednesday-workingHours|Heartbleed,33,20.424762057174338,21.272882198118694,True

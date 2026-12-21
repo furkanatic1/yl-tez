@@ -11,38 +11,38 @@
  "n_hosts": 455,
  "n_episodes": 1,
  "fa": {
-  "events": 82,
-  "true": 79,
+  "events": 64,
+  "true": 63,
   "ignore": 0,
-  "false": 3,
-  "fa_per_hour": 0.26239067055393583,
+  "false": 1,
+  "fa_per_hour": 0.08746355685131195,
   "warm_share": 0.0,
-  "fa_per_hour_nowarm": 0.26239067055393583,
+  "fa_per_hour_nowarm": 0.08746355685131195,
   "collateral_share": 0.0,
-  "hosts_with_false": 2,
+  "hosts_with_false": 1,
   "top5_host_share": 1.0,
   "by_day": {
-   "Thursday-01-03-2018": 0.26
+   "Thursday-01-03-2018": 0.09
   },
-  "exceed_val": 2.8826728766192637e-05,
-  "exceed_test_benign": 4.920025800615298e-07,
-  "exceed_ratio": 0.017067582799701497
+  "exceed_val": 8.570108552111325e-06,
+  "exceed_test_benign": 1.6400086002050996e-07,
+  "exceed_ratio": 0.019136380714816832
  },
  "cal": {
   "det_rate": 1.0,
-  "rmst60_min": 19.123646903038026,
+  "rmst60_min": 20.342913568019867,
   "det_in_subject_warmup_share": 0.0,
   "episodes_starting_in_warmup_share": 0.0
  },
  "perm_cal": {
   "n_hosts": 455,
   "obs_det": 1.0,
-  "perm_det_mean": 0.668,
+  "perm_det_mean": 0.628,
   "perm_det_p95": 1.0,
-  "p_det": 0.6683316683316683,
-  "obs_rmst60_min": 19.123646903038026,
-  "perm_rmst60_mean_min": 43.835138768986866,
-  "p_rmst": 0.029970029970029972
+  "p_det": 0.6283716283716284,
+  "obs_rmst60_min": 20.342913568019867,
+  "perm_rmst60_mean_min": 46.06474189455907,
+  "p_rmst": 0.03696303696303696
  },
  "oracle": {
   "threshold": 0.6410941503319765,

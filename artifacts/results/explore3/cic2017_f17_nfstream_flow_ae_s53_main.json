@@ -11,41 +11,41 @@
  "n_hosts": 15,
  "n_episodes": 23,
  "fa": {
-  "events": 400,
-  "true": 99,
-  "ignore": 5,
-  "false": 296,
-  "fa_per_hour": 9.03357070193286,
-  "warm_share": 0.24324324324324326,
-  "fa_per_hour_nowarm": 6.836215666327569,
-  "collateral_share": 0.7432432432432432,
+  "events": 322,
+  "true": 91,
+  "ignore": 4,
+  "false": 227,
+  "fa_per_hour": 6.927772126144456,
+  "warm_share": 0.2687224669603524,
+  "fa_per_hour_nowarm": 5.066124109867752,
+  "collateral_share": 0.6872246696035242,
   "hosts_with_false": 13,
-  "top5_host_share": 0.6114864864864865,
+  "top5_host_share": 0.6651982378854625,
   "by_day": {
-   "Tuesday-WorkingHours": 11.34,
-   "Wednesday-workingHours": 9.46,
-   "Thursday-WorkingHours": 8.4,
-   "Friday-WorkingHours": 6.97
+   "Tuesday-WorkingHours": 8.75,
+   "Wednesday-workingHours": 6.97,
+   "Thursday-WorkingHours": 6.43,
+   "Friday-WorkingHours": 5.6
   },
-  "exceed_val": 0.0001338580569164458,
-  "exceed_test_benign": 0.0007177464390997124,
-  "exceed_ratio": 5.361996547938311
+  "exceed_val": 8.031483414986748e-05,
+  "exceed_test_benign": 0.0005638789805285256,
+  "exceed_ratio": 7.020857186560672
  },
  "cal": {
-  "det_rate": 0.782608695652174,
-  "rmst60_min": 22.84351794287778,
-  "det_in_subject_warmup_share": 0.1111111111111111,
+  "det_rate": 0.6521739130434783,
+  "rmst60_min": 29.083368965162745,
+  "det_in_subject_warmup_share": 0.06666666666666667,
   "episodes_starting_in_warmup_share": 0.13043478260869565
  },
  "perm_cal": {
   "n_hosts": 15,
-  "obs_det": 0.782608695652174,
-  "perm_det_mean": 0.3299130434782609,
-  "perm_det_p95": 0.6086956521739131,
-  "p_det": 0.000999000999000999,
-  "obs_rmst60_min": 22.84351794287778,
-  "perm_rmst60_mean_min": 44.26731213493105,
-  "p_rmst": 0.000999000999000999
+  "obs_det": 0.6521739130434783,
+  "perm_det_mean": 0.30330434782608695,
+  "perm_det_p95": 0.5652173913043478,
+  "p_det": 0.002997002997002997,
+  "obs_rmst60_min": 29.083368965162745,
+  "perm_rmst60_mean_min": 45.72708213644114,
+  "p_rmst": 0.004995004995004995
  },
  "oracle": {
   "threshold": 0.25707978069229837,

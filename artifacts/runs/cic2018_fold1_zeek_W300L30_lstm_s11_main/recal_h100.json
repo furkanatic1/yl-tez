@@ -1,5 +1,6 @@
 {
  "run_id": "cic2018_fold1_zeek_W300L30_lstm_s11_main",
+ "definition": "K73",
  "per100": 5.0,
  "n_hosts": 455,
  "scale": 4.55,

@@ -1,6 +1,6 @@
 ds,group,cfg,n,det,med_ttd_min
-cic2017,Botnet,nf|flow|ae,5,1.0,24.39
-cic2017,Botnet,nf|flow|ecod,5,1.0,3.09
+cic2017,Botnet,nf|flow|ae,5,0.8,30.01
+cic2017,Botnet,nf|flow|ecod,5,0.8,3.4
 cic2017,Botnet,nf|flow|if,5,0.0,inf
 cic2017,Botnet,nf|flow|maxz,5,0.2,inf
 cic2017,Botnet,nf|wind|ae,5,0.4,inf
@@ -8,7 +8,7 @@ cic2017,Botnet,nf|wind|ecod,5,0.2,inf
 cic2017,Botnet,nf|wind|if,5,0.0,inf
 cic2017,Botnet,nf|wind|lstm,5,0.0,inf
 cic2017,Botnet,nf|wind|maxz,5,0.0,inf
-cic2017,Botnet,ze|flow|ae,5,1.0,1.17
+cic2017,Botnet,ze|flow|ae,5,0.8,22.47
 cic2017,Botnet,ze|flow|ecod,5,0.6,4.41
 cic2017,Botnet,ze|flow|if,5,0.4,inf
 cic2017,Botnet,ze|flow|maxz,5,1.0,1.1
@@ -17,8 +17,8 @@ cic2017,Botnet,ze|wind|ecod,5,0.2,inf
 cic2017,Botnet,ze|wind|if,5,0.0,inf
 cic2017,Botnet,ze|wind|lstm,5,0.0,inf
 cic2017,Botnet,ze|wind|maxz,5,0.0,inf
-cic2017,DDoS,nf|flow|ae,1,1.0,2.17
-cic2017,DDoS,nf|flow|ecod,1,1.0,4.5
+cic2017,DDoS,nf|flow|ae,1,1.0,2.38
+cic2017,DDoS,nf|flow|ecod,1,1.0,9.78
 cic2017,DDoS,nf|flow|if,1,0.0,inf
 cic2017,DDoS,nf|flow|maxz,1,1.0,0.46
 cic2017,DDoS,nf|wind|ae,1,1.0,2.47
@@ -37,7 +37,7 @@ cic2017,DDoS,ze|wind|lstm,1,0.0,inf
 cic2017,DDoS,ze|wind|maxz,1,0.0,inf
 cic2017,DoS GoldenEye,nf|flow|ae,1,1.0,5.7
 cic2017,DoS GoldenEye,nf|flow|ecod,1,0.0,inf
-cic2017,DoS GoldenEye,nf|flow|if,1,1.0,3.05
+cic2017,DoS GoldenEye,nf|flow|if,1,0.0,inf
 cic2017,DoS GoldenEye,nf|flow|maxz,1,0.0,inf
 cic2017,DoS GoldenEye,nf|wind|ae,1,1.0,0.95
 cic2017,DoS GoldenEye,nf|wind|ecod,1,1.0,5.95
@@ -55,14 +55,14 @@ cic2017,DoS GoldenEye,ze|wind|lstm,1,0.0,inf
 cic2017,DoS GoldenEye,ze|wind|maxz,1,0.0,inf
 cic2017,DoS Hulk,nf|flow|ae,1,1.0,2.31
 cic2017,DoS Hulk,nf|flow|ecod,1,1.0,5.0
-cic2017,DoS Hulk,nf|flow|if,1,1.0,11.15
+cic2017,DoS Hulk,nf|flow|if,1,0.0,inf
 cic2017,DoS Hulk,nf|flow|maxz,1,1.0,5.0
 cic2017,DoS Hulk,nf|wind|ae,1,1.0,0.61
 cic2017,DoS Hulk,nf|wind|ecod,1,1.0,5.61
 cic2017,DoS Hulk,nf|wind|if,1,0.0,inf
 cic2017,DoS Hulk,nf|wind|lstm,1,0.0,inf
 cic2017,DoS Hulk,nf|wind|maxz,1,0.0,inf
-cic2017,DoS Hulk,ze|flow|ae,1,1.0,0.37
+cic2017,DoS Hulk,ze|flow|ae,1,1.0,0.74
 cic2017,DoS Hulk,ze|flow|ecod,1,1.0,1.8
 cic2017,DoS Hulk,ze|flow|if,1,1.0,18.27
 cic2017,DoS Hulk,ze|flow|maxz,1,1.0,21.9
@@ -73,7 +73,7 @@ cic2017,DoS Hulk,ze|wind|lstm,1,0.0,inf
 cic2017,DoS Hulk,ze|wind|maxz,1,0.0,inf
 cic2017,DoS Slowhttptest,nf|flow|ae,1,1.0,3.24
 cic2017,DoS Slowhttptest,nf|flow|ecod,1,0.0,inf
-cic2017,DoS Slowhttptest,nf|flow|if,1,1.0,3.06
+cic2017,DoS Slowhttptest,nf|flow|if,1,1.0,21.4
 cic2017,DoS Slowhttptest,nf|flow|maxz,1,1.0,6.07
 cic2017,DoS Slowhttptest,nf|wind|ae,1,1.0,3.37
 cic2017,DoS Slowhttptest,nf|wind|ecod,1,1.0,5.37
@@ -91,7 +91,7 @@ cic2017,DoS Slowhttptest,ze|wind|lstm,1,0.0,inf
 cic2017,DoS Slowhttptest,ze|wind|maxz,1,0.0,inf
 cic2017,DoS Slowloris,nf|flow|ae,1,1.0,3.71
 cic2017,DoS Slowloris,nf|flow|ecod,1,0.0,inf
-cic2017,DoS Slowloris,nf|flow|if,1,1.0,3.49
+cic2017,DoS Slowloris,nf|flow|if,1,1.0,24.4
 cic2017,DoS Slowloris,nf|flow|maxz,1,0.0,inf
 cic2017,DoS Slowloris,nf|wind|ae,1,1.0,0.09
 cic2017,DoS Slowloris,nf|wind|ecod,1,0.0,inf
@@ -99,7 +99,7 @@ cic2017,DoS Slowloris,nf|wind|if,1,0.0,inf
 cic2017,DoS Slowloris,nf|wind|lstm,1,0.0,inf
 cic2017,DoS Slowloris,nf|wind|maxz,1,0.0,inf
 cic2017,DoS Slowloris,ze|flow|ae,1,1.0,0.49
-cic2017,DoS Slowloris,ze|flow|ecod,1,1.0,18.7
+cic2017,DoS Slowloris,ze|flow|ecod,1,0.0,inf
 cic2017,DoS Slowloris,ze|flow|if,1,0.0,inf
 cic2017,DoS Slowloris,ze|flow|maxz,1,1.0,2.35
 cic2017,DoS Slowloris,ze|wind|ae,1,1.0,3.09
@@ -125,7 +125,7 @@ cic2017,FTP-Patator,ze|wind|ecod,1,0.0,inf
 cic2017,FTP-Patator,ze|wind|if,1,0.0,inf
 cic2017,FTP-Patator,ze|wind|lstm,1,0.0,inf
 cic2017,FTP-Patator,ze|wind|maxz,1,0.0,inf
-cic2017,Heartbleed,nf|flow|ae,1,1.0,5.0
+cic2017,Heartbleed,nf|flow|ae,1,1.0,10.01
 cic2017,Heartbleed,nf|flow|ecod,1,1.0,5.0
 cic2017,Heartbleed,nf|flow|if,1,1.0,10.01
 cic2017,Heartbleed,nf|flow|maxz,1,1.0,10.01
@@ -143,16 +143,16 @@ cic2017,Heartbleed,ze|wind|ecod,1,1.0,1.74
 cic2017,Heartbleed,ze|wind|if,1,1.0,20.74
 cic2017,Heartbleed,ze|wind|lstm,1,1.0,0.74
 cic2017,Heartbleed,ze|wind|maxz,1,0.0,inf
-cic2017,Infiltration,nf|flow|ae,4,1.0,2.87
+cic2017,Infiltration,nf|flow|ae,4,0.75,4.01
 cic2017,Infiltration,nf|flow|ecod,4,0.75,4.58
-cic2017,Infiltration,nf|flow|if,4,0.75,16.32
+cic2017,Infiltration,nf|flow|if,4,0.5,inf
 cic2017,Infiltration,nf|flow|maxz,4,0.5,inf
 cic2017,Infiltration,nf|wind|ae,4,1.0,4.48
 cic2017,Infiltration,nf|wind|ecod,4,0.5,inf
 cic2017,Infiltration,nf|wind|if,4,0.25,inf
 cic2017,Infiltration,nf|wind|lstm,4,0.5,inf
 cic2017,Infiltration,nf|wind|maxz,4,0.25,inf
-cic2017,Infiltration,ze|flow|ae,4,0.75,6.54
+cic2017,Infiltration,ze|flow|ae,4,0.5,inf
 cic2017,Infiltration,ze|flow|ecod,4,0.25,inf
 cic2017,Infiltration,ze|flow|if,4,0.5,inf
 cic2017,Infiltration,ze|flow|maxz,4,0.5,inf
@@ -161,10 +161,10 @@ cic2017,Infiltration,ze|wind|ecod,4,0.5,inf
 cic2017,Infiltration,ze|wind|if,4,0.5,inf
 cic2017,Infiltration,ze|wind|lstm,4,0.75,15.27
 cic2017,Infiltration,ze|wind|maxz,4,0.25,inf
-cic2017,Portscan,nf|flow|ae,2,1.0,11.33
+cic2017,Portscan,nf|flow|ae,2,0.5,inf
 cic2017,Portscan,nf|flow|ecod,2,0.0,inf
 cic2017,Portscan,nf|flow|if,2,0.0,inf
-cic2017,Portscan,nf|flow|maxz,2,1.0,11.42
+cic2017,Portscan,nf|flow|maxz,2,0.5,inf
 cic2017,Portscan,nf|wind|ae,2,0.5,inf
 cic2017,Portscan,nf|wind|ecod,2,0.5,inf
 cic2017,Portscan,nf|wind|if,2,0.0,inf
@@ -197,7 +197,7 @@ cic2017,SSH-Patator,ze|wind|ecod,2,0.5,inf
 cic2017,SSH-Patator,ze|wind|if,2,0.0,inf
 cic2017,SSH-Patator,ze|wind|lstm,2,0.0,inf
 cic2017,SSH-Patator,ze|wind|maxz,2,0.0,inf
-cic2017,Web Attack - Brute Force,nf|flow|ae,1,1.0,35.69
+cic2017,Web Attack - Brute Force,nf|flow|ae,1,0.0,inf
 cic2017,Web Attack - Brute Force,nf|flow|ecod,1,1.0,1.58
 cic2017,Web Attack - Brute Force,nf|flow|if,1,0.0,inf
 cic2017,Web Attack - Brute Force,nf|flow|maxz,1,1.0,1.58

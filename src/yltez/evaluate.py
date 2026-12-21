@@ -53,21 +53,70 @@ def alarm_events(inst: pd.DataFrame, thr: float, refractory: float = 300.0) -> p
     return x[keep].reset_index(drop=True)
 
 
-def val_hours(val: pd.DataFrame, context: str, W: float = 300.0, block: float = 1800.0, gap: float = 3600.0) -> float:
+def val_hours(val: pd.DataFrame, context: str, W: float = 300.0, block: float = 1800.0, gap: float = 3600.0,
+              min_span="auto") -> float:
     """Doğrulama gözlem süresi (saat) = doğrulama bloğu sayısı x blok başına gözlenen süre (K55).
     Bloklar (K40) 30 dk'dır ve aralarında >= 2 saat eğitim verisi vardır; bu yüzden gün içinde sıralı doğrulama anlarında
     `gap` (1 sa) üstü her boşluk yeni bloktur. Blok başına süre: akış = 30 dk; pencere = 30 dk - W (purge edilen kısım).
+    K72 (varsayılan min_span="auto" = yarım blok): gözlenen süresi daha kısa bloklar sayılmaz (make_splits'te ızgara başlangıcından önceki birkaç
+    kayıt -1 % 5 = 4 ile doğrulamaya düşüyor ve tam blok sayılıyordu). min_span=None eski (K55) davranışıdır.
     (Eski hesap, doğrulama örneklerinin değdiği epoch'a hizalı 30 dk'lık kutuları sayıyordu; blok ızgarası epoch'a hizalı
     olmadığından her blok çoğu zaman 2 kutu sayılıyor ve süre ~2 kat fazla çıkıyordu -> eşik ~2 x B'ye göre ayarlanıyordu.)"""
     if not len(val):
         return 0.0
+    per_s = block - (W if context == "window" else 0.0)
+    if isinstance(min_span, str):  # "auto" (K72, varsayılan): yarım bloktan kısa kırıntılar sayılmaz
+        min_span = 0.5 * per_s
     n = 0
     days = val["day"] if "day" in val.columns else pd.Series(0, index=val.index)
     for _, t in val.groupby(days.to_numpy())["t"]:
         u = np.unique(t.to_numpy(float))
-        n += 1 + int((np.diff(u) > gap).sum())
+        if min_span is None:
+            n += 1 + int((np.diff(u) > gap).sum())
+        else:  # K72: bloklar tek tek; gözlenen süresi min_span'den kısa "blok" sayılmaz (ör. blok ızgarası öncesi kırıntı)
+            cut = np.where(np.diff(u) > gap)[0] + 1
+            n += sum(int(b[-1] - b[0] >= min_span) for b in np.split(u, cut))
     per = (block - (W if context == "window" else 0.0)) / 3600.0
     return float(n * per)
+
+
+def validation_support(val: pd.DataFrame, context: str, W: float = 300.0, block: float = 1800.0, gap: float = 3600.0):
+    """K73: kalibrasyonda kullanılacak doğrulama kayıtları VE süresi aynı destekten. Gözlenen süresi yarım bloktan kısa
+    "bloklar" (blok ızgarası öncesi kırıntı, K72) hem süreden hem kayıtlardan çıkarılır.
+    Döner: (val_cal, hours, diag) — diag: blok sayısı, çıkarılan blok ve kayıt sayısı."""
+    if not len(val):
+        return val, 0.0, dict(n_blocks=0, n_dropped_blocks=0, n_dropped_rows=0)
+    per_s = block - (W if context == "window" else 0.0)
+    days = val["day"] if "day" in val.columns else pd.Series(0, index=val.index)
+    keep = np.ones(len(val), dtype=bool)
+    n_blk = n_drop = 0
+    t_all = val["t"].to_numpy(float)
+    d_all = days.to_numpy()
+    for d in pd.unique(d_all):
+        idx = np.flatnonzero(d_all == d)
+        o = idx[np.argsort(t_all[idx], kind="mergesort")]
+        tt = t_all[o]
+        cut = np.where(np.diff(tt) > gap)[0] + 1
+        for seg in np.split(np.arange(len(o)), cut):
+            n_blk += 1
+            if tt[seg[-1]] - tt[seg[0]] < 0.5 * per_s:
+                keep[o[seg]] = False
+                n_drop += 1
+    vc = val[keep]
+    hours = val_hours(vc, context, W, block, gap, min_span=None)
+    return vc, hours, dict(n_blocks=n_blk, n_dropped_blocks=n_drop, n_dropped_rows=int((~keep).sum()))
+
+
+def val_blocks(val: pd.DataFrame, gap: float = 3600.0) -> list:
+    """K72 tanı: (gün, başlangıç, bitiş, örnek sayısı) doğrulama blokları (val_hours ile aynı ayrım)."""
+    out = []
+    days = val["day"] if "day" in val.columns else pd.Series(0, index=val.index)
+    for d, t in val.groupby(days.to_numpy())["t"]:
+        u = np.sort(t.to_numpy(float))
+        cut = np.where(np.diff(u) > gap)[0] + 1
+        for b in np.split(u, cut):
+            out.append((d, float(b[0]), float(b[-1]), int(len(b))))
+    return out
 
 
 def alarm_hits(inst: pd.DataFrame, thr: float) -> pd.DataFrame:

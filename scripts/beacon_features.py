@@ -14,7 +14,7 @@ Hiç aday yoksa b_best_score = 0, diğerleri NaN (model aşamasında eksik değe
 NOT (7 Kasım teşhisi): bu "naif" IAT skoru kurumsal ağda neredeyse her host'ta ~1,0 (NTP, AD, telemetri) ve
 Ares C2'si IAT 0,5-2 sn yoklama yaptığı için 10 sn alt sınırına takılıyor -> ayırt edici değil; ablasyon için tutulur.
 
-Kalıcılık/nadirlik öznitelikleri (b_ext_*; K24r) — sadece DIŞ (genel IPv4) hedefler, çift = (host, hedef IP, port):
+Kalıcılık/nadirlik öznitelikleri (b_ext_*; K24r) — sadece DIŞ (genel IPv4 ve iç önek dışı; K72b) hedefler, çift = (host, hedef IP, port):
   persist = son 60 dk'da çiftle temas olan dakika sayısı / 60   (10/60 altı 0 kabul edilir)
   rate    = son 60 dk'daki bağlantı sayısı / 60  ·  cv = dakikalık sayıların değişim katsayısı (60 kova, sıfırlar dahil)
   pop     = hedef IP'ye o ana kadar bağlanmış farklı iç host sayısı / o ana kadar görülen iç host sayısı (nedensel)
@@ -66,14 +66,15 @@ def pair_stats(ts, tb):
 S_ = 10 ** 10  # anahtar = id * S_ + dakika (dakika indeksi ~2,5e7; çakışma olmasın)
 
 
-def persistence(x, inside):
-    """Dış hedeflere kalıcılık/nadirlik öznitelikleri; host-dakika tablosu döndürür."""
+def persistence(x, inside, net=None):
+    """Dış hedeflere kalıcılık/nadirlik öznitelikleri; host-dakika tablosu döndürür.
+    K72b: dış hedef = genel IPv4 VE incelenen ağın iç önekinde değil (CTU-13'te 147.32.0.0/16 genel adres alanıdır)."""
     import ipaddress as _ip
     pub = {}
     for ip in pd.unique(x["m_b"]):
         try:
             a = _ip.ip_address(ip)
-            pub[ip] = a.version == 4 and a.is_global
+            pub[ip] = a.version == 4 and a.is_global and (net is None or a not in net)
         except ValueError:
             pub[ip] = False
     y = x[x["m_b"].map(pub).values].copy()
@@ -156,7 +157,7 @@ def main():
         except ValueError:
             inside[ip] = False
     x = x[x["m_a"].map(inside).values]
-    ext = persistence(x, inside)
+    ext = persistence(x, inside, net)
     key = ["m_a", "m_b", "m_dport", "c_proto"]
     cnt = x.groupby(key)["m_t_start"].transform("size")
     x = x[cnt >= MINN].sort_values(key + ["m_t_start"])
