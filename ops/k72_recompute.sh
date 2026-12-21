@@ -70,6 +70,7 @@ step ctu13_diag         $PY scripts/ctu13_diag.py s09
 step k65_faz1           bash ops/k65_faz1.sh
 step run_k65            $PY scripts/run_k65.py
 step run_k65_b11        $PY scripts/run_k65.py --stages k65_hrel,k65_hrel_post,k65_hrel_cmp
+step k65_compare        $PY scripts/k65_compare.py   # K90: Deep SVDD / kural / inceltme / nx tabloları (results/k65)
 # 5) diğer keşifsel analizler ve tanılar
 step rolling_recal      $PY scripts/rolling_recal.py '*_main'
 step neg_control        $PY scripts/neg_control.py '*_main' --thr-file recal.json

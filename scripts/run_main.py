@@ -210,12 +210,15 @@ def order_jobs(stages, make):
     """Aşama sırasıyla iş listesi; her post işi ön koşul aşaması(ları)nın hemen arkasına. Ön koşul aşaması seçilmemiş post
     işleri listeye alınmaz (seçilmemiş aşama "tamam" sayılmasın) ve ekrana yazılır. run_main ve run_k65 ortak kullanır."""
     post = make("post") if "post" in stages else []
+    # K90: post işlerinin kendi aşamaları (ör. run_k65'te "k65_post") seçilmiş sayılır; yoksa onlara bağlı karşılaştırma
+    # işi (k65_compare_r2 <- k65_post) hep "ön koşul seçilmedi" diye atlanıyordu.
+    sel = set(stages) | {j["stage"] for j in post}
     jobs, seen = [], set()
     for st in [x for x in stages if x != "post"]:
         jobs += sorted(make(st), key=lambda j: -j["est"])
         seen.add(st)
         jobs += [j for j in post if j["after"] <= seen and j not in jobs]
-    skipped = [j for j in post if j not in jobs and not j["after"] <= set(stages)]
+    skipped = [j for j in post if j not in jobs and not j["after"] <= sel]
     jobs += [j for j in post if j not in jobs and j not in skipped]
     if skipped:
         print("atlandı (ön koşul aşaması seçilmedi): " + ", ".join(f"{j['id']}<-{sorted(j['after'])}" for j in skipped))

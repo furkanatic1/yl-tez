@@ -26,7 +26,11 @@ RUN_FILES = ("config.json", "recal.json", "recal_k55.json", "recal_h100.json", "
 REQUIRED = (("results/eval3/ttd_*_main.csv", 174), ("results/explore3/ttdx_*_main.csv", 174),
             ("results/stats3/primary_tests.csv", 1), ("results/explore3/oracle_check.csv", 1),
             ("results/stats3/common_support_summary.csv", 1), ("results/threshold_manifest.csv", 1),
-            ("runs/*_main/recal.json", 174), ("labels/episodes/*.csv", 1))
+            ("runs/*_main/recal.json", 174), ("labels/episodes/*.csv", 1),
+            # K90: k65_compare outputs used by the article (Deep SVDD, rule, thinning, uncleaned training, common features)
+            ("results/k65/r2_dsvdd.csv", 1), ("results/k65/r2_dsvdd_cfg.csv", 1), ("results/k65/faz2_rule.csv", 1),
+            ("results/k65/faz2_thin.csv", 1), ("results/k65/faz2_nx.csv", 1), ("results/k65/faz2_cf.csv", 1),
+            ("results/k65/faz2_seq.csv", 1), ("results/k65/r2_last.csv", 1))
 
 skipped, n = [], 0
 

@@ -53,3 +53,13 @@ def test_order_jobs_skips_post_of_unselected_stages(capsys):
     assert {"post_eval3", "post_h100", "post_verify"} <= ids
     assert not ids & {"post_lodo", "post_xcal", "post_abl", "post_L"}
     assert "atlandı" in capsys.readouterr().out
+
+
+def test_post_job_depending_on_post_stage_is_kept():
+    """K90: a comparison job that waits for the post jobs' own stage (k65_compare_r2 <- k65_post) must not be skipped."""
+    post = [J("ev", "k65_post", ["S"]), J("cmp", "k65_final", ["S", "k65_post"])]
+    make = lambda st: post if st == "post" else [J("s1", "S")]  # noqa: E731
+    ids = [j["id"] for j in rm.order_jobs(["S", "post"], make)]
+    assert ids == ["s1", "ev", "cmp"]
+    ids = [j["id"] for j in rm.order_jobs(["T", "post"], lambda st: post if st == "post" else [J("t1", "T")])]
+    assert ids == ["t1"]                 # prerequisite stage S not selected -> both post jobs skipped
