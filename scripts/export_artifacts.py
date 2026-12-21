@@ -103,6 +103,17 @@ if tm.exists():
     flow_main = T[(T["file"] == "recal.json") & (T["context"] == "flow") & T["run_id"].str.endswith("_main")]
     if len(flow_main) != 72 or (flow_main["definition"] != "K73").any():
         missing.append(("flow main recal.json with definition K73", int((flow_main["definition"] == "K73").sum()), 72))
+    # K89: every threshold file listed in the manifest is exported and its SHA-256 matches the recorded prefix
+    import hashlib
+    bad = []
+    for r in T.itertuples():
+        f = OUT / "runs" / r.run_id / r.file
+        h = hashlib.sha256(f.read_bytes()).hexdigest() if f.exists() else ""
+        if not h.startswith(str(r.sha256)):
+            bad.append(f"{r.run_id}/{r.file}")
+    if bad:
+        missing.append((f"threshold manifest hash mismatch ({bad[:3]})", len(T) - len(bad), len(T)))
+    print(f"threshold manifest: {len(T) - len(bad)}/{len(T)} hashes verified")
 empty = [str(f.relative_to(OUT)) for f in OUT.rglob("*.csv") if f.stat().st_size == 0]
 if empty:
     missing.append((f"empty CSV files ({empty[:3]})", 0, 1))

@@ -14,7 +14,7 @@ authors:
 repository-code: "https://github.com/furkanatic1/yl-tez"
 license: MIT
 version: "1.0.0"
-date-released: "2026-12-20"
+date-released: "2026-12-21"
 keywords:
   - network anomaly detection
   - time to detection

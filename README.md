@@ -41,7 +41,7 @@ obtained from the original providers under their terms.
 | Features | `flow_features.py`, `window_features.py` (W ∈ {60, 300, 900} s), `beacon_features.py`, `qc_features.py` | `features/{flow,window,beacon}` |
 | Splits | `make_splits.py` | interleaved train/val blocks, attack-host exclusion, guard intervals |
 | Train + score | `train_detect.py` (one run), `run_main.py` (resumable queue; `ops/systemd/yl-main.service`) | `results/runs/<run_id>/` |
-| Evaluation | `evaluate_runs.py` (`recalibrate.py` for thresholds, K55) | TTD per episode, FA/hour, chance control |
+| Evaluation | `evaluate_runs.py` (`recalibrate.py` for thresholds, K73; window thresholds unchanged since K55) | TTD per episode, FA/hour, chance control |
 | Statistics | `stats_main.py` (primary tests, Holm, LOCO), `diag_results.py`, `explore_runs.py`/`explore_summary.py` (host permutation, oracle equal-FA) | `results/stats*/` |
 | Sensitivities / ablations | `compare_ext.py`, `abl_compare.py`, `as3_eval.py`, `tail_sens.py`, `cost_table.py` | `results/stats_*` |
 | Explainability (AS5) | `train_detect.py --xai`, `xai_summary.py` (stability), `xai_faith_summary.py` (deletion test), `xai_case.py` (case tables) | `results/xai/` |
@@ -68,7 +68,7 @@ The default stages are `main` (174 runs), the planned sensitivities and ablation
 `abl_W`, `prep`, `lodo`, `xcal`, `xai`, `abl_dport`, `sens_guard`, `abl_L`, `xai_faith`) and `post`. Each post job
 runs only after its prerequisite stage and only if that stage is part of the selected stages; with
 `--stages main,post` the jobs of unselected stages are skipped and listed. `post_eval3` first recalibrates the
-thresholds from the stored validation scores (`recal.json`, K55) and then runs, in this order,
+thresholds from the stored validation scores (`recal.json`; definition K73, recorded per run in `results/threshold_manifest.csv`) and then runs, in this order,
 `evaluate_runs.py '*_main' --thr-file recal.json --out eval3 --summary summary_all.csv --n-chance 200`,
 `stats_main.py --eval-dir eval3 --out stats3`, `diag_results.py`, `tail_sens.py`, `as3_eval.py` and
 `explore_runs.py '*_main' --thr-file recal.json --out explore3` (see `scripts/run_main.py`). A job whose prerequisite
